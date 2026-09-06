@@ -7,3 +7,22 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Code convention
+
+- Always use named export
+- Always use arrow body function (ignore `components/ui/*`)
+- Immediately return if possible
+- Declare `useState` on top of react component
+- Use `.spec.*` for test file
+- Add linespace between code block or markup block
+
+# API Integration
+
+- Hook based with `swr`
+- Filename example `use-expense-list.tsx`
+- Client only fetching
+
+# Need to avoid
+
+- Dont create a commit or push changes, provide commit message only, let me check changes manually
