@@ -1,0 +1,152 @@
+# Implementation Plan: Personalisasi CV (`bidiq`)
+
+## Overview
+
+Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial), `profile`, `cv`, `billing`, `cv-list`. Slice vertikal per modul: schema → server action → hook → UI → verifikasi.
+
+## Architecture Decisions
+
+- **DB schema tunggal** di `db/schema.ts` (Drizzle), migrasi via `drizzle-kit`. Tabel: `users`, `accounts`, `sessions`, `profiles`, `cvs`, `credit_ledger`, `topups`.
+- **Server actions** untuk mutasi (CRUD profil, create CV, generate, topup). Validasi Zod di boundary.
+- **SWR hooks** untuk fetching client-side, filename `use-<resource>.tsx`.
+- **LLM client** di `lib/llm/` — OpenAI-compatible, dipisah `parse-cv` dan `generate-cv` agar model bisa beda.
+- **PDF render on-the-fly** via `@react-pdf/renderer` di server action, stream ke client, tanpa simpan file.
+- **Payment** di `lib/payment/` — client doitpay/sumopod sandbox + webhook handler di `app/api/webhook/payment/route.ts`.
+- **Credit debit** dalam transaksi DB yang sama dengan insert `credit_ledger` (atomic).
+- **Test DB**: mocking json di `tests/mocks/db.json`, loader di `tests/helpers/db.ts`.
+
+## Task List
+
+### Phase 1: Foundation (DB + Identity)
+
+- [ ] **Task 1**: Buat `db/schema.ts` lengkap (users, accounts, sessions, profiles, cvs, credit_ledger, topups) + `drizzle.config.ts` + migrasi awal.
+  - Acceptance: `pnpm db:generate` menghasilkan migrasi; schema mengekspor semua tabel.
+  - Verify: `pnpm db:migrate` sukses di DB lokal; `pnpm lint` lulus.
+  - Files: `db/schema.ts`, `drizzle.config.ts`, `db/migrations/*`.
+  - Scope: M.
+
+- [ ] **Task 2**: Perbaiki `auth.ts` agar pakai schema final + tambah `accounts`/`sessions` adapter Drizzle.
+  - Acceptance: sign in Google membuat user + account; sesi JWT berisi `userId`.
+  - Verify: sign in di dev, cek baris di `users` & `accounts`.
+  - Files: `auth.ts`, `config/db.ts`.
+  - Scope: S.
+
+- [ ] **Task 3**: Halaman `/signin` + tombol Google + proteksi route dashboard.
+  - Acceptance: user belum login → redirect ke `/signin`; setelah login → ke `/dashboard`.
+  - Verify: akses `/dashboard` tanpa sesi → redirect; login → masuk.
+  - Files: `app/(auth)/signin/page.tsx`, `app/(dashboard)/layout.tsx`, `lib/auth/require.ts`.
+  - Scope: S.
+
+### Checkpoint: Foundation
+
+- [ ] DB migrate sukses, sign in Google jalan, dashboard terproteksi.
+
+### Phase 2: Profile
+
+- [ ] **Task 4**: Server action `getProfile` / `upsertProfile` + Zod schema profil ramping (pengalaman, skill, pendidikan).
+  - Acceptance: input divalidasi Zod; upsert idempotent per user.
+  - Verify: unit test Zod + integration test server action dengan mock DB.
+  - Files: `actions/profile.ts`, `lib/profile/schema.ts`, `actions/profile.spec.ts`.
+  - Scope: M.
+
+- [ ] **Task 5**: Halaman `/dashboard/profile` — form CRUD dengan react-hook-form + Zod resolver.
+  - Acceptance: form load data, simpan sukses, error tampil inline.
+  - Verify: edit & simpan, refresh halaman, data persist.
+  - Files: `app/(dashboard)/profile/page.tsx`, `hooks/use-profile.tsx`, `components/profile-form.tsx`.
+  - Scope: M.
+
+- [ ] **Task 6**: Upload CV (PDF/DOCX) → parse via LLM → upsert profil.
+  - Acceptance: upload file ≤5MB, parse LLM mengisi field profil, user konfirmasi sebelum simpan.
+  - Verify: upload sample CV, field profil terisi, simpan ke DB.
+  - Files: `actions/parse-cv.ts`, `lib/llm/parse-cv.ts`, `app/(dashboard)/profile/upload/page.tsx`.
+  - Scope: M.
+
+### Checkpoint: Profile
+
+- [ ] Profil CRUD jalan, upload-parse mengisi field, data persist.
+
+### Phase 3: CV (generate + download)
+
+- [ ] **Task 7**: Server action `createCv` (input job) + `getCv` + `listCvs` + Zod schema.
+  - Acceptance: create CV valid; list menampilkan CV user saja.
+  - Verify: integration test dengan mock DB.
+  - Files: `actions/cv.ts`, `lib/cv/schema.ts`, `actions/cv.spec.ts`.
+  - Scope: M.
+
+- [ ] **Task 8**: Server action `generateCv` — debit 1 credit + panggil LLM + simpan hasil + insert `credit_ledger`.
+  - Acceptance: credit < 1 → tolak; debit & generate dalam 1 transaksi; regen kena 1 credit lagi.
+  - Verify: integration test dengan mock DB & mock LLM.
+  - Files: `actions/generate-cv.ts`, `lib/llm/generate-cv.ts`, `lib/credit/debit.ts`.
+  - Scope: M.
+
+- [ ] **Task 9**: Halaman `/dashboard/cv/new` + `/dashboard/cv/[id]` — form job + editor inline hasil generate.
+  - Acceptance: form create CV, hasil generate tampil & bisa diedit inline, simpan edit.
+  - Verify: buat CV, generate, edit, simpan.
+  - Files: `app/(dashboard)/cv/new/page.tsx`, `app/(dashboard)/cv/[id]/page.tsx`, `hooks/use-cv.tsx`, `components/cv-editor.tsx`.
+  - Scope: L → pecah jika perlu.
+
+- [ ] **Task 10**: Server action `downloadCv` — render PDF on-the-fly via `@react-pdf/renderer`, stream response.
+  - Acceptance: download menghasilkan PDF; tidak ada file tersimpan di server.
+  - Verify: klik download, PDF terbuka, cek storage kosong.
+  - Files: `actions/download-cv.ts`, `lib/pdf/render.tsx`, `components/download-button.tsx`.
+  - Scope: M.
+
+### Checkpoint: CV
+
+- [ ] Buat CV → generate (debit credit) → edit → download PDF.
+
+### Phase 4: Billing
+
+- [ ] **Task 11**: Schema `topups` + `credit_ledger` + server action `createTopup` (panggil doitpay/sumopod sandbox).
+  - Acceptance: create invoice sandbox, simpan topup pending, return payment URL/QR.
+  - Verify: integration test dengan mock payment client.
+  - Files: `lib/payment/client.ts`, `actions/topup.ts`, `lib/payment/schema.ts`.
+  - Scope: M.
+
+- [ ] **Task 12**: Webhook handler `app/api/webhook/payment/route.ts` — verifikasi signature, update topup paid, tambah credit.
+  - Acceptance: callback sukses → topup paid + credit bertambah; signature invalid → 401.
+  - Verify: kirim mock callback, cek ledger & balance.
+  - Files: `app/api/webhook/payment/route.ts`, `lib/payment/verify.ts`.
+  - Scope: M.
+
+- [ ] **Task 13**: Halaman `/dashboard/billing` — pilih paket, tampil QRIS/VA/E-wallet, histori credit.
+  - Acceptance: pilih paket → instruksi bayar; setelah bayar sukses, credit update.
+  - Verify: topup sandbox, histori tampil.
+  - Files: `app/(dashboard)/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`.
+  - Scope: M.
+
+### Checkpoint: Billing
+
+- [ ] Topup sandbox menambah credit, webhook aman, histori tampil.
+
+### Phase 5: CV List (download ulang gratis)
+
+- [ ] **Task 14**: Halaman `/dashboard/cv` — daftar CV user + tombol download (gratis).
+  - Acceptance: list menampilkan semua CV; download tidak debit credit.
+  - Verify: generate 2 CV, list tampil, download ulang tanpa debit.
+  - Files: `app/(dashboard)/cv/page.tsx`, `hooks/use-cv-list.tsx`.
+  - Scope: S.
+
+### Checkpoint: Complete
+
+- [ ] Semua acceptance criteria SPEC.md terpenuhi.
+- [ ] `pnpm lint`, `pnpm format:check`, `pnpm test` lulus.
+- [ ] Build sukses: `pnpm build`.
+
+## Risks and Mitigations
+
+| Risk                              | Impact                 | Mitigation                                                                      |
+| --------------------------------- | ---------------------- | ------------------------------------------------------------------------------- |
+| Biaya LLM > Rp4.167/generate      | Margin negatif         | Pilih model murah (mis. `gpt-4o-mini`), batasi token output, monitor di Phase 3 |
+| Parse CV gagal >30%               | User stuck             | Tampilkan preview hasil parse, user konfirmasi sebelum simpan (Task 6)          |
+| Webhook payment tidak terkirim    | Credit tidak bertambah | Polling fallback + tombol "cek status" di halaman billing                       |
+| PDF render lambat                 | UX buruk               | Render di server action, stream; cache template PDF                             |
+| NextAuth v4 + Next.js 16 incompat | Auth rusak             | Verifikasi di Task 2; fallback ke v5 jika perlu (Ask first)                     |
+
+## Open Questions
+
+- Model OpenAI-compatible spesifik untuk parse vs generate?
+- Batas ukuran & format upload CV (PDF saja atau DOCX)?
+- Template PDF ATS-friendly tunggal atau beberapa preset?
+- Paket credit tambahan selain Rp25rb/6 (mis. Rp50rb/15)?
+- Apakah perlu rate limit untuk generate (anti-abuse)?

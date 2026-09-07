@@ -1,0 +1,150 @@
+# Spec: Personalisasi CV (`bidiq`)
+
+> Capability map disetujui: `identity` → `profile` → `cv` → `billing` → `cv-list`.
+> Spec ini mencakup keenam area inti untuk seluruh inisiatif. Spec per modul menyusul sesuai dependency order.
+
+## Objective
+
+Membangun MVP `bidiq` — aplikasi web personalisasi CV untuk pencari kerja. User mengisi profil (upload CV di-parse LLM atau form CRUD), membuat CV tailored per lowongan (judul job, company, link, requirement), sistem generate teks LLM-ready (debit 1 credit), user download PDF on-the-fly (gratis). Topup credit via doitpay/sumopod sandbox (QRIS/VA/E-wallet), IDR.
+
+**User stories:**
+
+- Sebagai pencari kerja, saya ingin mengisi profil sekali dan menghasilkan banyak versi CV tailored.
+- Sebagai pencari kerja, saya ingin generate CV yang match job requirement tanpa menulis ulang dari nol.
+- Sebagai pencari kerja, saya ingin topup credit dengan QRIS/VA/E-wallet dan langsung dapat credit setelah bayar.
+
+**Success criteria:**
+
+- Generate teks mendebit 1 credit (regen kena 1 credit lagi).
+- PDF ter-download on-the-fly tanpa file tersimpan.
+- Credit bertambah setelah callback pembayaran sukses.
+- Daftar CV dapat di-download ulang gratis kapanpun.
+- Auth Google berfungsi, sesi persisten.
+
+## Tech Stack
+
+- Framework: Next.js 16.3.4 (App Router), TypeScript 5
+- UI: React 19.2.8, Tailwind CSS 4 + `@tailwindcss/postcss`
+- Components: shadcn/ui, Base UI primitives (`@base-ui/react`)
+- Icons: `@remixicon/react`
+- Auth: NextAuth.js v4 (Google OAuth)
+- Database: PostgreSQL + Drizzle ORM
+- Validasi: Zod
+- Form: react-hook-form + `@hookform/resolvers/zod`
+- LLM: OpenAI-compatible (OpenAI / Gemini)
+- Payment: doitpay/sumopod sandbox (QRIS/VA/E-wallet)
+- PDF: render on-the-fly (tanpa simpan file)
+- Deploy: VPS
+- Package manager: pnpm 10.34.1
+- Test DB: mocking json
+
+## Commands
+
+- Dev: `pnpm dev`
+- Build: `pnpm build`
+- Start: `pnpm start`
+- Lint: `pnpm lint`
+- Lint fix: `pnpm lint:fix`
+- Format: `pnpm format`
+- Format check: `pnpm format:check`
+- DB migrate: `pnpm db:migrate`
+- DB generate: `pnpm db:generate`
+- Test: `pnpm test`
+
+## Project Structure
+
+```
+app/                    → Next.js App Router (routes, layouts, server actions)
+  (auth)/               → Auth callback & signin
+  (dashboard)/          → Area setelah login
+    profile/            → Profil CRUD
+    cv/                 → Create, list, detail CV
+    billing/            → Topup & histori credit
+components/             → Komponen UI reusable (shadcn/ui + Base UI)
+  ui/                   → Primitive (button, input, dialog, dll)
+lib/                    → Utilitas bersama
+  auth/                 → NextAuth config & helpers
+  db/                   → Drizzle schema & client
+  llm/                  → OpenAI-compatible client & prompt
+  payment/              → doitpay/sumopod client & webhook
+  pdf/                  → Renderer PDF on-the-fly
+hooks/                  → React hooks (SWR-based fetching)
+actions/                → Server actions
+db/                     → Drizzle migrations & seed
+tests/                  → Unit & integration (mocking json)
+docs/
+  intent/               → Intent yang dikonfirmasi
+  ideas/                → Hasil ideation
+  SPEC.md               → Dokumen ini
+```
+
+## Code Style
+
+- Named export, arrow body function (kecuali `components/ui/*`).
+- `useState` di atas komponen React.
+- Test file: `.spec.*`.
+- API integration: hook-based dengan SWR, client-only fetching, filename `use-<resource>.tsx`.
+- Spasi kosong antar blok kode atau markup.
+- Validasi input dengan Zod di boundary (server action, route handler).
+- Jangan buat commit/push otomatis — sediakan pesan commit saja.
+
+Contoh:
+
+```ts
+export const useProfile = () => {
+  const { data, error, isLoading } = useSWR<Profile>('/api/profile');
+
+  return { profile: data, error, isLoading };
+};
+```
+
+## Testing Strategy
+
+- Framework: Vitest (unit & integration).
+- Test DB: mocking json (tanpa Postgres riil di test).
+- Lokasi: `*.spec.ts(x)` di samping source atau di `tests/`.
+- Coverage: target 80% untuk `lib/`, `actions/`, `hooks/`.
+- Level:
+  - Unit: utilitas, schema Zod, prompt builder.
+  - Integration: server actions dengan mock DB & mock LLM.
+  - E2E (opsional, pasca-MVP): Playwright untuk flow utama.
+
+## Boundaries
+
+- **Always:**
+  - Jalankan `pnpm lint` dan `pnpm format:check` sebelum commit.
+  - Validasi input dengan Zod di server action / route handler.
+  - Debit credit dalam transaksi yang sama dengan generate LLM.
+  - Render PDF on-the-fly, jangan simpan file.
+  - Jangan simpan informasi pembayaran.
+- **Ask first:**
+  - Perubahan schema DB (migration baru).
+  - Menambah dependency baru.
+  - Mengubah konfigurasi CI / Husky.
+  - Mengubah harga paket credit.
+- **Never:**
+  - Commit secret / API key.
+  - Simpan file PDF di storage.
+  - Simpan informasi pembayaran (no VA, e-wallet account, dll).
+  - Hapus test yang gagal tanpa approval.
+  - Auto-commit atau auto-push.
+
+## Success Criteria (testable)
+
+- User dapat sign in dengan Google dan sesi bertahan.
+- User dapat mengisi profil via form CRUD dan data tersimpan.
+- User dapat upload CV (PDF/DOCX) dan sistem mem-parse dengan LLM ke field profil.
+- User dapat membuat CV dengan input judul job, company, link, requirement.
+- Generate CV mendebit 1 credit; jika credit < 1, generate ditolak.
+- Hasil generate dapat di-edit inline sebelum download.
+- Download PDF berhasil tanpa file tersimpan di server.
+- Daftar CV menampilkan semua CV user; download ulang gratis.
+- Topup paket Rp25.000/6 credit via QRIS/VA/E-wallet sandbox menambah 6 credit setelah callback sukses.
+- Regen CV yang sama mendebit 1 credit lagi.
+
+## Open Questions
+
+- Spesifikasi API sandbox doitpay/sumopod (create invoice, callback URL, signature verification)?
+- Model OpenAI-compatible spesifik untuk parse vs generate (beda model bisa beda biaya)?
+- Template PDF ATS-friendly tunggal untuk MVP cukup, atau perlu beberapa preset?
+- Batas ukuran file upload CV dan format yang didukung (PDF saja, atau DOCX)?
