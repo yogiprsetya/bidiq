@@ -171,6 +171,11 @@ Minimal elevation philosophy — depth from layering and spacing, not heavy shad
 - Don't drop line-height below 1.3× font size
 - Don't disable elements without a visual cue (use 30% opacity)
 
+## Base Layout
+
+- Master layout: boxed `max-w-w-6xl`
+- Clean with a good space
+
 ## Quick-Reference Token Summary
 
 - **14** color tokens · **13** type styles · **4** shadow levels · **7** radius tokens

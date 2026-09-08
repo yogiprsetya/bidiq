@@ -118,4 +118,7 @@ export const notFoundResponse = (message = 'Not found') => createResponse().notF
 export const expenseResponse = <T>(expense: T, status = 200) => resourceResponse('expense', expense, status);
 export const expensesResponse = <T>(expenses: T[]) => collectionResponse('expenses', expenses);
 
+export const validationErrorResponse = (message = 'Invalid request data', fieldErrors?: Record<string, string>) =>
+  createResponse().validationError(message, fieldErrors ? { fieldErrors } : undefined);
+
 export { ErrorCode };

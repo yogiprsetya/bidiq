@@ -31,6 +31,7 @@ Membangun MVP `bidiq` — aplikasi web personalisasi CV untuk pencari kerja. Use
 - Database: PostgreSQL + Drizzle ORM
 - Validasi: Zod
 - Form: react-hook-form + `@hookform/resolvers/zod`
+- Data fetching: SWR (client-only, hook-based)
 - LLM: OpenAI-compatible (OpenAI / Gemini)
 - Payment: doitpay/sumopod sandbox (QRIS/VA/E-wallet)
 - PDF: render on-the-fly (tanpa simpan file)
@@ -54,28 +55,35 @@ Membangun MVP `bidiq` — aplikasi web personalisasi CV untuk pencari kerja. Use
 ## Project Structure
 
 ```
-app/                    → Next.js App Router (routes, layouts, server actions)
-  (auth)/               → Auth callback & signin
-  (dashboard)/          → Area setelah login
+app/                    → Next.js App Router (routes, layouts)
+  signin/               → Auth callback & signin
+  dashboard/            → Area setelah login
     profile/            → Profil CRUD
     cv/                 → Create, list, detail CV
     billing/            → Topup & histori credit
+  api/                  → API routes (tanpa server action)
+    profile/            → GET/PUT /api/profile
+    cv/                 → CRUD & generate CV
+    billing/            → Topup & webhook
 components/             → Komponen UI reusable (shadcn/ui + Base UI)
   ui/                   → Primitive (button, input, dialog, dll)
-lib/                    → Utilitas bersama
-  auth/                 → NextAuth config & helpers
-  db/                   → Drizzle schema & client
-  llm/                  → OpenAI-compatible client & prompt
-  payment/              → doitpay/sumopod client & webhook
-  pdf/                  → Renderer PDF on-the-fly
-hooks/                  → React hooks (SWR-based fetching)
-actions/                → Server actions
-db/                     → Drizzle migrations & seed
+  layout/               → Layout level UI's
+utils/                  → Utilitas bersama
+  api-response          → Centralized api response handler
+  error-handler.ts      → Centralized client error handler
+  server-auth.ts        → Centralized server side auth
+  css.ts
+hooks/                  → React hooks (SWR-based fetching, client-only)
+db/
+  schema.ts             → Database schema definition
+  migrations/           → Migration files
 tests/                  → Unit & integration (mocking json)
-docs/
+.docs/
   intent/               → Intent yang dikonfirmasi
   ideas/                → Hasil ideation
-  SPEC.md               → Dokumen ini
+  todo.md
+  plan.md
+SPEC.md               → Dokumen ini
 ```
 
 ## Code Style
@@ -83,9 +91,9 @@ docs/
 - Named export, arrow body function (kecuali `components/ui/*`).
 - `useState` di atas komponen React.
 - Test file: `.spec.*`.
-- API integration: hook-based dengan SWR, client-only fetching, filename `use-<resource>.tsx`.
+- API integration: hook-based dengan SWR, client-only fetching, filename `use-<resource>.tsx`. Tanpa server action — semua mutasi lewat API routes.
 - Spasi kosong antar blok kode atau markup.
-- Validasi input dengan Zod di boundary (server action, route handler).
+- Validasi input dengan Zod di route handler.
 - Jangan buat commit/push otomatis — sediakan pesan commit saja.
 
 Contoh:
@@ -103,17 +111,17 @@ export const useProfile = () => {
 - Framework: Vitest (unit & integration).
 - Test DB: mocking json (tanpa Postgres riil di test).
 - Lokasi: `*.spec.ts(x)` di samping source atau di `tests/`.
-- Coverage: target 80% untuk `lib/`, `actions/`, `hooks/`.
+- Coverage: target 80% untuk `utils/`, `hooks/`.
 - Level:
   - Unit: utilitas, schema Zod, prompt builder.
-  - Integration: server actions dengan mock DB & mock LLM.
+  - Integration: mock LLM.
   - E2E (opsional, pasca-MVP): Playwright untuk flow utama.
 
 ## Boundaries
 
 - **Always:**
   - Jalankan `pnpm lint` dan `pnpm format:check` sebelum commit.
-  - Validasi input dengan Zod di server action / route handler.
+  - Validasi input dengan Zod di route handler.
   - Debit credit dalam transaksi yang sama dengan generate LLM.
   - Render PDF on-the-fly, jangan simpan file.
   - Jangan simpan informasi pembayaran.

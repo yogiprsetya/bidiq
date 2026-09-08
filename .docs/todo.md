@@ -28,10 +28,10 @@
 
 ## Phase 2: Profile
 
-- [ ] **Task 4**: Server action `getProfile` / `upsertProfile` + Zod schema
+- [x] **Task 4**: API route `GET/PUT /api/profile` + Zod schema + hook `useProfile`
   - Acceptance: input divalidasi Zod; upsert idempotent per user
-  - Verify: unit test Zod + integration test server action (mock DB)
-  - Files: `actions/profile.ts`, `lib/profile/schema.ts`, `actions/profile.spec.ts`
+  - Verify: unit test Zod + integration test route handler (mock DB) + hook spec
+  - Files: `app/api/profile/route.ts`, `app/api/profile/route.spec.ts`, `schema/profile.ts`, `schema/profile.spec.ts`, `hooks/use-profile.tsx`, `hooks/use-profile.spec.tsx`
   - Scope: M
 
 - [ ] **Task 5**: Halaman `/dashboard/profile` — form CRUD react-hook-form + Zod
@@ -43,7 +43,7 @@
 - [ ] **Task 6**: Upload CV → parse LLM → upsert profil
   - Acceptance: upload ≤5MB, parse isi field, user konfirmasi sebelum simpan
   - Verify: upload sample CV, field terisi, simpan ke DB
-  - Files: `actions/parse-cv.ts`, `lib/llm/parse-cv.ts`, `app/(dashboard)/profile/upload/page.tsx`
+  - Files: `app/api/profile/parse/route.ts`, `lib/llm/parse-cv.ts`, `app/(dashboard)/profile/upload/page.tsx`
   - Scope: M
 
 ### Checkpoint: Profile
@@ -52,16 +52,16 @@
 
 ## Phase 3: CV
 
-- [ ] **Task 7**: Server action `createCv` / `getCv` / `listCvs` + Zod schema
+- [ ] **Task 7**: API route `POST /api/cv` / `GET /api/cv` / `GET /api/cv/[id]` + Zod schema
   - Acceptance: create valid; list hanya CV user
   - Verify: integration test (mock DB)
-  - Files: `actions/cv.ts`, `lib/cv/schema.ts`, `actions/cv.spec.ts`
+  - Files: `app/api/cv/route.ts`, `app/api/cv/[id]/route.ts`, `lib/cv/schema.ts`, `app/api/cv/route.spec.ts`
   - Scope: M
 
-- [ ] **Task 8**: Server action `generateCv` — debit 1 credit + LLM + simpan + ledger
+- [ ] **Task 8**: API route `POST /api/cv/[id]/generate` — debit 1 credit + LLM + simpan + ledger
   - Acceptance: credit < 1 → tolak; debit & generate 1 transaksi; regen kena lagi
   - Verify: integration test (mock DB & LLM)
-  - Files: `actions/generate-cv.ts`, `lib/llm/generate-cv.ts`, `lib/credit/debit.ts`
+  - Files: `app/api/cv/[id]/generate/route.ts`, `lib/llm/generate-cv.ts`, `lib/credit/debit.ts`
   - Scope: M
 
 - [ ] **Task 9**: Halaman `/dashboard/cv/new` + `/dashboard/cv/[id]` — form job + editor inline
@@ -70,10 +70,10 @@
   - Files: `app/(dashboard)/cv/new/page.tsx`, `app/(dashboard)/cv/[id]/page.tsx`, `hooks/use-cv.tsx`, `components/cv-editor.tsx`
   - Scope: L
 
-- [ ] **Task 10**: Server action `downloadCv` — render PDF on-the-fly
+- [ ] **Task 10**: API route `GET /api/cv/[id]/pdf` — render PDF on-the-fly
   - Acceptance: download hasil PDF; tidak ada file tersimpan
   - Verify: klik download, PDF terbuka, storage kosong
-  - Files: `actions/download-cv.ts`, `lib/pdf/render.tsx`, `components/download-button.tsx`
+  - Files: `app/api/cv/[id]/pdf/route.ts`, `lib/pdf/render.tsx`, `components/download-button.tsx`
   - Scope: M
 
 ### Checkpoint: CV
@@ -82,10 +82,10 @@
 
 ## Phase 4: Billing
 
-- [ ] **Task 11**: Schema `topups` + `createTopup` (doitpay/sumopod sandbox)
+- [ ] **Task 11**: Schema `topups` + API route `POST /api/billing/topup` (doitpay/sumopod sandbox)
   - Acceptance: create invoice sandbox, simpan topup pending, return URL/QR
   - Verify: integration test (mock payment client)
-  - Files: `lib/payment/client.ts`, `actions/topup.ts`, `lib/payment/schema.ts`
+  - Files: `lib/payment/client.ts`, `app/api/billing/topup/route.ts`, `lib/payment/schema.ts`
   - Scope: M
 
 - [ ] **Task 12**: Webhook handler `/api/webhook/payment` — verify signature + update paid + tambah credit

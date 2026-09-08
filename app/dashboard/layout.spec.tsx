@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const requireSessionMock = vi.fn();
 
-vi.mock('~/utils/require', () => ({
+vi.mock('~/utils/server-auth', () => ({
   requireSession: (...args: unknown[]) => requireSessionMock(...args),
   requireUserId: (...args: unknown[]) => requireSessionMock(...args),
 }));

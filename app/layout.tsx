@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import { ThemeProvider } from 'next-themes';
-import { TooltipProvider } from '~/components/ui/tooltip';
-import { Toaster } from '~/components/ui/sonner';
 import './globals.css';
 import { cn } from '~/utils/css';
 
@@ -21,13 +18,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={cn(inter.variable, 'h-full antialiased')} suppressHydrationWarning>
-      <body className="flex min-h-full flex-col">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <TooltipProvider>{children}</TooltipProvider>
-
-          <Toaster />
-        </ThemeProvider>
-      </body>
+      <body className="flex min-h-full flex-col items-center">{children}</body>
     </html>
   );
 }

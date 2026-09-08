@@ -26,3 +26,10 @@ export const requireUserId = async (options?: { redirect?: RedirectFn }): Promis
 
   return userId;
 };
+
+export const getSessionUserId = async (): Promise<number | null> => {
+  const session = await getServerSession(authOptions);
+  const userId = (session?.user as { id?: number } | undefined)?.id;
+
+  return typeof userId === 'number' ? userId : null;
+};
