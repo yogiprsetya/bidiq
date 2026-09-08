@@ -66,6 +66,7 @@ app/                    → Next.js App Router (routes, layouts)
     cv/                 → CRUD & generate CV
     billing/            → Topup & webhook
 components/             → Komponen UI reusable (shadcn/ui + Base UI)
+  common/               → Group of complex UI
   ui/                   → Primitive (button, input, dialog, dll)
   layout/               → Layout level UI's
 utils/                  → Utilitas bersama

@@ -34,10 +34,10 @@
   - Files: `app/api/profile/route.ts`, `app/api/profile/route.spec.ts`, `schema/profile.ts`, `schema/profile.spec.ts`, `hooks/use-profile.tsx`, `hooks/use-profile.spec.tsx`
   - Scope: M
 
-- [ ] **Task 5**: Halaman `/dashboard/profile` — form CRUD react-hook-form + Zod
+- [x] **Task 5**: Halaman `/dashboard/profile` — form CRUD react-hook-form + Zod
   - Acceptance: form load data, simpan sukses, error inline
   - Verify: edit & simpan, refresh, data persist
-  - Files: `app/(dashboard)/profile/page.tsx`, `hooks/use-profile.tsx`, `components/profile-form.tsx`
+  - Files: `app/dashboard/profile/page.tsx`, `hooks/use-profile.tsx`, `components/common/profile-form.tsx`
   - Scope: M
 
 - [ ] **Task 6**: Upload CV → parse LLM → upsert profil

@@ -10,5 +10,6 @@ export default defineConfig({
   test: {
     include: ['**/*.spec.ts', '**/*.spec.tsx'],
     environment: 'happy-dom',
+    setupFiles: ['./vitest.setup.ts'],
   },
 });
