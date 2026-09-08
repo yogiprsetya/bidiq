@@ -25,7 +25,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
   - Files: `db/schema.ts`, `drizzle.config.ts`, `db/migrations/*`.
   - Scope: M.
 
-- [ ] **Task 2**: Perbaiki `auth.ts` agar pakai schema final + tambah `accounts`/`sessions` adapter Drizzle.
+- [x] **Task 2**: Perbaiki `auth.ts` agar pakai schema final + tambah `accounts`/`sessions` adapter Drizzle.
   - Acceptance: sign in Google membuat user + account; sesi JWT berisi `userId`.
   - Verify: sign in di dev, cek baris di `users` & `accounts`.
   - Files: `auth.ts`, `config/db.ts`.

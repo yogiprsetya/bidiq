@@ -10,7 +10,7 @@
   - Files: `db/schema.ts`, `drizzle.config.ts`, `db/migrations/*`
   - Scope: M
 
-- [ ] **Task 2**: Perbaiki `auth.ts` + adapter Drizzle untuk `accounts`/`sessions`
+- [x] **Task 2**: Perbaiki `auth.ts` + adapter Drizzle untuk `accounts`/`sessions`
   - Acceptance: sign in Google membuat user + account; JWT berisi `userId`
   - Verify: sign in dev, cek baris `users` & `accounts`
   - Files: `auth.ts`, `config/db.ts`
