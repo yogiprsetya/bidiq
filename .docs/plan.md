@@ -19,7 +19,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 
 ### Phase 1: Foundation (DB + Identity)
 
-- [ ] **Task 1**: Buat `db/schema.ts` lengkap (users, accounts, sessions, profiles, cvs, credit_ledger, topups) + `drizzle.config.ts` + migrasi awal.
+- [x] **Task 1**: Buat `db/schema.ts` lengkap (users, accounts, sessions, profiles, cvs, credit_ledger, topups) + `drizzle.config.ts` + migrasi awal.
   - Acceptance: `pnpm db:generate` menghasilkan migrasi; schema mengekspor semua tabel.
   - Verify: `pnpm db:migrate` sukses di DB lokal; `pnpm lint` lulus.
   - Files: `db/schema.ts`, `drizzle.config.ts`, `db/migrations/*`.

@@ -4,7 +4,7 @@
 
 ## Phase 1: Foundation
 
-- [ ] **Task 1**: Buat `db/schema.ts` lengkap + `drizzle.config.ts` + migrasi awal
+- [x] **Task 1**: Buat `db/schema.ts` lengkap + `drizzle.config.ts` + migrasi awal
   - Acceptance: `pnpm db:generate` menghasilkan migrasi; schema ekspor semua tabel
   - Verify: `pnpm db:migrate` sukses; `pnpm lint` lulus
   - Files: `db/schema.ts`, `drizzle.config.ts`, `db/migrations/*`
