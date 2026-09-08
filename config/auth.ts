@@ -1,8 +1,8 @@
 import { DrizzleAdapter } from '@auth/drizzle-adapter';
 import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
-import { db } from './config/db';
-import { accountsTable, sessionsTable, usersTable } from './db/schema';
+import { db } from './db';
+import { accountsTable, sessionsTable, usersTable } from '../db/schema';
 import type { NextAuthOptions } from 'next-auth';
 import type { GoogleProfile } from 'next-auth/providers/google';
 

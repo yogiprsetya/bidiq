@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { redirect as nextRedirect } from 'next/navigation';
-import { authOptions } from '~/auth';
+import { authOptions } from '~/config/auth';
 
 type RedirectFn = (url: string) => never;
 
