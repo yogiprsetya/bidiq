@@ -1,0 +1,35 @@
+import { render } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const requireSessionMock = vi.fn();
+
+vi.mock('~/utils/require', () => ({
+  requireSession: (...args: unknown[]) => requireSessionMock(...args),
+  requireUserId: (...args: unknown[]) => requireSessionMock(...args),
+}));
+
+const DashboardLayout = (await import('./layout')).default;
+
+describe('DashboardLayout', () => {
+  beforeEach(() => {
+    requireSessionMock.mockReset();
+  });
+
+  it('renders children when session exists', async () => {
+    requireSessionMock.mockResolvedValue({ user: { id: 1, email: 'a@b.com' } });
+
+    const ui = await DashboardLayout({ children: <div>child content</div> });
+    const { getByText } = render(ui);
+
+    expect(getByText('child content')).toBeDefined();
+    expect(requireSessionMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('redirects when session is missing', async () => {
+    requireSessionMock.mockImplementation(() => {
+      throw new Error('NEXT_REDIRECT:/signin');
+    });
+
+    await expect(DashboardLayout({ children: <div>child</div> })).rejects.toThrow('NEXT_REDIRECT:/signin');
+  });
+});

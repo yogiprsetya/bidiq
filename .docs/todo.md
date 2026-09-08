@@ -16,7 +16,7 @@
   - Files: `auth.ts`, `config/db.ts`
   - Scope: S
 
-- [ ] **Task 3**: Halaman `/signin` + proteksi route dashboard
+- [x] **Task 3**: Halaman `/signin` + proteksi route dashboard
   - Acceptance: tanpa sesi → redirect `/signin`; setelah login → `/dashboard`
   - Verify: akses `/dashboard` tanpa sesi → redirect
   - Files: `app/(auth)/signin/page.tsx`, `app/(dashboard)/layout.tsx`, `lib/auth/require.ts`
@@ -24,7 +24,7 @@
 
 ### Checkpoint: Foundation
 
-- [ ] DB migrate sukses, sign in Google jalan, dashboard terproteksi
+- [x] DB migrate sukses, sign in Google jalan, dashboard terproteksi
 
 ## Phase 2: Profile
 

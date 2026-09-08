@@ -31,7 +31,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
   - Files: `auth.ts`, `config/db.ts`.
   - Scope: S.
 
-- [ ] **Task 3**: Halaman `/signin` + tombol Google + proteksi route dashboard.
+- [x] **Task 3**: Halaman `/signin` + tombol Google + proteksi route dashboard.
   - Acceptance: user belum login → redirect ke `/signin`; setelah login → ke `/dashboard`.
   - Verify: akses `/dashboard` tanpa sesi → redirect; login → masuk.
   - Files: `app/(auth)/signin/page.tsx`, `app/(dashboard)/layout.tsx`, `lib/auth/require.ts`.
@@ -39,7 +39,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 
 ### Checkpoint: Foundation
 
-- [ ] DB migrate sukses, sign in Google jalan, dashboard terproteksi.
+- [x] DB migrate sukses, sign in Google jalan, dashboard terproteksi.
 
 ### Phase 2: Profile
 

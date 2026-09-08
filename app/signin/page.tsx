@@ -1,0 +1,33 @@
+'use client';
+
+import { signIn } from 'next-auth/react';
+import Link from 'next/link';
+import { Button } from '~/components/ui/button';
+
+export default function SignInPage() {
+  return (
+    <main className="bg-background flex min-h-screen flex-col items-center justify-center px-6 py-12">
+      <div className="w-full max-w-sm space-y-8">
+        <div className="space-y-2 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">Masuk ke bidiq</h1>
+          <p className="text-muted-foreground text-sm">Lanjutkan dengan akun Google Anda untuk mengelola CV.</p>
+        </div>
+
+        <Button
+          type="button"
+          size="lg"
+          className="w-full"
+          onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+        >
+          Masuk dengan Google
+        </Button>
+
+        <p className="text-muted-foreground text-center text-sm">
+          <Link href="/" className="text-foreground font-medium underline-offset-4 hover:underline">
+            Kembali ke beranda
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}
