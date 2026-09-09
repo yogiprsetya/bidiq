@@ -7,8 +7,8 @@ import type { NextAuthOptions } from 'next-auth';
 import type { GoogleProfile } from 'next-auth/providers/google';
 
 export const authOptions: NextAuthOptions = {
-  // DrizzleAdapter is typed for string user IDs; our schema uses integer
-  // serial IDs (Task 1). Cast through the adapter's expected schema shape —
+  // DrizzleAdapter expects string user IDs; our schema uses uuid PKs.
+  // Cast through the adapter's expected schema shape —
   // runtime column names match, only the TS-level ID types differ.
   adapter: DrizzleAdapter(db, {
     usersTable,
@@ -38,17 +38,19 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user }) {
       if (user?.id) {
-        // Adapter user.id is a serial integer; keep it on the JWT as userId.
+        // Adapter user.id is a uuid string; keep it on the JWT as userId.
         token.userId = user.id;
       }
+
       return token;
     },
     async session({ session, token }) {
       if (token.userId && session.user) {
-        // NextAuth v4 types session.user.id as string; our userId is numeric.
+        // NextAuth v4 types session.user.id as string; our userId is a uuid string.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (session.user as any).id = token.userId;
       }
+
       return session;
     },
   },

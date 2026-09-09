@@ -21,9 +21,9 @@ export const PATCH = async (request: Request, context: RouteContext) => {
   if (!userId) return unauthorizedResponse();
 
   const { id: rawId } = await context.params;
-  const id = Number(rawId);
+  const id = rawId?.trim();
 
-  if (!rawId || Number.isNaN(id) || !Number.isInteger(id)) return badRequestResponse('Invalid CV id');
+  if (!id) return badRequestResponse('Invalid CV id');
 
   let body: unknown;
 

@@ -20,8 +20,18 @@ describe('useCvList', () => {
 
   it('fetches cvs from /api/cv', async () => {
     const cvs = [
-      { id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' },
-      { id: 2, jobTitle: 'Backend Engineer', company: 'Beta', status: 'generated' },
+      {
+        id: '33333333-3333-4333-8333-333333333333',
+        jobTitle: 'Frontend Engineer',
+        company: 'Acme',
+        status: 'draft',
+      },
+      {
+        id: '44444444-4444-4444-8444-444444444444',
+        jobTitle: 'Backend Engineer',
+        company: 'Beta',
+        status: 'generated',
+      },
     ];
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -71,7 +81,14 @@ describe('useCvList', () => {
   });
 
   it('updateStatus patches /api/cv/:id, updates optimistically, and revalidates on success', async () => {
-    const cvs = [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' }];
+    const cvs = [
+      {
+        id: '33333333-3333-4333-8333-333333333333',
+        jobTitle: 'Frontend Engineer',
+        company: 'Acme',
+        status: 'draft',
+      },
+    ];
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ success: true, data: { cvs } }),
@@ -90,7 +107,7 @@ describe('useCvList', () => {
     let updatePromise!: Promise<unknown>;
 
     act(() => {
-      updatePromise = result.current.updateStatus(1, 'applied');
+      updatePromise = result.current.updateStatus('33333333-3333-4333-8333-333333333333', 'applied');
     });
 
     await waitFor(() => expect(result.current.cvs[0].status).toBe('applied'));
@@ -119,7 +136,14 @@ describe('useCvList', () => {
   });
 
   it('updateStatus rolls back optimistic change when patch fails', async () => {
-    const cvs = [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' }];
+    const cvs = [
+      {
+        id: '33333333-3333-4333-8333-333333333333',
+        jobTitle: 'Frontend Engineer',
+        company: 'Acme',
+        status: 'draft',
+      },
+    ];
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ success: true, data: { cvs } }),
@@ -140,7 +164,9 @@ describe('useCvList', () => {
     });
 
     await act(async () => {
-      await expect(result.current.updateStatus(1, 'interview')).rejects.toBeDefined();
+      await expect(
+        result.current.updateStatus('33333333-3333-4333-8333-333333333333', 'interview')
+      ).rejects.toBeDefined();
     });
 
     expect(result.current.cvs[0].status).toBe('draft');

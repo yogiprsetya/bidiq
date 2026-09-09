@@ -16,7 +16,9 @@ describe('DashboardLayout', () => {
   });
 
   it('renders children when session exists', async () => {
-    requireSessionMock.mockResolvedValue({ user: { id: 1, email: 'a@b.com' } });
+    requireSessionMock.mockResolvedValue({
+      user: { id: '11111111-1111-4111-8111-111111111111', email: 'a@b.com' },
+    });
 
     const ui = await DashboardLayout({ children: <div>child content</div>, params: Promise.resolve({}) });
     const { getByText } = render(ui);

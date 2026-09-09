@@ -4,11 +4,11 @@ import useSWR from 'swr';
 import { swrFetcher } from '~/config/http-client';
 
 export type CreditHistoryEntry = {
-  id: number;
+  id: string;
   delta: number;
   reason: string;
   refType?: string | null;
-  refId?: number | null;
+  refId?: string | null;
   createdAt: string;
 };
 

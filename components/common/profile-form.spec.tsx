@@ -47,7 +47,7 @@ describe('ProfileForm', () => {
 
   it('loads existing profile data into the form', async () => {
     mockGet({
-      userId: 1,
+      userId: '11111111-1111-4111-8111-111111111111',
       fullName: 'Budi Santoso',
       headline: 'Senior Engineer',
       summary: 'Experienced engineer',
@@ -79,7 +79,10 @@ describe('ProfileForm', () => {
 
   it('saves profile and shows success state', async () => {
     mockGet(null);
-    upsertProfileMock.mockResolvedValueOnce({ success: true, profile: { userId: 1, fullName: 'Budi' } });
+    upsertProfileMock.mockResolvedValueOnce({
+      success: true,
+      profile: { userId: '11111111-1111-4111-8111-111111111111', fullName: 'Budi' },
+    });
 
     const { container } = renderForm();
 

@@ -8,7 +8,7 @@ import type { CvStatus } from '~/schema';
 export const useCvList = () => {
   const { data, error, isLoading, mutate } = useSWR<{ cvs: Cv[] }>('/api/cv', swrFetcher);
 
-  const updateStatus = async (id: number, status: CvStatus) => {
+  const updateStatus = async (id: string, status: CvStatus) => {
     const optimisticData = { cvs: (data?.cvs ?? []).map((cv) => (cv.id === id ? { ...cv, status } : cv)) };
 
     return mutate(

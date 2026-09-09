@@ -16,12 +16,16 @@ vi.mock('~/config/db', () => ({
 
 const { PATCH } = await import('./route');
 
-const mockSession = (userId?: number) => {
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+const OTHER_USER_ID = '22222222-2222-4222-8222-222222222222';
+const CV_ID = '33333333-3333-4333-8333-333333333333';
+
+const mockSession = (userId?: string) => {
   getSessionUserIdMock.mockResolvedValue(userId ?? null);
 };
 
 const patchRequest = (body: unknown) =>
-  new Request('http://localhost/api/cv/1', {
+  new Request(`http://localhost/api/cv/${CV_ID}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
@@ -61,11 +65,11 @@ describe('PATCH /api/cv/:id', () => {
     expect(dbMock.update).not.toHaveBeenCalled();
   });
 
-  it('returns 400 for non-numeric id', async () => {
-    mockSession(1);
+  it('returns 400 for empty id', async () => {
+    mockSession(USER_ID);
 
     const response = await PATCH(patchRequest({ status: 'applied' }), {
-      params: Promise.resolve({ id: 'abc' }),
+      params: Promise.resolve({ id: '   ' }),
     } as never);
 
     expect(response.status).toBe(400);
@@ -73,10 +77,10 @@ describe('PATCH /api/cv/:id', () => {
   });
 
   it('returns 400 for invalid JSON body', async () => {
-    mockSession(1);
+    mockSession(USER_ID);
 
     const response = await PATCH(patchRequest('not-json{'), {
-      params: Promise.resolve({ id: '1' }),
+      params: Promise.resolve({ id: CV_ID }),
     } as never);
 
     expect(response.status).toBe(400);
@@ -84,10 +88,10 @@ describe('PATCH /api/cv/:id', () => {
   });
 
   it('returns 400 for invalid status enum', async () => {
-    mockSession(1);
+    mockSession(USER_ID);
 
     const response = await PATCH(patchRequest({ status: 'foo' }), {
-      params: Promise.resolve({ id: '1' }),
+      params: Promise.resolve({ id: CV_ID }),
     } as never);
 
     const body = await response.json();
@@ -98,11 +102,11 @@ describe('PATCH /api/cv/:id', () => {
   });
 
   it('returns 404 when cv does not exist', async () => {
-    mockSession(1);
+    mockSession(USER_ID);
     mockSelectReturning([]);
 
     const response = await PATCH(patchRequest({ status: 'applied' }), {
-      params: Promise.resolve({ id: '1' }),
+      params: Promise.resolve({ id: CV_ID }),
     } as never);
 
     expect(response.status).toBe(404);
@@ -110,11 +114,11 @@ describe('PATCH /api/cv/:id', () => {
   });
 
   it('returns 404 when cv belongs to another user', async () => {
-    mockSession(1);
-    mockSelectReturning([{ id: 1, userId: 2, status: 'draft' }]);
+    mockSession(USER_ID);
+    mockSelectReturning([{ id: CV_ID, userId: OTHER_USER_ID, status: 'draft' }]);
 
     const response = await PATCH(patchRequest({ status: 'applied' }), {
-      params: Promise.resolve({ id: '1' }),
+      params: Promise.resolve({ id: CV_ID }),
     } as never);
 
     expect(response.status).toBe(404);
@@ -122,14 +126,14 @@ describe('PATCH /api/cv/:id', () => {
   });
 
   it('updates status and returns 200 with updated cv for owner', async () => {
-    mockSession(1);
-    mockSelectReturning([{ id: 1, userId: 1, status: 'draft' }]);
+    mockSession(USER_ID);
+    mockSelectReturning([{ id: CV_ID, userId: USER_ID, status: 'draft' }]);
 
-    const updated = { id: 1, userId: 1, status: 'applied' };
+    const updated = { id: CV_ID, userId: USER_ID, status: 'applied' };
     mockUpdateReturning([updated]);
 
     const response = await PATCH(patchRequest({ status: 'applied' }), {
-      params: Promise.resolve({ id: '1' }),
+      params: Promise.resolve({ id: CV_ID }),
     } as never);
 
     const body = await response.json();

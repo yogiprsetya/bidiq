@@ -1,5 +1,5 @@
 CREATE TABLE "accounts" (
-	"user_id" integer NOT NULL,
+	"user_id" uuid NOT NULL,
 	"type" varchar(64) NOT NULL,
 	"provider" varchar(64) NOT NULL,
 	"provider_account_id" varchar(255) NOT NULL,
@@ -14,18 +14,18 @@ CREATE TABLE "accounts" (
 );
 --> statement-breakpoint
 CREATE TABLE "credit_ledger" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"user_id" integer NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
 	"delta" integer NOT NULL,
 	"reason" varchar(64) NOT NULL,
 	"ref_type" varchar(64),
-	"ref_id" integer,
+	"ref_id" uuid,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "cvs" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"user_id" integer NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
 	"job_title" varchar(255) NOT NULL,
 	"company" varchar(255) NOT NULL,
 	"job_link" text,
@@ -37,7 +37,7 @@ CREATE TABLE "cvs" (
 );
 --> statement-breakpoint
 CREATE TABLE "profiles" (
-	"user_id" integer PRIMARY KEY NOT NULL,
+	"user_id" uuid PRIMARY KEY NOT NULL,
 	"full_name" varchar(255),
 	"headline" varchar(255),
 	"summary" text,
@@ -50,13 +50,13 @@ CREATE TABLE "profiles" (
 --> statement-breakpoint
 CREATE TABLE "sessions" (
 	"session_token" varchar(255) PRIMARY KEY NOT NULL,
-	"user_id" integer NOT NULL,
+	"user_id" uuid NOT NULL,
 	"expires" timestamp with time zone NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "topups" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"user_id" integer NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
 	"invoice_id" varchar(255) NOT NULL,
 	"amount_idr" integer NOT NULL,
 	"credits" integer NOT NULL,
@@ -71,7 +71,7 @@ CREATE TABLE "topups" (
 );
 --> statement-breakpoint
 CREATE TABLE "users" (
-	"id" serial PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"email" varchar(255) NOT NULL,
 	"name" varchar(255),
 	"image" text,

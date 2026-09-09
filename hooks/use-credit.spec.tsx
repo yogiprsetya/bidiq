@@ -19,7 +19,10 @@ describe('useCredit', () => {
   });
 
   it('fetches credit from /api/credit', async () => {
-    const credit = { balance: 6, history: [{ id: 1, delta: 6, reason: 'topup' }] };
+    const credit = {
+      balance: 6,
+      history: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', delta: 6, reason: 'topup' }],
+    };
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ success: true, data: { credit } }),
@@ -63,8 +66,8 @@ describe('useCredit', () => {
 
   it('exposes history from credit data', async () => {
     const history = [
-      { id: 1, delta: 6, reason: 'topup', createdAt: '2026-01-01' },
-      { id: 2, delta: -1, reason: 'generate', createdAt: '2026-01-02' },
+      { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', delta: 6, reason: 'topup', createdAt: '2026-01-01' },
+      { id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', delta: -1, reason: 'generate', createdAt: '2026-01-02' },
     ];
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -104,7 +107,12 @@ describe('createTopup', () => {
   });
 
   it('sends POST to /api/billing/topup and returns topup on success', async () => {
-    const topup = { id: 1, invoiceId: 'inv_123', paymentUrl: 'https://pay.example.com', status: 'pending' };
+    const topup = {
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      invoiceId: 'inv_123',
+      paymentUrl: 'https://pay.example.com',
+      status: 'pending',
+    };
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ success: true, data: { topup } }),
@@ -152,7 +160,10 @@ describe('createTopup', () => {
     for (const method of ['qris', 'va', 'ewallet'] as const) {
       fetchMock.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ success: true, data: { topup: { id: 1, method } } }),
+        json: async () => ({
+          success: true,
+          data: { topup: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', method } },
+        }),
       });
 
       const result = await createTopup({ packageId: 'starter', method });

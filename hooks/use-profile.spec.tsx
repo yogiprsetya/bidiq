@@ -19,7 +19,7 @@ describe('useProfile', () => {
   });
 
   it('fetches profile from /api/profile', async () => {
-    const profile = { userId: 1, fullName: 'Budi' };
+    const profile = { userId: '11111111-1111-4111-8111-111111111111', fullName: 'Budi' };
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ success: true, data: { profile } }),
@@ -66,7 +66,7 @@ describe('upsertProfile', () => {
   });
 
   it('sends PUT to /api/profile and returns profile on success', async () => {
-    const inserted = { userId: 1, fullName: 'Budi' };
+    const inserted = { userId: '11111111-1111-4111-8111-111111111111', fullName: 'Budi' };
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ success: true, data: { profile: inserted } }),

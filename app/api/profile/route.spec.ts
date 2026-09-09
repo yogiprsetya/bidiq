@@ -16,7 +16,9 @@ vi.mock('~/config/db', () => ({
 
 const { GET, PUT } = await import('./route');
 
-const mockSession = (userId?: number) => {
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+
+const mockSession = (userId?: string) => {
   getSessionUserIdMock.mockResolvedValue(userId ?? null);
 };
 
@@ -42,7 +44,7 @@ describe('GET /api/profile', () => {
   });
 
   it('returns null profile when none exists', async () => {
-    mockSession(1);
+    mockSession(USER_ID);
     dbMock.select.mockReturnValueOnce({
       from: vi.fn().mockReturnValueOnce({
         where: vi.fn().mockResolvedValueOnce([]),
@@ -57,8 +59,8 @@ describe('GET /api/profile', () => {
   });
 
   it('returns the profile row when it exists', async () => {
-    mockSession(1);
-    const row = { userId: 1, fullName: 'Budi' };
+    mockSession(USER_ID);
+    const row = { userId: USER_ID, fullName: 'Budi' };
     dbMock.select.mockReturnValueOnce({
       from: vi.fn().mockReturnValueOnce({
         where: vi.fn().mockResolvedValueOnce([row]),
@@ -88,7 +90,7 @@ describe('PUT /api/profile', () => {
   });
 
   it('returns 400 for invalid JSON body', async () => {
-    mockSession(1);
+    mockSession(USER_ID);
 
     const response = await PUT(jsonRequest('not-json{'));
     const body = await response.json();
@@ -99,7 +101,7 @@ describe('PUT /api/profile', () => {
   });
 
   it('validates input and rejects invalid payload with field errors', async () => {
-    mockSession(1);
+    mockSession(USER_ID);
 
     const response = await PUT(jsonRequest({ headline: 'a'.repeat(256) }));
     const body = await response.json();
@@ -111,8 +113,8 @@ describe('PUT /api/profile', () => {
   });
 
   it('upserts profile for the session user', async () => {
-    mockSession(1);
-    const inserted = { userId: 1, fullName: 'Budi' };
+    mockSession(USER_ID);
+    const inserted = { userId: USER_ID, fullName: 'Budi' };
     dbMock.insert.mockReturnValueOnce({
       values: vi.fn().mockReturnValueOnce({
         onConflictDoUpdate: vi.fn().mockReturnValueOnce({
@@ -131,8 +133,8 @@ describe('PUT /api/profile', () => {
   });
 
   it('is idempotent — same input twice calls insert twice with same payload', async () => {
-    mockSession(1);
-    const inserted = { userId: 1, fullName: 'Budi' };
+    mockSession(USER_ID);
+    const inserted = { userId: USER_ID, fullName: 'Budi' };
     const onConflict = vi.fn().mockReturnValue({ returning: vi.fn().mockResolvedValue([inserted]) });
 
     dbMock.insert.mockReturnValue({

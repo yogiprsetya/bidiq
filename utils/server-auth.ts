@@ -18,18 +18,18 @@ export const requireSession = async (options?: { redirect?: RedirectFn }) => {
   return session;
 };
 
-export const requireUserId = async (options?: { redirect?: RedirectFn }): Promise<number> => {
+export const requireUserId = async (options?: { redirect?: RedirectFn }): Promise<string> => {
   const session = await requireSession(options);
-  const userId = (session.user as { id?: number }).id;
+  const userId = (session.user as { id?: string }).id;
 
   if (!userId) return redirectToSignIn(options?.redirect) as never;
 
   return userId;
 };
 
-export const getSessionUserId = async (): Promise<number | null> => {
+export const getSessionUserId = async (): Promise<string | null> => {
   const session = await getServerSession(authOptions);
-  const userId = (session?.user as { id?: number } | undefined)?.id;
+  const userId = (session?.user as { id?: string } | undefined)?.id;
 
-  return typeof userId === 'number' ? userId : null;
+  return typeof userId === 'string' ? userId : null;
 };

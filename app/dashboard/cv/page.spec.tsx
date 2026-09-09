@@ -56,8 +56,18 @@ describe('CvListPage', () => {
     useCvListMock.mockReturnValue(
       mockList({
         cvs: [
-          { id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' },
-          { id: 2, jobTitle: 'Backend Engineer', company: 'Beta', status: 'generated' },
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            jobTitle: 'Frontend Engineer',
+            company: 'Acme',
+            status: 'draft',
+          },
+          {
+            id: '44444444-4444-4444-8444-444444444444',
+            jobTitle: 'Backend Engineer',
+            company: 'Beta',
+            status: 'generated',
+          },
         ],
       })
     );
@@ -73,7 +83,14 @@ describe('CvListPage', () => {
   it('renders download link per cv without debit note', () => {
     useCvListMock.mockReturnValue(
       mockList({
-        cvs: [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'generated' }],
+        cvs: [
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            jobTitle: 'Frontend Engineer',
+            company: 'Acme',
+            status: 'generated',
+          },
+        ],
       })
     );
 
@@ -81,7 +98,7 @@ describe('CvListPage', () => {
 
     const link = screen.getByRole('link', { name: /download/i });
 
-    expect(link.getAttribute('href')).toBe('/api/cv/1/pdf');
+    expect(link.getAttribute('href')).toBe('/api/cv/33333333-3333-4333-8333-333333333333/pdf');
     expect(screen.getAllByText(/gratis/i).length).toBeGreaterThan(0);
   });
 
@@ -96,7 +113,14 @@ describe('CvListPage', () => {
   it('renders status dropdown per cv with 5 options', async () => {
     useCvListMock.mockReturnValue(
       mockList({
-        cvs: [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' }],
+        cvs: [
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            jobTitle: 'Frontend Engineer',
+            company: 'Acme',
+            status: 'draft',
+          },
+        ],
       })
     );
 
@@ -119,7 +143,14 @@ describe('CvListPage', () => {
     const updateStatus = vi.fn();
     useCvListMock.mockReturnValue(
       mockList({
-        cvs: [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' }],
+        cvs: [
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            jobTitle: 'Frontend Engineer',
+            company: 'Acme',
+            status: 'draft',
+          },
+        ],
         updateStatus,
       })
     );
@@ -131,7 +162,9 @@ describe('CvListPage', () => {
     await user.click(screen.getByRole('combobox'));
     await user.click(await screen.findByRole('option', { name: 'applied' }));
 
-    await waitFor(() => expect(updateStatus).toHaveBeenCalledWith(1, 'applied'));
+    await waitFor(() =>
+      expect(updateStatus).toHaveBeenCalledWith('33333333-3333-4333-8333-333333333333', 'applied')
+    );
   });
 
   it('renders badge variant per status', () => {
@@ -146,12 +179,16 @@ describe('CvListPage', () => {
     for (const [status, pattern] of cases) {
       cleanup();
       useCvListMock.mockReturnValue(
-        mockList({ cvs: [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status }] })
+        mockList({
+          cvs: [
+            { id: '33333333-3333-4333-8333-333333333333', jobTitle: 'Frontend Engineer', company: 'Acme', status },
+          ],
+        })
       );
 
       render(<CvListPage />);
 
-      const badge = screen.getByTestId('cv-status-badge-1');
+      const badge = screen.getByTestId('cv-status-badge-33333333-3333-4333-8333-333333333333');
 
       expect(badge).toHaveTextContent(status);
       expect(badge.className).toMatch(pattern);

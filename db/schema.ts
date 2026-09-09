@@ -1,8 +1,8 @@
 import { relations } from 'drizzle-orm';
-import { integer, jsonb, pgTable, primaryKey, serial, text, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { integer, jsonb, pgTable, primaryKey, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const usersTable = pgTable('users', {
-  id: serial('id').primaryKey(),
+  id: uuid('id').primaryKey().defaultRandom(),
   email: varchar('email', { length: 255 }).notNull().unique(),
   name: varchar('name', { length: 255 }),
   image: text('image'),
@@ -14,7 +14,7 @@ export const usersTable = pgTable('users', {
 export const accountsTable = pgTable(
   'accounts',
   {
-    userId: integer('user_id')
+    userId: uuid('user_id')
       .notNull()
       .references(() => usersTable.id, { onDelete: 'cascade' }),
     type: varchar('type', { length: 64 }).notNull(),
@@ -36,14 +36,14 @@ export const accountsTable = pgTable(
 
 export const sessionsTable = pgTable('sessions', {
   sessionToken: varchar('session_token', { length: 255 }).primaryKey(),
-  userId: integer('user_id')
+  userId: uuid('user_id')
     .notNull()
     .references(() => usersTable.id, { onDelete: 'cascade' }),
   expires: timestamp('expires', { withTimezone: true }).notNull(),
 });
 
 export const profilesTable = pgTable('profiles', {
-  userId: integer('user_id')
+  userId: uuid('user_id')
     .primaryKey()
     .references(() => usersTable.id, { onDelete: 'cascade' }),
   fullName: varchar('full_name', { length: 255 }),
@@ -57,8 +57,8 @@ export const profilesTable = pgTable('profiles', {
 });
 
 export const cvsTable = pgTable('cvs', {
-  id: serial('id').primaryKey(),
-  userId: integer('user_id')
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
     .notNull()
     .references(() => usersTable.id, { onDelete: 'cascade' }),
   jobTitle: varchar('job_title', { length: 255 }).notNull(),
@@ -72,20 +72,20 @@ export const cvsTable = pgTable('cvs', {
 });
 
 export const creditLedgerTable = pgTable('credit_ledger', {
-  id: serial('id').primaryKey(),
-  userId: integer('user_id')
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
     .notNull()
     .references(() => usersTable.id, { onDelete: 'cascade' }),
   delta: integer('delta').notNull(),
   reason: varchar('reason', { length: 64 }).notNull(),
   refType: varchar('ref_type', { length: 64 }),
-  refId: integer('ref_id'),
+  refId: uuid('ref_id'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const topupsTable = pgTable('topups', {
-  id: serial('id').primaryKey(),
-  userId: integer('user_id')
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
     .notNull()
     .references(() => usersTable.id, { onDelete: 'cascade' }),
   invoiceId: varchar('invoice_id', { length: 255 }).notNull().unique(),

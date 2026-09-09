@@ -72,8 +72,18 @@ describe('BillingPage', () => {
     useCreditMock.mockReturnValue(
       mockCredit({
         history: [
-          { id: 1, delta: 6, reason: 'topup', createdAt: '2026-01-01T00:00:00.000Z' },
-          { id: 2, delta: -1, reason: 'generate', createdAt: '2026-01-02T00:00:00.000Z' },
+          {
+            id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            delta: 6,
+            reason: 'topup',
+            createdAt: '2026-01-01T00:00:00.000Z',
+          },
+          {
+            id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+            delta: -1,
+            reason: 'generate',
+            createdAt: '2026-01-02T00:00:00.000Z',
+          },
         ],
       })
     );
