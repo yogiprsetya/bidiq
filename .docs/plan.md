@@ -109,7 +109,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
   - Files: `app/api/webhook/payment/route.ts`, `lib/payment/verify.ts`.
   - Scope: M.
 
-- [ ] **Task 13**: Halaman `/dashboard/billing` — pilih paket, tampil QRIS/VA/E-wallet, histori credit.
+- [x] **Task 13**: Halaman `/dashboard/billing` — pilih paket, tampil QRIS/VA/E-wallet, histori credit.
   - Acceptance: pilih paket → instruksi bayar; setelah bayar sukses, credit update.
   - Verify: topup sandbox, histori tampil.
   - Files: `app/(dashboard)/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`.
@@ -121,7 +121,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 
 ### Phase 5: CV List (download ulang gratis)
 
-- [ ] **Task 14**: Halaman `/dashboard/cv` — daftar CV user + tombol download (gratis).
+- [x] **Task 14**: Halaman `/dashboard/cv` — daftar CV user + tombol download (gratis).
   - Acceptance: list menampilkan semua CV; download tidak debit credit.
   - Verify: generate 2 CV, list tampil, download ulang tanpa debit.
   - Files: `app/(dashboard)/cv/page.tsx`, `hooks/use-cv-list.tsx`.

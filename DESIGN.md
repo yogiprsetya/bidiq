@@ -175,6 +175,8 @@ Minimal elevation philosophy — depth from layering and spacing, not heavy shad
 
 - Master layout: boxed `max-w-w-6xl`
 - Clean with a good space
+- Navbar: logo (left); History, Topup, avatar with dropdown (right)
+- Avatar dropdown: credit remining, profile, logout
 
 ## Quick-Reference Token Summary
 

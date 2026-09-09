@@ -43,7 +43,7 @@
 - [ ] **Task 6**: Upload CV → parse LLM → upsert profil
   - Acceptance: upload ≤5MB, parse isi field, user konfirmasi sebelum simpan
   - Verify: upload sample CV, field terisi, simpan ke DB
-  - Files: `app/api/profile/parse/route.ts`, `lib/llm/parse-cv.ts`, `app/(dashboard)/profile/upload/page.tsx`
+  - Files: `app/api/profile/parse/route.ts`, `utils/llm/parse-cv.ts`, `app/dashboard/profile/upload/page.tsx`
   - Scope: M
 
 ### Checkpoint: Profile
@@ -94,7 +94,7 @@
   - Files: `app/api/webhook/payment/route.ts`, `lib/payment/verify.ts`
   - Scope: M
 
-- [ ] **Task 13**: Halaman `/dashboard/billing` — pilih paket, QRIS/VA/E-wallet, histori
+- [x] **Task 13**: Halaman `/dashboard/billing` — pilih paket, QRIS/VA/E-wallet, histori
   - Acceptance: pilih paket → instruksi bayar; setelah bayar, credit update
   - Verify: topup sandbox, histori tampil
   - Files: `app/(dashboard)/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`
@@ -106,7 +106,7 @@
 
 ## Phase 5: CV List
 
-- [ ] **Task 14**: Halaman `/dashboard/cv` — daftar CV + download ulang gratis
+- [x] **Task 14**: Halaman `/dashboard/cv` — daftar CV + download ulang gratis
   - Acceptance: list semua CV; download tidak debit credit
   - Verify: generate 2 CV, list tampil, download ulang tanpa debit
   - Files: `app/(dashboard)/cv/page.tsx`, `hooks/use-cv-list.tsx`

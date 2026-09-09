@@ -1,0 +1,114 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+const useCreditMock = vi.fn();
+const createTopupMock = vi.fn();
+
+vi.mock('~/hooks/use-credit', async () => {
+  const actual = await vi.importActual<typeof import('~/hooks/use-credit')>('~/hooks/use-credit');
+
+  return {
+    ...actual,
+    useCredit: (...args: unknown[]) => useCreditMock(...args),
+    createTopup: (...args: unknown[]) => createTopupMock(...args),
+  };
+});
+
+const BillingPage = (await import('./page')).default;
+
+const mockCredit = (overrides: Record<string, unknown> = {}) => ({
+  credit: { balance: 5, history: [] },
+  balance: 5,
+  history: [],
+  error: undefined,
+  isLoading: false,
+  mutate: vi.fn(),
+  ...overrides,
+});
+
+describe('BillingPage', () => {
+  beforeEach(() => {
+    cleanup();
+    vi.resetAllMocks();
+  });
+
+  it('renders heading and description', () => {
+    useCreditMock.mockReturnValue(mockCredit());
+
+    render(<BillingPage />);
+
+    expect(screen.getByRole('heading', { name: /billing/i })).toBeDefined();
+    expect(screen.getAllByText(/pilih paket/i).length).toBeGreaterThan(0);
+  });
+
+  it('shows loading state while fetching credit', () => {
+    useCreditMock.mockReturnValue(mockCredit({ isLoading: true, credit: null, balance: 0 }));
+
+    render(<BillingPage />);
+
+    expect(screen.getByTestId('billing-loading')).toBeDefined();
+  });
+
+  it('shows credit balance', () => {
+    useCreditMock.mockReturnValue(mockCredit({ balance: 12 }));
+
+    render(<BillingPage />);
+
+    expect(screen.getByTestId('credit-balance')).toBeDefined();
+    expect(screen.getByText(/12/)).toBeDefined();
+  });
+
+  it('renders package cards', () => {
+    useCreditMock.mockReturnValue(mockCredit());
+
+    render(<BillingPage />);
+
+    expect(screen.getByText('Starter')).toBeDefined();
+    expect(screen.getByText(/6 credit/)).toBeDefined();
+  });
+
+  it('renders history entries', () => {
+    useCreditMock.mockReturnValue(
+      mockCredit({
+        history: [
+          { id: 1, delta: 6, reason: 'topup', createdAt: '2026-01-01T00:00:00.000Z' },
+          { id: 2, delta: -1, reason: 'generate', createdAt: '2026-01-02T00:00:00.000Z' },
+        ],
+      })
+    );
+
+    render(<BillingPage />);
+
+    expect(screen.getByTestId('credit-history')).toBeDefined();
+    expect(screen.getAllByText(/topup/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/generate/i).length).toBeGreaterThan(0);
+  });
+
+  it('shows empty history message when no history', () => {
+    useCreditMock.mockReturnValue(mockCredit({ history: [] }));
+
+    render(<BillingPage />);
+
+    expect(screen.getByText(/belum ada histori/i)).toBeDefined();
+  });
+
+  it('refreshes credit after successful topup', async () => {
+    const mutate = vi.fn();
+    useCreditMock.mockReturnValue(mockCredit({ mutate }));
+    createTopupMock.mockResolvedValueOnce({
+      success: true,
+      topup: { paymentUrl: 'https://pay.example.com', qrPayload: 'qr' },
+    });
+
+    const user = userEvent.setup();
+
+    render(<BillingPage />);
+
+    const payButtons = screen.getAllByRole('button', { name: /bayar/i });
+    await user.click(payButtons[0]);
+
+    await waitFor(() => expect(createTopupMock).toHaveBeenCalled());
+    await waitFor(() => expect(mutate).toHaveBeenCalled());
+  });
+});
