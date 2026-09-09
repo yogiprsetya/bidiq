@@ -132,7 +132,7 @@
   - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`
   - Scope: S
 
-- [ ] **Task 18**: List UI — dropdown per row + badge + page spec
+- [x] **Task 18**: List UI — dropdown per row + badge + page spec
   - Acceptance: tiap row dropdown 5 opsi; pilih → `updateStatus` terpanggil; badge variant benar; download link tetap; loading/error tetap
   - Verify: `pnpm test -- app/dashboard/cv/page.spec.tsx`; manual ubah + refresh → persist
   - Files: `app/dashboard/cv/page.tsx`, `app/dashboard/cv/page.spec.tsx`

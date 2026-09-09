@@ -143,7 +143,7 @@ Dependency graph: `schema/cv.ts` (Zod enum) → `app/api/cv/[id]/route.ts` (PATC
   - Acceptance: panggil `PATCH /api/cv/:id`; optimistik langsung berubah; gagal → rollback; sukses → revalidate.
   - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`.
   - Scope: S. Dependencies: Task 15, 16.
-- [ ] **Task 18**: List UI dropdown per row + badge (`app/dashboard/cv/page.tsx` + spec).
+- [x] **Task 18**: List UI dropdown per row + badge (`app/dashboard/cv/page.tsx` + spec).
   - Acceptance: tiap row ada dropdown 5 opsi; pilih → `updateStatus` terpanggil; badge variant benar; download link tetap; loading/error tetap.
   - Verify: `pnpm test -- app/dashboard/cv/page.spec.tsx`; manual buka `/dashboard/cv`, ubah, refresh → persist.
   - Scope: M. Dependencies: Task 17.

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 const useCvListMock = vi.fn();
 
@@ -14,8 +15,11 @@ const mockList = (overrides: Record<string, unknown> = {}) => ({
   error: undefined,
   isLoading: false,
   mutate: vi.fn(),
+  updateStatus: vi.fn(),
   ...overrides,
 });
+
+const STATUS_OPTIONS = ['draft', 'applied', 'interview', 'reject', 'ghosting'] as const;
 
 describe('CvListPage', () => {
   beforeEach(() => {
@@ -87,5 +91,70 @@ describe('CvListPage', () => {
     render(<CvListPage />);
 
     expect(screen.getByText(/gagal memuat/i)).toBeDefined();
+  });
+
+  it('renders status dropdown per cv with 5 options', async () => {
+    useCvListMock.mockReturnValue(
+      mockList({
+        cvs: [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' }],
+      })
+    );
+
+    const user = userEvent.setup();
+
+    render(<CvListPage />);
+
+    const triggers = screen.getAllByRole('combobox');
+
+    expect(triggers).toHaveLength(1);
+
+    await user.click(triggers[0]);
+
+    for (const status of STATUS_OPTIONS) {
+      expect(await screen.findByRole('option', { name: status })).toBeDefined();
+    }
+  });
+
+  it('calls updateStatus when selecting a new status', async () => {
+    const updateStatus = vi.fn();
+    useCvListMock.mockReturnValue(
+      mockList({
+        cvs: [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' }],
+        updateStatus,
+      })
+    );
+
+    const user = userEvent.setup();
+
+    render(<CvListPage />);
+
+    await user.click(screen.getByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: 'applied' }));
+
+    await waitFor(() => expect(updateStatus).toHaveBeenCalledWith(1, 'applied'));
+  });
+
+  it('renders badge variant per status', () => {
+    const cases: Array<[string, RegExp]> = [
+      ['draft', /bg-secondary/],
+      ['applied', /bg-info text-info-foreground/],
+      ['interview', /bg-info-soft/],
+      ['reject', /bg-destructive/],
+      ['ghosting', /border-border/],
+    ];
+
+    for (const [status, pattern] of cases) {
+      cleanup();
+      useCvListMock.mockReturnValue(
+        mockList({ cvs: [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status }] })
+      );
+
+      render(<CvListPage />);
+
+      const badge = screen.getByTestId('cv-status-badge-1');
+
+      expect(badge).toHaveTextContent(status);
+      expect(badge.className).toMatch(pattern);
+    }
   });
 });
