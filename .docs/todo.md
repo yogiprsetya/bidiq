@@ -40,7 +40,7 @@
   - Files: `app/dashboard/profile/page.tsx`, `hooks/use-profile.tsx`, `components/common/profile-form.tsx`
   - Scope: M
 
-- [ ] **Task 6**: Upload CV → parse LLM → upsert profil
+- [x] **Task 6**: Upload CV → parse LLM → upsert profil
   - Acceptance: upload ≤5MB, parse isi field, user konfirmasi sebelum simpan
   - Verify: upload sample CV, field terisi, simpan ke DB
   - Files: `app/api/profile/parse/route.ts`, `utils/llm/parse-cv.ts`, `app/dashboard/profile/upload/page.tsx`
@@ -48,7 +48,7 @@
 
 ### Checkpoint: Profile
 
-- [ ] Profil CRUD jalan, upload-parse mengisi field, data persist
+- [x] Profil CRUD jalan, upload-parse mengisi field, data persist
 
 ## Phase 3: CV
 

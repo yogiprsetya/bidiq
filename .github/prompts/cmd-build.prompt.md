@@ -5,6 +5,8 @@ description: Implement tasks incrementally — build, test, verify, write commit
 
 Invoke the incremental-implementation skill alongside test-driven-development.
 
+Show task number.
+
 Pick the next pending task from the plan. Then:
 
 1. Read the task's acceptance criteria
