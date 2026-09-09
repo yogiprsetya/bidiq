@@ -6,7 +6,7 @@ import { Badge } from '~/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 
-export default function BillingPage() {
+const BillingPage = () => {
   const { balance, history, isLoading, mutate } = useCredit();
 
   if (isLoading) {
@@ -86,4 +86,6 @@ export default function BillingPage() {
       </Card>
     </div>
   );
-}
+};
+
+export default BillingPage;

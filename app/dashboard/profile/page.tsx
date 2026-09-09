@@ -1,6 +1,6 @@
 import { ProfileForm } from '~/components/common/profile-form';
 
-export default function ProfilePage() {
+const ProfilePage = () => {
   return (
     <div className="mx-auto w-full max-w-5xl px-6 py-8">
       <div className="mb-8">
@@ -11,4 +11,6 @@ export default function ProfilePage() {
       <ProfileForm />
     </div>
   );
-}
+};
+
+export default ProfilePage;

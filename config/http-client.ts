@@ -1,6 +1,6 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
-async function parseResponse<T>(response: Response): Promise<T> {
+const parseResponse = async <T>(response: Response): Promise<T> => {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -13,7 +13,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
   }
 
   return data.data ?? data;
-}
+};
 
 export const httpClient = {
   async get<T>(path: string, init?: RequestInit): Promise<T> {

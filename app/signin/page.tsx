@@ -4,7 +4,7 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '~/components/ui/button';
 
-export default function SignInPage() {
+const SignInPage = () => {
   return (
     <main className="bg-background flex min-h-screen flex-col items-center justify-center px-6 py-12">
       <div className="w-full max-w-sm space-y-8">
@@ -30,4 +30,6 @@ export default function SignInPage() {
       </div>
     </main>
   );
-}
+};
+
+export default SignInPage;

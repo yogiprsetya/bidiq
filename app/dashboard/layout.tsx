@@ -1,7 +1,7 @@
 import { ClientAreaLayout } from '~/components/layout/client-area';
 import { requireSession } from '~/utils/server-auth';
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+const DashboardLayout = async ({ children }: LayoutProps<'/dashboard'>) => {
   await requireSession();
 
   return (
@@ -11,4 +11,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </div>
     </ClientAreaLayout>
   );
-}
+};
+
+export default DashboardLayout;

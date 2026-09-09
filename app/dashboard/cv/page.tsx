@@ -6,7 +6,7 @@ import { Badge } from '~/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 
-export default function CvListPage() {
+const CvListPage = () => {
   const { cvs, error, isLoading } = useCvList();
 
   if (isLoading) {
@@ -73,4 +73,6 @@ export default function CvListPage() {
       )}
     </div>
   );
-}
+};
+
+export default CvListPage;
