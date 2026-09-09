@@ -14,7 +14,7 @@ vi.mock('~/config/db', () => ({
   db: dbMock,
 }));
 
-const { PATCH } = await import('./route');
+const { GET, PATCH } = await import('./route');
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const OTHER_USER_ID = '22222222-2222-4222-8222-222222222222';
@@ -23,6 +23,8 @@ const CV_ID = '33333333-3333-4333-8333-333333333333';
 const mockSession = (userId?: string) => {
   getSessionUserIdMock.mockResolvedValue(userId ?? null);
 };
+
+const routeContext = (id: string) => ({ params: Promise.resolve({ id }) }) as never;
 
 const patchRequest = (body: unknown) =>
   new Request(`http://localhost/api/cv/${CV_ID}`, {
@@ -48,6 +50,62 @@ const mockUpdateReturning = (rows: unknown[]) => {
     }),
   });
 };
+
+describe('GET /api/cv/:id', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('returns 401 when unauthenticated', async () => {
+    mockSession(undefined);
+
+    const response = await GET(new Request(`http://localhost/api/cv/${CV_ID}`), routeContext(CV_ID));
+
+    expect(response.status).toBe(401);
+    expect(dbMock.select).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 for empty id', async () => {
+    mockSession(USER_ID);
+
+    const response = await GET(new Request('http://localhost/api/cv/%20%20%20'), routeContext('   '));
+
+    expect(response.status).toBe(400);
+    expect(dbMock.select).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 when cv does not exist', async () => {
+    mockSession(USER_ID);
+    mockSelectReturning([]);
+
+    const response = await GET(new Request(`http://localhost/api/cv/${CV_ID}`), routeContext(CV_ID));
+
+    expect(response.status).toBe(404);
+  });
+
+  it('returns 404 when cv belongs to another user', async () => {
+    mockSession(USER_ID);
+    mockSelectReturning([{ id: CV_ID, userId: OTHER_USER_ID, jobTitle: 'Frontend Engineer' }]);
+
+    const response = await GET(new Request(`http://localhost/api/cv/${CV_ID}`), routeContext(CV_ID));
+
+    expect(response.status).toBe(404);
+  });
+
+  it('returns 200 with cv for owner', async () => {
+    mockSession(USER_ID);
+
+    const row = { id: CV_ID, userId: USER_ID, jobTitle: 'Frontend Engineer' };
+    mockSelectReturning([row]);
+
+    const response = await GET(new Request(`http://localhost/api/cv/${CV_ID}`), routeContext(CV_ID));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(body.data.cv).toEqual(row);
+  });
+});
 
 describe('PATCH /api/cv/:id', () => {
   beforeEach(() => {

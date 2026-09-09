@@ -15,6 +15,24 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+export const GET = async (_request: Request, context: RouteContext) => {
+  const userId = await getSessionUserId();
+
+  if (!userId) return unauthorizedResponse();
+
+  const { id: rawId } = await context.params;
+  const id = rawId?.trim();
+
+  if (!id) return badRequestResponse('Invalid CV id');
+
+  const rows = await db.select().from(cvsTable).where(eq(cvsTable.id, id));
+  const existing = rows[0];
+
+  if (!existing || existing.userId !== userId) return notFoundResponse('CV not found');
+
+  return resourceResponse('cv', existing);
+};
+
 export const PATCH = async (request: Request, context: RouteContext) => {
   const userId = await getSessionUserId();
 

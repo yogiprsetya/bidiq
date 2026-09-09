@@ -52,7 +52,7 @@
 
 ## Phase 3: CV
 
-- [ ] **Task 7**: API route `POST /api/cv` / `GET /api/cv` / `GET /api/cv/[id]` + Zod schema
+- [x] **Task 7**: API route `POST /api/cv` / `GET /api/cv` / `GET /api/cv/[id]` + Zod schema
   - Acceptance: create valid; list hanya CV user
   - Verify: integration test (mock DB)
   - Files: `app/api/cv/route.ts`, `app/api/cv/[id]/route.ts`, `lib/cv/schema.ts`, `app/api/cv/route.spec.ts`
