@@ -21,6 +21,7 @@ MVP `bidiq` — aplikasi personalisasi CV untuk pencari kerja:
 
 3. **Secondary business flow** (tanpa ubah status)
    - User melihat daftar CV job dari primary flow
+   - Daftar CV berbetuk list dan terdapat action area untuk mengubah status (applied, interview, reject, ghosting)
    - Download ulang kapanpun, gratis
 
 ## User

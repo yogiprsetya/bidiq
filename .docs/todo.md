@@ -112,6 +112,37 @@
   - Files: `app/(dashboard)/cv/page.tsx`, `hooks/use-cv-list.tsx`
   - Scope: S
 
+## Phase 6: CV List — Status Lamaran (merged dari `tasks/todo.md`)
+
+- [ ] **Task 15**: Zod enum `CvStatus` + schema PATCH
+  - Acceptance: enum terima 5 nilai, tolak selain itu; schema valid `{ status: 'applied' }`, invalid `{ status: 'foo' }` / `{}`
+  - Verify: `pnpm test -- schema/cv.spec.ts`; `tsc --noEmit`
+  - Files: `schema/cv.ts`, `schema/index.ts` (re-export), `schema/cv.spec.ts`
+  - Scope: S
+
+- [ ] **Task 16**: `PATCH /api/cv/:id` — ubah status (owner check)
+  - Acceptance: owner valid → 200; tanpa sesi → 401; bukan owner → 404; enum invalid → 400; id non-numeric → 400
+  - Verify: `pnpm test -- app/api/cv/[id]/route.spec.ts`; manual curl PATCH → 200
+  - Files: `app/api/cv/[id]/route.ts`, `app/api/cv/[id]/route.spec.ts`
+  - Scope: M
+
+- [ ] **Task 17**: `useCvList.updateStatus` — optimistic via SWR
+  - Acceptance: panggil `PATCH /api/cv/:id`; optimistik langsung berubah; gagal → rollback; sukses → revalidate
+  - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`
+  - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`
+  - Scope: S
+
+- [ ] **Task 18**: List UI — dropdown per row + badge + page spec
+  - Acceptance: tiap row dropdown 5 opsi; pilih → `updateStatus` terpanggil; badge variant benar; download link tetap; loading/error tetap
+  - Verify: `pnpm test -- app/dashboard/cv/page.spec.tsx`; manual ubah + refresh → persist
+  - Files: `app/dashboard/cv/page.tsx`, `app/dashboard/cv/page.spec.tsx`
+  - Scope: M
+
+### Checkpoint: CV List Status
+
+- [ ] PATCH contract 200/400/401/404 hijau; lint + format hijau
+- [ ] Ubah status optimistik → refresh persist; download gratis tetap
+
 ### Checkpoint: Complete
 
 - [ ] Semua acceptance criteria SPEC.md terpenuhi

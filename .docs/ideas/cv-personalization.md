@@ -26,7 +26,7 @@ In:
 - Create CV: judul job, company, link terkait, job requirement
 - Generate teks LLM-ready, debit 1 credit per generate (regen kena lagi)
 - Download PDF on-the-fly, gratis, tanpa simpan file
-- Daftar CV + download ulang gratis
+- Daftar CV + download ulang gratis, berbetuk list dan terdapat action area untuk mengubah status (applied, interview, reject, ghosting)
 - Topup credit via doitpay/sumopod sandbox (QRIS/VA/E-wallet), IDR
 - Auth Google via NextAuth.js v4, Postgres + Drizzle, deploy VPS
 

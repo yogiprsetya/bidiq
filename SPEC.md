@@ -12,6 +12,7 @@ Membangun MVP `bidiq` — aplikasi web personalisasi CV untuk pencari kerja. Use
 - Sebagai pencari kerja, saya ingin mengisi profil sekali dan menghasilkan banyak versi CV tailored.
 - Sebagai pencari kerja, saya ingin generate CV yang match job requirement tanpa menulis ulang dari nol.
 - Sebagai pencari kerja, saya ingin topup credit dengan QRIS/VA/E-wallet dan langsung dapat credit setelah bayar.
+- Sebagai pencari kerja, saya ingin track status lamaran per CV (applied, interview, reject, ghosting) langsung dari daftar CV.
 
 **Success criteria:**
 
@@ -148,8 +149,15 @@ export const useProfile = () => {
 - Hasil generate dapat di-edit inline sebelum download.
 - Download PDF berhasil tanpa file tersimpan di server.
 - Daftar CV menampilkan semua CV user; download ulang gratis.
+- Daftar CV berbentuk list dengan action area dropdown per row untuk ubah status (`draft | applied | interview | reject | ghosting`), optimistic update, gratis tanpa debit credit.
 - Topup paket Rp25.000/6 credit via QRIS/VA/E-wallet sandbox menambah 6 credit setelah callback sukses.
 - Regen CV yang sama mendebit 1 credit lagi.
+
+## Module: cv-list — Daftar CV + Status Lamaran
+
+> Module id: `cv-list` | Depends on: `cv`, `identity` | Build order: setelah `cv`
+
+Menambah daftar CV berbentuk list dengan action area untuk mengubah status lamaran per CV. Default status saat CV dibuat = `draft`. Dropdown per row berisi `applied`, `interview`, `reject`, `ghosting` (spec izinkan semua 5 nilai termasuk `draft`). Ubah status via `PATCH /api/cv/:id` body `{ status }` → 200 + data terupdate; list ter-update optimistically via SWR `mutate` (`optimisticData`, `rollbackOnError: true`, `revalidate: true`). Validasi Zod enum; selain itu 400. Auth: hanya owner (query `where id + userId`); tanpa sesi → 401; bukan owner → 404. Tanpa debit credit; filter by status ditunda. Tanpa migrasi DB (`cvsTable.status` varchar(32) default `draft` cukup); `CHECK constraint` ditunda. UI pakai `components/ui/select.tsx` + `components/ui/badge.tsx` (draft=secondary, applied=info, interview=default, reject=destructive, ghosting=outline). Test: `schema/cv.spec.ts`, `app/api/cv/[id]/route.spec.ts` (200/400/401/404), `hooks/use-cv-list.spec.tsx` (optimistic + rollback + revalidate), `app/dashboard/cv/page.spec.tsx` (dropdown, badge, download link, loading/error). Detail penuh: `SPEC-cv-list.md` (diarsipkan ke section ini).
 
 ## Open Questions
 
