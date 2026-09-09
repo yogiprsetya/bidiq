@@ -1,5 +1,5 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 import type { ReactNode } from 'react';
 
@@ -68,5 +68,81 @@ describe('useCvList', () => {
     const { result } = renderHook(() => useCvList(), { wrapper: withFreshCache });
 
     expect(result.current.isLoading).toBe(true);
+  });
+
+  it('updateStatus patches /api/cv/:id, updates optimistically, and revalidates on success', async () => {
+    const cvs = [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' }];
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, data: { cvs } }),
+    });
+
+    const { result } = renderHook(() => useCvList(), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    let resolvePatch!: (value: Response) => void;
+    const patchPromise = new Promise<Response>((resolve) => {
+      resolvePatch = resolve;
+    });
+    fetchMock.mockReturnValueOnce(patchPromise);
+
+    let updatePromise!: Promise<unknown>;
+
+    act(() => {
+      updatePromise = result.current.updateStatus(1, 'applied');
+    });
+
+    await waitFor(() => expect(result.current.cvs[0].status).toBe('applied'));
+
+    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body as string)).toEqual({ status: 'applied' });
+
+    const serverCv = { ...cvs[0], status: 'applied', updatedAt: '2026-09-09T00:00:00.000Z' };
+    resolvePatch({
+      ok: true,
+      json: async () => ({ success: true, data: { cv: serverCv } }),
+    } as Response);
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, data: { cvs: [serverCv] } }),
+    });
+
+    await act(async () => {
+      await updatePromise;
+    });
+
+    await waitFor(() => expect(result.current.cvs[0].updatedAt).toBe('2026-09-09T00:00:00.000Z'));
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('updateStatus rolls back optimistic change when patch fails', async () => {
+    const cvs = [{ id: 1, jobTitle: 'Frontend Engineer', company: 'Acme', status: 'draft' }];
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, data: { cvs } }),
+    });
+
+    const { result } = renderHook(() => useCvList(), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ success: false, error: { message: 'CV not found' } }),
+    });
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, data: { cvs } }),
+    });
+
+    await act(async () => {
+      await expect(result.current.updateStatus(1, 'interview')).rejects.toBeDefined();
+    });
+
+    expect(result.current.cvs[0].status).toBe('draft');
   });
 });
