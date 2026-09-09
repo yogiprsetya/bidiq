@@ -126,7 +126,7 @@
   - Files: `app/api/cv/[id]/route.ts`, `app/api/cv/[id]/route.spec.ts`
   - Scope: M
 
-- [ ] **Task 17**: `useCvList.updateStatus` — optimistic via SWR
+- [x] **Task 17**: `useCvList.updateStatus` — optimistic via SWR
   - Acceptance: panggil `PATCH /api/cv/:id`; optimistik langsung berubah; gagal → rollback; sukses → revalidate
   - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`
   - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`

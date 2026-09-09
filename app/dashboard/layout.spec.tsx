@@ -18,7 +18,7 @@ describe('DashboardLayout', () => {
   it('renders children when session exists', async () => {
     requireSessionMock.mockResolvedValue({ user: { id: 1, email: 'a@b.com' } });
 
-    const ui = await DashboardLayout({ children: <div>child content</div> });
+    const ui = await DashboardLayout({ children: <div>child content</div>, params: Promise.resolve({}) });
     const { getByText } = render(ui);
 
     expect(getByText('child content')).toBeDefined();
@@ -30,6 +30,8 @@ describe('DashboardLayout', () => {
       throw new Error('NEXT_REDIRECT:/signin');
     });
 
-    await expect(DashboardLayout({ children: <div>child</div> })).rejects.toThrow('NEXT_REDIRECT:/signin');
+    await expect(DashboardLayout({ children: <div>child</div>, params: Promise.resolve({}) })).rejects.toThrow(
+      'NEXT_REDIRECT:/signin'
+    );
   });
 });

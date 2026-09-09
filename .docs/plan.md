@@ -139,7 +139,7 @@ Dependency graph: `schema/cv.ts` (Zod enum) → `app/api/cv/[id]/route.ts` (PATC
   - Acceptance: owner valid → 200; tanpa sesi → 401; bukan owner → 404; enum invalid → 400; id non-numeric → 400.
   - Verify: `pnpm test -- app/api/cv/[id]/route.spec.ts`; manual `curl -X PATCH /api/cv/1 -d '{"status":"applied"}'` → 200.
   - Scope: M. Dependencies: Task 15.
-- [ ] **Task 17**: `useCvList.updateStatus` optimistic (`hooks/use-cv-list.tsx` + spec).
+- [x] **Task 17**: `useCvList.updateStatus` optimistic (`hooks/use-cv-list.tsx` + spec).
   - Acceptance: panggil `PATCH /api/cv/:id`; optimistik langsung berubah; gagal → rollback; sukses → revalidate.
   - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`.
   - Scope: S. Dependencies: Task 15, 16.
