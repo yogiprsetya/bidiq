@@ -131,7 +131,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 
 Dependency graph: `schema/cv.ts` (Zod enum) → `app/api/cv/[id]/route.ts` (PATCH, owner check) → `hooks/use-cv-list.tsx` (`updateStatus` optimistic) → `app/dashboard/cv/page.tsx` (dropdown per row + badge). Tanpa migrasi DB (`cvsTable.status` varchar cukup). Kontrak API dulu baru hook/UI. Optimistic via SWR `mutate` (`optimisticData`, `rollbackOnError: true`, `revalidate: true`) pakai `httpClient.patch`. UI pakai `components/ui/select.tsx` + `components/ui/badge.tsx` (draft=secondary, applied=info, interview=default, reject=destructive, ghosting=outline). Test mocking json.
 
-- [ ] **Task 15**: Zod enum `CvStatus` + schema PATCH (`schema/cv.ts`, `schema/cv.spec.ts`).
+- [x] **Task 15**: Zod enum `CvStatus` + schema PATCH (`schema/cv.ts`, `schema/cv.spec.ts`).
   - Acceptance: enum terima 5 nilai, tolak selain itu; schema valid `{ status: 'applied' }`, invalid `{ status: 'foo' }` / `{}`.
   - Verify: `pnpm test -- schema/cv.spec.ts`; `tsc --noEmit`.
   - Scope: S. Dependencies: none.

@@ -114,7 +114,7 @@
 
 ## Phase 6: CV List — Status Lamaran (merged dari `tasks/todo.md`)
 
-- [ ] **Task 15**: Zod enum `CvStatus` + schema PATCH
+- [x] **Task 15**: Zod enum `CvStatus` + schema PATCH
   - Acceptance: enum terima 5 nilai, tolak selain itu; schema valid `{ status: 'applied' }`, invalid `{ status: 'foo' }` / `{}`
   - Verify: `pnpm test -- schema/cv.spec.ts`; `tsc --noEmit`
   - Files: `schema/cv.ts`, `schema/index.ts` (re-export), `schema/cv.spec.ts`
