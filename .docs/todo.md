@@ -120,7 +120,7 @@
   - Files: `schema/cv.ts`, `schema/index.ts` (re-export), `schema/cv.spec.ts`
   - Scope: S
 
-- [ ] **Task 16**: `PATCH /api/cv/:id` — ubah status (owner check)
+- [x] **Task 16**: `PATCH /api/cv/:id` — ubah status (owner check)
   - Acceptance: owner valid → 200; tanpa sesi → 401; bukan owner → 404; enum invalid → 400; id non-numeric → 400
   - Verify: `pnpm test -- app/api/cv/[id]/route.spec.ts`; manual curl PATCH → 200
   - Files: `app/api/cv/[id]/route.ts`, `app/api/cv/[id]/route.spec.ts`

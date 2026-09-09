@@ -135,7 +135,7 @@ Dependency graph: `schema/cv.ts` (Zod enum) → `app/api/cv/[id]/route.ts` (PATC
   - Acceptance: enum terima 5 nilai, tolak selain itu; schema valid `{ status: 'applied' }`, invalid `{ status: 'foo' }` / `{}`.
   - Verify: `pnpm test -- schema/cv.spec.ts`; `tsc --noEmit`.
   - Scope: S. Dependencies: none.
-- [ ] **Task 16**: `PATCH /api/cv/:id` — owner check (`app/api/cv/[id]/route.ts` + spec).
+- [x] **Task 16**: `PATCH /api/cv/:id` — owner check (`app/api/cv/[id]/route.ts` + spec).
   - Acceptance: owner valid → 200; tanpa sesi → 401; bukan owner → 404; enum invalid → 400; id non-numeric → 400.
   - Verify: `pnpm test -- app/api/cv/[id]/route.spec.ts`; manual `curl -X PATCH /api/cv/1 -d '{"status":"applied"}'` → 200.
   - Scope: M. Dependencies: Task 15.

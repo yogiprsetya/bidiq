@@ -1,18 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const getServerSessionMock = vi.fn();
+const getSessionUserIdMock = vi.fn();
 const dbMock = {
   select: vi.fn(),
   insert: vi.fn(),
 };
 
-vi.mock('next-auth', () => ({
-  default: vi.fn(),
-  getServerSession: (...args: unknown[]) => getServerSessionMock(...args),
-}));
-
-vi.mock('~/auth', () => ({
-  authOptions: { providers: [], adapter: {} },
+vi.mock('~/utils/server-auth', () => ({
+  getSessionUserId: (...args: unknown[]) => getSessionUserIdMock(...args),
 }));
 
 vi.mock('~/config/db', () => ({
@@ -22,7 +17,7 @@ vi.mock('~/config/db', () => ({
 const { GET, PUT } = await import('./route');
 
 const mockSession = (userId?: number) => {
-  getServerSessionMock.mockResolvedValue(userId ? { user: { id: userId } } : null);
+  getSessionUserIdMock.mockResolvedValue(userId ?? null);
 };
 
 const jsonRequest = (body: unknown) =>
