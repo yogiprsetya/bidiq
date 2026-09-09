@@ -11,18 +11,18 @@ const BillingPage = () => {
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-5xl px-6 py-8">
+      <>
         <div data-testid="billing-loading" className="space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-4 w-64" />
           <Skeleton className="h-24 w-full" />
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-6 py-8">
+    <>
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">Billing</h1>
         <p className="text-muted-foreground mt-2 text-sm">
@@ -84,7 +84,7 @@ const BillingPage = () => {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 };
 

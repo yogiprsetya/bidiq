@@ -1,5 +1,5 @@
 ---
-name: cmd-review
+name: cmd-code-review
 description: Conduct a five-axis code review — correctness, readability, architecture, security, performance
 ---
 

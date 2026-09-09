@@ -46,6 +46,12 @@ describe('UploadPage', () => {
     expect(screen.getByRole('button', { name: /parse/i })).toBeDefined();
   });
 
+  it('links ke /dashboard/profile', () => {
+    render(<UploadPage />);
+
+    expect(screen.getByRole('link', { name: /lihat profil/i }).getAttribute('href')).toBe('/dashboard/profile');
+  });
+
   it('shows error when parsing without file', async () => {
     const user = userEvent.setup();
 

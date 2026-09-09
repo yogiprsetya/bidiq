@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const RootLayout = ({ children }: LayoutProps<'/'>) => {
   return (
     <html lang="en" className={cn(inter.variable, 'h-full antialiased')} suppressHydrationWarning>
-      <body className="flex min-h-full flex-col items-center">{children}</body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 };

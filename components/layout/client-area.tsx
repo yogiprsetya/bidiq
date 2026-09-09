@@ -8,7 +8,7 @@ type Props = {
 };
 
 export const ClientAreaLayout = ({ children }: Props) => (
-  <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+  <ThemeProvider attribute="class" defaultTheme="light">
     <TooltipProvider>{children}</TooltipProvider>
     <Toaster />
   </ThemeProvider>

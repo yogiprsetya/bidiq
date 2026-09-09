@@ -10,8 +10,6 @@ import { cvStatusEnum, type CvStatus } from '~/schema';
 
 const STATUS_OPTIONS: CvStatus[] = cvStatusEnum.options.filter((status) => status !== 'generated');
 
-const CONTAINER_CLASS = 'mx-auto w-full max-w-5xl px-6 py-8';
-
 const STATUS_BADGE_VARIANT: Record<CvStatus, 'secondary' | 'info' | 'default' | 'destructive' | 'outline'> = {
   draft: 'secondary',
   generated: 'secondary',
@@ -26,28 +24,28 @@ const CvListPage = () => {
 
   if (isLoading) {
     return (
-      <div className={CONTAINER_CLASS}>
+      <>
         <div data-testid="cv-list-loading" className="space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-4 w-64" />
           <Skeleton className="h-24 w-full" />
         </div>
-      </div>
+      </>
     );
   }
 
   if (error) {
     return (
-      <div className={CONTAINER_CLASS}>
+      <>
         <h1 className="text-2xl font-semibold tracking-tight">CV</h1>
         <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu.</p>
         <p className="text-destructive mt-6 text-sm">Gagal memuat daftar CV.</p>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className={CONTAINER_CLASS}>
+    <>
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">CV</h1>
         <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu. Download ulang gratis kapan pun.</p>
@@ -112,7 +110,7 @@ const CvListPage = () => {
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 };
 

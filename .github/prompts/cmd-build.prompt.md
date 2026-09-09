@@ -26,5 +26,6 @@ Additional skill (pick if relate only):
 - API integration -> `swr`
 
 If any step fails, follow the debugging-and-error-recovery skill.
+If all step success, follow the code-simplification skill.
 
 Task file `.docs/todo.md` (Ignore line 1-96) and `.docs/plan.md` (Ignore line 1-38).

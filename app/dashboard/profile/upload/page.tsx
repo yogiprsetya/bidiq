@@ -1,10 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { upsertProfile } from '~/hooks/use-profile';
 import type { ProfileParsed } from '~/schema';
 import { MAX_CV_UPLOAD_BYTES } from '~/utils/llm/parse-cv';
-import { Button } from '~/components/ui/button';
+import { Button, buttonVariants } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
@@ -80,12 +81,18 @@ const UploadPage = () => {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-6 py-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight">Upload CV</h1>
-        <p className="text-muted-foreground mt-2 text-sm">
-          Upload CV PDF (maks 5MB) untuk mengisi profil otomatis.
-        </p>
+    <>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Upload CV</h1>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Upload CV PDF (maks 5MB) untuk mengisi profil otomatis.
+          </p>
+        </div>
+
+        <Link href="/dashboard/profile" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          Lihat Profil
+        </Link>
       </div>
 
       <Card>
@@ -123,7 +130,10 @@ const UploadPage = () => {
 
           {saved ? (
             <p role="status" className="text-sm">
-              Profil tersimpan.
+              Profil tersimpan.{' '}
+              <Link href="/dashboard/profile" className="font-medium underline underline-offset-4">
+                Lihat profil
+              </Link>
             </p>
           ) : null}
         </CardContent>
@@ -153,7 +163,7 @@ const UploadPage = () => {
           </CardContent>
         </Card>
       ) : null}
-    </div>
+    </>
   );
 };
 

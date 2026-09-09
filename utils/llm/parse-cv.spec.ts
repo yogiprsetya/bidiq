@@ -5,7 +5,7 @@ const fetchMock = vi.fn();
 
 vi.stubGlobal('fetch', fetchMock);
 
-const { parseCvText, extractPdfText, MAX_CV_UPLOAD_BYTES } = await import('./parse-cv');
+const { parseCvText, extractPdfText, isPdfTextGarbled, MAX_CV_UPLOAD_BYTES } = await import('./parse-cv');
 
 describe('MAX_CV_UPLOAD_BYTES', () => {
   it('caps upload at 5MB', () => {
@@ -34,6 +34,26 @@ describe('extractPdfText', () => {
     const bytes = new TextEncoder().encode('%PDF-1.4\n%%EOF');
 
     expect(() => extractPdfText(bytes)).toThrow(/Gagal membaca/i);
+  });
+});
+
+describe('isPdfTextGarbled', () => {
+  it('flags spaced single-char subset-font output', () => {
+    const garbled = Array(30).fill('D').join(' ') + ' 3URIHVVLRQDO ([SHULHQFH';
+
+    expect(isPdfTextGarbled(garbled)).toBe(true);
+  });
+
+  it('accepts normal CV text with contact signal', () => {
+    const text = 'Yogi Prasetya\nFrontend Engineer\nExperience at Telkom\nbudi@mail.com\nReact Node';
+
+    expect(isPdfTextGarbled(text)).toBe(false);
+  });
+
+  it('flags long text without CV signal', () => {
+    const text = Array(60).fill('Xqztwv').join(' ');
+
+    expect(isPdfTextGarbled(text)).toBe(true);
   });
 });
 
@@ -73,6 +93,46 @@ describe('parseCvText', () => {
     expect(init.method).toBe('POST');
     expect(profileSchema.safeParse(result).success).toBe(true);
     expect(result.fullName).toBe('Budi Santoso');
+  });
+
+  it('sanitizes null strings and non-URL links from LLM output', async () => {
+    vi.stubEnv('LLM_API_KEY', 'test-key');
+    vi.stubEnv('LLM_BASE_URL', 'https://llm.test/v1');
+    vi.stubEnv('LLM_MODEL_PDF_PARSING', 'test-model');
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                fullName: 'Yogi Prasetya',
+                headline: null,
+                summary: null,
+                experience: [],
+                education: [],
+                skills: ['React'],
+                contact: {
+                  email: 'yogiprsetya@gmail.com',
+                  phone: '083873087154',
+                  location: 'Jakarta, Indonesia',
+                  links: ['Linkedin', 'Github'],
+                },
+              }),
+            },
+          },
+        ],
+      }),
+    });
+
+    const result = await parseCvText('Yogi Prasetya Jakarta');
+
+    expect(result.fullName).toBe('Yogi Prasetya');
+    expect(result.headline).toBe('');
+    expect(result.summary).toBe('');
+    expect(result.contact.links).toEqual([]);
+    expect(profileSchema.safeParse(result).success).toBe(true);
   });
 
   it('throws when API key missing', async () => {

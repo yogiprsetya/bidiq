@@ -17,7 +17,7 @@ vi.mock('~/config/db', () => ({
 
 vi.mock('~/utils/llm/parse-cv', () => ({
   MAX_CV_UPLOAD_BYTES: 5 * 1024 * 1024,
-  extractPdfText: (...args: unknown[]) => extractPdfTextMock(...args),
+  extractPdfTextWithFallback: (...args: unknown[]) => extractPdfTextMock(...args),
   parseCvText: (...args: unknown[]) => parseCvTextMock(...args),
 }));
 
@@ -89,9 +89,7 @@ describe('POST /api/profile/parse', () => {
 
   it('returns 400 when PDF is invalid', async () => {
     mockSession(USER_ID);
-    extractPdfTextMock.mockImplementation(() => {
-      throw new Error('PDF tidak valid: magic bytes tidak ditemukan');
-    });
+    extractPdfTextMock.mockRejectedValue(new Error('PDF tidak valid: magic bytes tidak ditemukan'));
 
     const response = await POST(makeRequest(pdfFile));
     const body = await response.json();
@@ -103,7 +101,7 @@ describe('POST /api/profile/parse', () => {
 
   it('returns 500 when LLM parsing fails', async () => {
     mockSession(USER_ID);
-    extractPdfTextMock.mockReturnValue('Budi Santoso Engineer');
+    extractPdfTextMock.mockResolvedValue('Budi Santoso Engineer');
     parseCvTextMock.mockRejectedValue(new Error('Gagal mem-parse CV: upstream boom'));
 
     const response = await POST(makeRequest(pdfFile));
@@ -116,7 +114,7 @@ describe('POST /api/profile/parse', () => {
 
   it('returns 200 with saved profile and upserts on success', async () => {
     mockSession(USER_ID);
-    extractPdfTextMock.mockReturnValue('Budi Santoso Engineer React');
+    extractPdfTextMock.mockResolvedValue('Budi Santoso Engineer React');
     const parsed = {
       fullName: 'Budi Santoso',
       headline: 'Engineer',

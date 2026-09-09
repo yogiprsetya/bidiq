@@ -6,9 +6,7 @@ const DashboardLayout = async ({ children }: LayoutProps<'/dashboard'>) => {
 
   return (
     <ClientAreaLayout>
-      <div className="bg-background flex min-h-screen flex-col">
-        <main className="flex flex-1 flex-col">{children}</main>
-      </div>
+      <main className="mx-auto max-w-5xl p-4 md:p-6">{children}</main>
     </ClientAreaLayout>
   );
 };

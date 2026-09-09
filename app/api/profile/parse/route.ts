@@ -1,8 +1,10 @@
 import { db } from '~/config/db';
 import { profilesTable } from '~/db/schema';
-import { MAX_CV_UPLOAD_BYTES, extractPdfText, parseCvText } from '~/utils/llm/parse-cv';
+import { MAX_CV_UPLOAD_BYTES, extractPdfTextWithFallback, parseCvText } from '~/utils/llm/parse-cv';
 import { badRequestResponse, errorResponse, resourceResponse, unauthorizedResponse } from '~/utils/api-response';
 import { getSessionUserId } from '~/utils/server-auth';
+
+export const runtime = 'nodejs';
 
 export const POST = async (request: Request) => {
   const userId = await getSessionUserId();
@@ -28,7 +30,7 @@ export const POST = async (request: Request) => {
   let text: string;
 
   try {
-    text = extractPdfText(bytes);
+    text = await extractPdfTextWithFallback(bytes);
   } catch (error) {
     return badRequestResponse(error instanceof Error ? error.message : 'PDF tidak valid');
   }
