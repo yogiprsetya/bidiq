@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { db } from '~/config/db';
-import { creditLedgerTable, cvsTable, profilesTable } from '~/db/schema';
+import { cvsTable, profilesTable } from '~/db/schema';
 import {
   badRequestResponse,
   errorResponse,
@@ -9,14 +9,13 @@ import {
   resourceResponse,
   unauthorizedResponse,
 } from '~/utils/api-response';
+import { InsufficientCreditError, debitCredit } from '~/utils/credit/debit';
 import { generateCvContent } from '~/utils/llm/generate-cv';
 import { getSessionUserId } from '~/utils/server-auth';
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
-
-class InsufficientCreditError extends Error {}
 
 export const POST = async (_request: Request, context: RouteContext) => {
   const userId = await getSessionUserId();
@@ -35,18 +34,7 @@ export const POST = async (_request: Request, context: RouteContext) => {
 
   try {
     const updated = await db.transaction(async (tx) => {
-      const ledgerRows = await tx.select().from(creditLedgerTable).where(eq(creditLedgerTable.userId, userId));
-      const balance = ledgerRows.reduce((sum, row) => sum + (row.delta ?? 0), 0);
-
-      if (balance < 1) throw new InsufficientCreditError('Insufficient credit');
-
-      await tx.insert(creditLedgerTable).values({
-        userId,
-        delta: -1,
-        reason: 'generate',
-        refType: 'cv',
-        refId: id,
-      });
+      await debitCredit(tx, userId, id);
 
       const profileRows = await tx.select().from(profilesTable).where(eq(profilesTable.userId, userId));
       const profile = profileRows[0] ?? null;
