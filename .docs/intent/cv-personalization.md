@@ -16,7 +16,7 @@ MVP `bidiq` — aplikasi personalisasi CV untuk pencari kerja:
 
 2. **Payment flow**
    - User topup paket credit
-   - Pembayaran via gateway **doitpay/sumopod** (sandbox untuk testing) — QRIS/VA/E-wallet
+   - Pembayaran via gateway **doitpay/sumopod** (sandbox untuk testing) — QRIS
    - System tambahkan credit sesuai paket terbayar
 
 3. **Secondary business flow** (tanpa ubah status)

@@ -62,7 +62,7 @@ export const useCredit = () => {
 
 export type CreateTopupInput = {
   packageId: string;
-  method: 'qris' | 'va' | 'ewallet';
+  method: 'qris';
 };
 
 export type CreateTopupResult =

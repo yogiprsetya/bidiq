@@ -78,23 +78,23 @@
 
 ### Checkpoint: CV
 
-- [ ] Buat CV → generate (debit credit) → edit → download PDF
+- [x] Buat CV → generate (debit credit) → edit → download PDF
 
 ## Phase 4: Billing
 
-- [ ] **Task 11**: Schema `topups` + API route `POST /api/billing/topup` (doitpay/sumopod sandbox)
+- [x] **Task 11**: Schema `topups` + API route `POST /api/billing/topup` (doitpay/sumopod sandbox)
   - Acceptance: create invoice sandbox, simpan topup pending, return URL/QR
   - Verify: integration test (mock payment client)
   - Files: `lib/payment/client.ts`, `app/api/billing/topup/route.ts`, `lib/payment/schema.ts`
   - Scope: M
 
-- [ ] **Task 12**: Webhook handler `/api/webhook/payment` — verify signature + update paid + tambah credit
+- [x] **Task 12**: Webhook handler `/api/webhook/payment` — verify signature + update paid + tambah credit
   - Acceptance: callback sukses → paid + credit bertambah; signature invalid → 401
   - Verify: kirim mock callback, cek ledger & balance
   - Files: `app/api/webhook/payment/route.ts`, `lib/payment/verify.ts`
   - Scope: M
 
-- [x] **Task 13**: Halaman `/dashboard/billing` — pilih paket, QRIS/VA/E-wallet, histori
+- [x] **Task 13**: Halaman `/dashboard/billing` — pilih paket, QRIS, histori
   - Acceptance: pilih paket → instruksi bayar; setelah bayar, credit update
   - Verify: topup sandbox, histori tampil
   - Files: `app/dashboard/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`
@@ -102,7 +102,7 @@
 
 ### Checkpoint: Billing
 
-- [ ] Topup sandbox menambah credit, webhook aman, histori tampil
+- [x] Topup sandbox menambah credit, webhook aman, histori tampil
 
 ## Phase 5: CV List
 

@@ -150,25 +150,27 @@ describe('createTopup', () => {
       json: async () => ({ success: false, error: { message: 'Insufficient' } }),
     });
 
-    const result = await createTopup({ packageId: 'starter', method: 'va' });
+    const result = await createTopup({ packageId: 'starter', method: 'qris' });
 
     expect(result.success).toBe(false);
     if (!result.success) expect(result.error).toBe('Insufficient');
   });
 
-  it('supports qris, va, ewallet methods', async () => {
-    for (const method of ['qris', 'va', 'ewallet'] as const) {
-      fetchMock.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          success: true,
-          data: { topup: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', method } },
-        }),
-      });
+  it('sends qris method', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { topup: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', method: 'qris' } },
+      }),
+    });
 
-      const result = await createTopup({ packageId: 'starter', method });
+    const result = await createTopup({ packageId: 'starter', method: 'qris' });
 
-      expect(result.success).toBe(true);
-    }
+    expect(result.success).toBe(true);
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(init.body as string);
+
+    expect(body.method).toBe('qris');
   });
 });

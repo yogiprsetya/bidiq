@@ -4,9 +4,6 @@ import { useState } from 'react';
 import { createTopup, type CreditPackage } from '~/hooks/use-credit';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
-import { Label } from '~/components/ui/label';
-
-type TopupMethod = 'qris' | 'va' | 'ewallet';
 
 type TopupPayment = {
   paymentUrl?: string;
@@ -18,16 +15,9 @@ type TopupCardProps = {
   onSuccess?: (topup: unknown) => void;
 };
 
-const METHODS: { value: TopupMethod; label: string }[] = [
-  { value: 'qris', label: 'QRIS' },
-  { value: 'va', label: 'VA' },
-  { value: 'ewallet', label: 'E-wallet' },
-];
-
 const formatIdr = (amount: number) => new Intl.NumberFormat('id-ID').format(amount);
 
 export const TopupCard = ({ pkg, onSuccess }: TopupCardProps) => {
-  const [method, setMethod] = useState<TopupMethod>('qris');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [payment, setPayment] = useState<TopupPayment | null>(null);
@@ -36,7 +26,7 @@ export const TopupCard = ({ pkg, onSuccess }: TopupCardProps) => {
     setIsSubmitting(true);
     setError(null);
 
-    const result = await createTopup({ packageId: pkg.id, method });
+    const result = await createTopup({ packageId: pkg.id, method: 'qris' });
 
     setIsSubmitting(false);
 
@@ -61,20 +51,7 @@ export const TopupCard = ({ pkg, onSuccess }: TopupCardProps) => {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div role="group" aria-label="Metode pembayaran" className="flex gap-4">
-          {METHODS.map((m) => (
-            <Label key={m.value} className="flex cursor-pointer items-center gap-2">
-              <input
-                type="radio"
-                name={`method-${pkg.id}`}
-                value={m.value}
-                checked={method === m.value}
-                onChange={() => setMethod(m.value)}
-              />
-              {m.label}
-            </Label>
-          ))}
-        </div>
+        <p className="text-muted-foreground text-sm">Metode pembayaran: QRIS</p>
 
         {error ? <p className="text-destructive text-sm">{error}</p> : null}
 

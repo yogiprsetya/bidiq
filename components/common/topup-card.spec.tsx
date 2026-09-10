@@ -26,24 +26,13 @@ describe('TopupCard', () => {
     expect(screen.getByText(/25\.?000/)).toBeDefined();
   });
 
-  it('renders method selector with qris, va, ewallet', () => {
+  it('shows QRIS as the payment method', () => {
     render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
 
-    expect(screen.getByRole('group', { name: /metode/i })).toBeDefined();
-    expect(screen.getByRole('radio', { name: /qris/i })).toBeDefined();
-    expect(screen.getByRole('radio', { name: /va/i })).toBeDefined();
-    expect(screen.getByRole('radio', { name: /e-wallet/i })).toBeDefined();
+    expect(screen.getByText(/qris/i)).toBeDefined();
   });
 
-  it('defaults to qris selected', () => {
-    render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
-
-    const qris = screen.getByRole('radio', { name: /qris/i }) as HTMLInputElement;
-
-    expect(qris.checked).toBe(true);
-  });
-
-  it('calls createTopup with packageId and selected method on submit', async () => {
+  it('calls createTopup with packageId and qris on submit', async () => {
     const user = userEvent.setup();
     createTopupMock.mockResolvedValueOnce({
       success: true,
@@ -52,10 +41,9 @@ describe('TopupCard', () => {
 
     render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
 
-    await user.click(screen.getByRole('radio', { name: /va/i }));
     await user.click(screen.getByRole('button', { name: /bayar/i }));
 
-    await waitFor(() => expect(createTopupMock).toHaveBeenCalledWith({ packageId: 'starter', method: 'va' }));
+    await waitFor(() => expect(createTopupMock).toHaveBeenCalledWith({ packageId: 'starter', method: 'qris' }));
   });
 
   it('shows payment instructions after successful topup', async () => {

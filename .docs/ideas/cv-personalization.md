@@ -27,7 +27,7 @@ In:
 - Generate teks LLM-ready, debit 1 credit per generate (regen kena lagi)
 - Download PDF on-the-fly, gratis, tanpa simpan file
 - Daftar CV + download ulang gratis, berbetuk list dan terdapat action area untuk mengubah status (applied, interview, reject, ghosting)
-- Topup credit via doitpay/sumopod sandbox (QRIS/VA/E-wallet), IDR
+- Topup credit via doitpay/sumopod sandbox (QRIS), IDR
 - Auth Google via NextAuth.js v4, Postgres + Drizzle, deploy VPS
 
 Out:
@@ -44,6 +44,6 @@ Out:
 
 ## Open Questions
 
-- Spesifikasi API sandbox doitpay/sumopod (create invoice, callback, metode QRIS/VA/E-wallet)?
+- Spesifikasi API sandbox doitpay/sumopod (create invoice, callback, metode QRIS)?
 - Batas token dan model OpenAI-compatible yang dipakai untuk parse vs generate?
 - Template PDF ATS-friendly tunggal untuk MVP sudah cukup?

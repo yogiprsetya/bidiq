@@ -5,13 +5,13 @@
 
 ## Objective
 
-Membangun MVP `bidiq` — aplikasi web personalisasi CV untuk pencari kerja. User mengisi profil (upload CV di-parse LLM atau form CRUD), membuat CV tailored per lowongan (judul job, company, link, requirement), sistem generate teks LLM-ready (debit 1 credit), user download PDF on-the-fly (gratis). Topup credit via doitpay/sumopod sandbox (QRIS/VA/E-wallet), IDR.
+Membangun MVP `bidiq` — aplikasi web personalisasi CV untuk pencari kerja. User mengisi profil (upload CV di-parse LLM atau form CRUD), membuat CV tailored per lowongan (judul job, company, link, requirement), sistem generate teks LLM-ready (debit 1 credit), user download PDF on-the-fly (gratis). Topup credit via doitpay/sumopod sandbox (QRIS), IDR.
 
 **User stories:**
 
 - Sebagai pencari kerja, saya ingin mengisi profil sekali dan menghasilkan banyak versi CV tailored.
 - Sebagai pencari kerja, saya ingin generate CV yang match job requirement tanpa menulis ulang dari nol.
-- Sebagai pencari kerja, saya ingin topup credit dengan QRIS/VA/E-wallet dan langsung dapat credit setelah bayar.
+- Sebagai pencari kerja, saya ingin topup credit dengan QRIS dan langsung dapat credit setelah bayar.
 - Sebagai pencari kerja, saya ingin track status lamaran per CV (applied, interview, reject, ghosting) langsung dari daftar CV.
 
 **Success criteria:**
@@ -34,7 +34,7 @@ Membangun MVP `bidiq` — aplikasi web personalisasi CV untuk pencari kerja. Use
 - Form: react-hook-form + `@hookform/resolvers/zod`
 - Data fetching: SWR (client-only, hook-based)
 - LLM: OpenAI-compatible (OpenAI / Gemini)
-- Payment: doitpay/sumopod sandbox (QRIS/VA/E-wallet)
+- Payment: doitpay/sumopod sandbox (QRIS)
 - PDF: render on-the-fly (tanpa simpan file)
 - Deploy: VPS
 - Package manager: pnpm 10.34.1
@@ -150,7 +150,7 @@ export const useProfile = () => {
 - Download PDF berhasil tanpa file tersimpan di server.
 - Daftar CV menampilkan semua CV user; download ulang gratis.
 - Daftar CV berbentuk list dengan action area dropdown per row untuk ubah status (`draft | applied | interview | reject | ghosting`), optimistic update, gratis tanpa debit credit.
-- Topup paket Rp25.000/6 credit via QRIS/VA/E-wallet sandbox menambah 6 credit setelah callback sukses.
+- Topup paket Rp25.000/6 credit via QRIS sandbox menambah 6 credit setelah callback sukses.
 - Regen CV yang sama mendebit 1 credit lagi.
 
 ## Module: cv-list — Daftar CV + Status Lamaran

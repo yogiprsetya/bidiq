@@ -109,7 +109,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
   - Files: `app/api/webhook/payment/route.ts`, `lib/payment/verify.ts`.
   - Scope: M.
 
-- [x] **Task 13**: Halaman `/dashboard/billing` — pilih paket, tampil QRIS/VA/E-wallet, histori credit.
+- [x] **Task 13**: Halaman `/dashboard/billing` — pilih paket, tampil QRIS, histori credit.
   - Acceptance: pilih paket → instruksi bayar; setelah bayar sukses, credit update.
   - Verify: topup sandbox, histori tampil.
   - Files: `app/dashboard/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`.
