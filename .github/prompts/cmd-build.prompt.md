@@ -5,11 +5,9 @@ description: Implement tasks incrementally — build, test, verify, write commit
 
 Invoke the incremental-implementation skill alongside test-driven-development.
 
-Show task number.
-
 Pick the next pending task from the plan. Then:
 
-1. Read the task's acceptance criteria
+1. Read the task's acceptance criteria (print task number)
 2. Load relevant context (existing code, patterns, types)
 3. Write a failing test for the expected behavior (RED)
 4. Implement the minimum code to pass the test (GREEN)

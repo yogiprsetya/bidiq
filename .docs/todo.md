@@ -19,7 +19,7 @@
 - [x] **Task 3**: Halaman `/signin` + proteksi route dashboard
   - Acceptance: tanpa sesi → redirect `/signin`; setelah login → `/dashboard`
   - Verify: akses `/dashboard` tanpa sesi → redirect
-  - Files: `app/(auth)/signin/page.tsx`, `app/(dashboard)/layout.tsx`, `lib/auth/require.ts`
+  - Files: `app/signin/page.tsx`, `app/dashboard/layout.tsx`, `lib/auth/require.ts`
   - Scope: S
 
 ### Checkpoint: Foundation
@@ -58,7 +58,7 @@
   - Files: `app/api/cv/route.ts`, `app/api/cv/[id]/route.ts`, `lib/cv/schema.ts`, `app/api/cv/route.spec.ts`
   - Scope: M
 
-- [ ] **Task 8**: API route `POST /api/cv/[id]/generate` — debit 1 credit + LLM + simpan + ledger
+- [x] **Task 8**: API route `POST /api/cv/[id]/generate` — debit 1 credit + LLM + simpan + ledger
   - Acceptance: credit < 1 → tolak; debit & generate 1 transaksi; regen kena lagi
   - Verify: integration test (mock DB & LLM)
   - Files: `app/api/cv/[id]/generate/route.ts`, `lib/llm/generate-cv.ts`, `lib/credit/debit.ts`
@@ -67,7 +67,7 @@
 - [ ] **Task 9**: Halaman `/dashboard/cv/new` + `/dashboard/cv/[id]` — form job + editor inline
   - Acceptance: form create, hasil generate tampil & editable, simpan edit
   - Verify: buat CV, generate, edit, simpan
-  - Files: `app/(dashboard)/cv/new/page.tsx`, `app/(dashboard)/cv/[id]/page.tsx`, `hooks/use-cv.tsx`, `components/cv-editor.tsx`
+  - Files: `app/dashboard/cv/new/page.tsx`, `app/dashboard/cv/[id]/page.tsx`, `hooks/use-cv.tsx`, `components/cv-editor.tsx`
   - Scope: L
 
 - [ ] **Task 10**: API route `GET /api/cv/[id]/pdf` — render PDF on-the-fly
@@ -97,7 +97,7 @@
 - [x] **Task 13**: Halaman `/dashboard/billing` — pilih paket, QRIS/VA/E-wallet, histori
   - Acceptance: pilih paket → instruksi bayar; setelah bayar, credit update
   - Verify: topup sandbox, histori tampil
-  - Files: `app/(dashboard)/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`
+  - Files: `app/dashboard/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`
   - Scope: M
 
 ### Checkpoint: Billing
@@ -109,7 +109,7 @@
 - [x] **Task 14**: Halaman `/dashboard/cv` — daftar CV + download ulang gratis
   - Acceptance: list semua CV; download tidak debit credit
   - Verify: generate 2 CV, list tampil, download ulang tanpa debit
-  - Files: `app/(dashboard)/cv/page.tsx`, `hooks/use-cv-list.tsx`
+  - Files: `app/dashboard/cv/page.tsx`, `hooks/use-cv-list.tsx`
   - Scope: S
 
 ## Phase 6: CV List — Status Lamaran (merged dari `tasks/todo.md`)

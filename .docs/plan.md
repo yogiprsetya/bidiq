@@ -73,7 +73,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
   - Files: `app/api/cv/route.ts`, `app/api/cv/[id]/route.ts`, `lib/cv/schema.ts`, `app/api/cv/route.spec.ts`.
   - Scope: M.
 
-- [ ] **Task 8**: API route `POST /api/cv/[id]/generate` — debit 1 credit + panggil LLM + simpan hasil + insert `credit_ledger`.
+- [x] **Task 8**: API route `POST /api/cv/[id]/generate` — debit 1 credit + panggil LLM + simpan hasil + insert `credit_ledger`.
   - Acceptance: credit < 1 → tolak; debit & generate dalam 1 transaksi; regen kena 1 credit lagi.
   - Verify: integration test dengan mock DB & mock LLM.
   - Files: `app/api/cv/[id]/generate/route.ts`, `lib/llm/generate-cv.ts`, `lib/credit/debit.ts`.
