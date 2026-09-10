@@ -8,6 +8,19 @@ vi.mock('~/utils/server-auth', () => ({
   requireUserId: (...args: unknown[]) => requireSessionMock(...args),
 }));
 
+vi.mock('next-auth/react', () => ({
+  useSession: () => ({
+    data: { user: { name: 'Test User', email: 'test@example.com' } },
+    status: 'authenticated',
+  }),
+  signOut: vi.fn(),
+  SessionProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+vi.mock('~/hooks/use-credit', () => ({
+  useCredit: () => ({ balance: 6, history: [], error: undefined, isLoading: false, mutate: vi.fn() }),
+}));
+
 const DashboardLayout = (await import('./layout')).default;
 
 describe('DashboardLayout', () => {

@@ -148,3 +148,47 @@
 - [ ] Semua acceptance criteria SPEC.md terpenuhi
 - [ ] `pnpm lint`, `pnpm format:check`, `pnpm test` lulus
 - [ ] `pnpm build` sukses
+
+## Phase 7: Tambahan replan 2026-09-10 (append-only, tanpa ubah Task 1-18)
+
+> Task 8-12 di atas tetap sumber utama. Task 19-26 di bawah hanya rincian tambahan hasil audit kode — kerjakan setelah Task 8-12 atau sebagai pecahan detailnya.
+
+- [ ] **Task 19**: Rincian Task 8 — debit atomic: `db.transaction` (cek SUM ledger ≥ 1 → insert -1 → call LLM → update `generatedContent` + `status='generated'`; LLM gagal → rollback). Tambah `utils/credit/debit.ts` + spec generate (mock DB + mock LLM, kasus 402/403, rollback, regen debit lagi, 401/404).
+  - Verify: `pnpm test -- app/api/cv/[id]/generate/route.spec.ts`; `pnpm lint`
+  - Scope: M. Dependencies: Task 8.
+
+- [ ] **Task 20**: Rincian Task 9 — split 20a (`hooks/use-cv.tsx` + `app/dashboard/cv/new/page.tsx`) dan 20b (`app/dashboard/cv/[id]/page.tsx` + `components/common/cv-editor.tsx`). Tampil sisa credit, credit habis → error jelas.
+  - Verify: `pnpm test -- app/dashboard/cv/new/page.spec.tsx`; manual create → generate → edit → save → refresh persist
+  - Scope: L. Dependencies: Task 19 (Task 8).
+
+- [ ] **Task 21**: Rincian Task 10 — kontrak PDF: owner → 200 `application/pdf`; tanpa sesi → 401; bukan owner / belum generate → 404; download ulang gratis tanpa debit.
+  - Verify: `pnpm test -- app/api/cv/[id]/pdf/route.spec.ts`; klik Download PDF → terbuka
+  - Scope: M. Dependencies: Task 19, 20.
+
+- [ ] **Task 22**: Baru — `GET /api/credit` (balance = SUM ledger + history desc). Dibutuhkan `hooks/use-credit.tsx` yang sudah fetch `/api/credit` (saat ini 404).
+  - Verify: `pnpm test -- app/api/credit/route.spec.ts`
+  - Files: `app/api/credit/route.ts`, `app/api/credit/route.spec.ts`
+  - Scope: S. Dependencies: none.
+
+- [ ] **Task 23**: Rincian Task 11 — hapus `app/api/billing/routes.ts` kosong (nama file salah), tambah `utils/payment/schema.ts` Zod (packageId, method). Tanpa simpan info sensitif.
+  - Verify: `pnpm test -- app/api/billing/topup/route.spec.ts` (mock payment client)
+  - Scope: M. Dependencies: Task 22.
+
+- [ ] **Task 24**: Rincian Task 12 — webhook idempotent via `topups.status` check; replay tidak double credit; topup missing → 404.
+  - Verify: `pnpm test -- app/api/webhook/payment/route.spec.ts`
+  - Scope: M. Dependencies: Task 23.
+
+- [ ] **Task 25**: Baru — Navbar DESIGN.md Base Layout: boxed `max-w-6xl`, logo kiri; CVs, Topup, avatar+dropdown kanan; dropdown: credit remaining, profile, logout; target ≥44px.
+  - Verify: `pnpm test -- components/layout/navbar.spec.tsx`; manual buka `/dashboard/cv`
+  - Files: `components/layout/navbar.tsx`, `app/dashboard/layout.tsx`
+  - Scope: M. Dependencies: Task 22.
+
+- [ ] **Task 26**: Baru — hapus `components/topup-card.tsx` duplikat (pakai `components/common/topup-card.tsx`).
+  - Verify: `pnpm build`
+  - Scope: XS. Dependencies: none.
+
+### Checkpoint D: Tambahan replan
+
+- [ ] Task 19-21: create → generate (debit 1) → edit → PDF end-to-end.
+- [ ] Task 22-24: topup → webhook → balance + histori; replay idempotent.
+- [ ] Task 25-26: nav + dropdown + cleanup; `pnpm build` sukses.

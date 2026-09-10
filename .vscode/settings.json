@@ -1,3 +1,4 @@
 {
-  "chat.defaultModel": "9freemium"
+  "chat.defaultModel": "9freemium",
+  "tailwindCSS.experimental.classRegex": [["cn\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]]
 }

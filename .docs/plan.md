@@ -176,3 +176,53 @@ Dependency graph: `schema/cv.ts` (Zod enum) → `app/api/cv/[id]/route.ts` (PATC
 - Template PDF ATS-friendly tunggal atau beberapa preset?
 - Paket credit tambahan selain Rp25rb/6 (mis. Rp50rb/15)?
 - Apakah perlu rate limit untuk generate (anti-abuse)?
+
+---
+
+## Replan Tambahan 2026-09-10 (append-only — Task 1-18 di atas tidak diubah)
+
+> Hasil audit kode: Task 6, 7, 13-18 selesai di kode (centang di atas perlu update manual). Task 8-12 belum terimplement. Task 19-26 di bawah = rincian/pecahan Task 8-12 + item baru. Checklist hidup: `.docs/todo.md` Phase 7.
+
+### Audit kode 2026-09-10
+
+| Komponen                                               | Status                                                   |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| `db/schema.ts` (semua tabel)                           | ✅                                                       |
+| `schema/cv.ts`, `schema/profile.ts` (Zod)              | ✅                                                       |
+| `app/api/profile` GET/PUT + `parse` (upload PDF → LLM) | ✅                                                       |
+| `app/api/cv` GET/POST + `[id]` GET/PATCH status        | ✅                                                       |
+| `hooks/use-profile`, `use-cv-list`, `use-credit`       | ✅ (`use-credit` fetch `/api/credit` — route belum ada)  |
+| `app/dashboard/{profile,profile/upload,cv,billing}`    | ✅ parsial                                               |
+| `POST /api/cv/[id]/generate`                           | ❌                                                       |
+| `GET /api/cv/[id]/pdf`                                 | ❌ — link Download PDF di list dead                      |
+| `GET /api/credit`                                      | ❌                                                       |
+| `POST /api/billing/topup`                              | ❌ — `app/api/billing/routes.ts` kosong, nama file salah |
+| Webhook payment                                        | ❌                                                       |
+| `/dashboard/cv/new` + `/dashboard/cv/[id]`             | ❌                                                       |
+| Navbar DESIGN.md                                       | ✅ — layout hanya `max-w-6xl` main                       |
+| `components/topup-card.tsx` duplikat                   | ⚠️ cleanup                                               |
+
+### Keputusan arsitektur tambahan
+
+- **LLM generate** `utils/llm/generate-cv.ts` — pola sama `parse-cv.ts`, env `LLM_MODEL_CV_GENERATION` (beda model dari parsing).
+- **Debit atomic** — `db.transaction`: cek SUM `credit_ledger.delta` ≥ 1 → insert -1 → LLM → update `generatedContent` + `status='generated'`. LLM gagal → rollback.
+- **Balance** = `SUM(credit_ledger.delta)` on-the-fly, tanpa kolom balance.
+- **Webhook idempotent** via `topups.status` check.
+- **Navbar** — client component, `useSession` + `useCredit` + `signOut`, boxed `max-w-6xl`.
+
+### Task tambahan (detail di `.docs/todo.md` Phase 7)
+
+- [ ] **Task 19**: Rincian Task 8 — debit atomic + rollback LLM. Deps: Task 8.
+- [ ] **Task 20**: Rincian Task 9 — split 20a hook+new, 20b detail+editor. Deps: Task 19.
+- [ ] **Task 21**: Rincian Task 10 — kontrak PDF 200/401/404, gratis. Deps: Task 19, 20.
+- [ ] **Task 22**: Baru — `GET /api/credit` balance + history. Deps: none.
+- [ ] **Task 23**: Rincian Task 11 — hapus `routes.ts` kosong + Zod payment schema. Deps: Task 22.
+- [ ] **Task 24**: Rincian Task 12 — idempotent replay. Deps: Task 23.
+- [ ] **Task 25**: Baru — Navbar DESIGN.md (`max-w-6xl`, logo kiri, CVs/Topup/avatar kanan, dropdown credit/profile/logout). Deps: Task 22.
+- [ ] **Task 26**: Baru — hapus `components/topup-card.tsx` duplikat. Deps: none.
+
+### Checkpoint D
+
+- [ ] Task 19-21: create → generate (debit 1) → edit → PDF end-to-end.
+- [ ] Task 22-24: topup → webhook → balance + histori; replay idempotent.
+- [ ] Task 25-26: nav + cleanup; `pnpm build` sukses.

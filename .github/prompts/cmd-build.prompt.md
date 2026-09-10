@@ -20,12 +20,11 @@ Pick the next pending task from the plan. Then:
 
 Additional skill (pick if relate only):
 
-- Frontend related task -> `gpt-taste` `design-taste-frontend`
+- Frontend related task -> `anti-slop`
 - Backend related task -> `api-and-interface-design`
-- Responsive web related task -> `imagegen-frontend-mobile`
 - API integration -> `swr`
 
 If any step fails, follow the debugging-and-error-recovery skill.
 Always run code-simplification skill if all step success.
 
-Task file `.docs/todo.md` (Ignore line 1-96) and `.docs/plan.md` (Ignore line 1-38).
+Task file `.docs/todo.md` (Ignore line 5-59) and `.docs/plan.md` (Ignore line 20-56).
