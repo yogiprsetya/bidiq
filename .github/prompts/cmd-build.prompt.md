@@ -25,4 +25,4 @@ Additional skill (pick if relate only):
 If any step fails, follow the debugging-and-error-recovery skill.
 Always run code-simplification skill if all step success.
 
-Task file `.docs/todo.md` (Ignore line 5-59) and `.docs/plan.md` (Ignore line 20-56).
+Task file `.docs/todo.md` and `.docs/plan.md`.

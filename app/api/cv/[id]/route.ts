@@ -53,7 +53,7 @@ export const PATCH = async (request: Request, context: RouteContext) => {
 
   const parsed = cvPatchSchema.safeParse(body ?? {});
 
-  if (!parsed.success) return validationErrorResponse('Invalid status', zodFieldErrors(parsed.error));
+  if (!parsed.success) return validationErrorResponse('Invalid CV data', zodFieldErrors(parsed.error));
 
   const rows = await db.select().from(cvsTable).where(eq(cvsTable.id, id));
   const existing = rows[0];
@@ -62,7 +62,7 @@ export const PATCH = async (request: Request, context: RouteContext) => {
 
   const [updated] = await db
     .update(cvsTable)
-    .set({ status: parsed.data.status, updatedAt: new Date() })
+    .set({ ...parsed.data, updatedAt: new Date() })
     .where(eq(cvsTable.id, id))
     .returning();
 

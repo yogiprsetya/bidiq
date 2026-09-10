@@ -18,13 +18,6 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
 
-const navLinkClass = (active: boolean) =>
-  cn(
-    buttonVariants({ variant: 'ghost', size: 'sm' }),
-    'font-semibold',
-    active ? 'bg-muted text-foreground' : 'text-muted-foreground'
-  );
-
 export const Navbar = () => {
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -44,30 +37,20 @@ export const Navbar = () => {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 md:px-6">
         <Link
           href="/dashboard"
-          className="focus-visible:ring-ring shrink-0 text-lg font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="focus-visible:ring-ring flex shrink-0 items-baseline text-lg font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           bidiq
-          <span aria-hidden="true" className="text-[#00B2FF]">
-            .
-          </span>
+          <div aria-hidden="true" className="bg-info-soft-foreground size-2 shrink rounded-full" />
         </Link>
 
         <nav aria-label="Navigasi utama" className="flex items-center">
           <Link
             href="/dashboard/cv"
             aria-current={isCvActive ? 'page' : undefined}
-            className={navLinkClass(isCvActive)}
+            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'text-foreground font-semibold')}
           >
             Daftar CV
           </Link>
-
-          {/* <Link
-            href="/dashboard/billing"
-            aria-current={isBillingActive ? 'page' : undefined}
-            className={navLinkClass(isBillingActive)}
-          >
-            Topup
-          </Link> */}
 
           <Link
             href="/dashboard/billing"
@@ -98,26 +81,14 @@ export const Navbar = () => {
 
             <DropdownMenuContent align="end" className="w-64">
               <DropdownMenuGroup>
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col gap-1">
+                <DropdownMenuLabel className="text-foreground">
+                  <div className="flex flex-col">
                     <span className="truncate text-sm font-medium">{displayName}</span>
 
-                    {user?.email ? (
-                      <span className="text-muted-foreground truncate text-xs">{user.email}</span>
-                    ) : null}
+                    {user?.email ? <span className="truncate text-xs">{user.email}</span> : null}
                   </div>
                 </DropdownMenuLabel>
               </DropdownMenuGroup>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem render={<Link href="/dashboard/billing" />}>
-                <span className="flex w-full items-center justify-between gap-4">
-                  <span>{creditLabel}</span>
-
-                  <span className="text-muted-foreground text-xs">Topup</span>
-                </span>
-              </DropdownMenuItem>
 
               <DropdownMenuSeparator />
 
