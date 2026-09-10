@@ -34,7 +34,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 - [x] **Task 3**: Halaman `/signin` + tombol Google + proteksi route dashboard.
   - Acceptance: user belum login → redirect ke `/signin`; setelah login → ke `/dashboard`.
   - Verify: akses `/dashboard` tanpa sesi → redirect; login → masuk.
-  - Files: `app/(auth)/signin/page.tsx`, `app/(dashboard)/layout.tsx`, `lib/auth/require.ts`.
+  - Files: `app/(auth)/signin/page.tsx`, `app/dashboard/layout.tsx`, `lib/auth/require.ts`.
   - Scope: S.
 
 ### Checkpoint: Foundation
@@ -52,18 +52,18 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 - [x] **Task 5**: Halaman `/dashboard/profile` — form CRUD dengan react-hook-form + Zod resolver.
   - Acceptance: form load data, simpan sukses, error tampil inline.
   - Verify: edit & simpan, refresh halaman, data persist.
-  - Files: `app/(dashboard)/profile/page.tsx`, `hooks/use-profile.tsx`, `components/profile-form.tsx`.
+  - Files: `app/dashboard/profile/page.tsx`, `hooks/use-profile.tsx`, `components/profile-form.tsx`.
   - Scope: M.
 
-- [ ] **Task 6**: Upload CV (PDF/DOCX) → parse via LLM → upsert profil.
+- [x] **Task 6**: Upload CV (PDF/DOCX) → parse via LLM → upsert profil.
   - Acceptance: upload file ≤5MB, parse LLM mengisi field profil, user konfirmasi sebelum simpan.
   - Verify: upload sample CV, field profil terisi, simpan ke DB.
-  - Files: `app/api/profile/parse/route.ts`, `lib/llm/parse-cv.ts`, `app/(dashboard)/profile/upload/page.tsx`.
+  - Files: `app/api/profile/parse/route.ts`, `utils/llm/parse-cv.ts`, `app/dashboard/profile/upload/page.tsx`.
   - Scope: M.
 
 ### Checkpoint: Profile
 
-- [ ] Profil CRUD jalan, upload-parse mengisi field, data persist.
+- [x] Profil CRUD jalan, upload-parse mengisi field, data persist.
 
 ### Phase 3: CV (generate + download)
 
@@ -82,7 +82,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 - [ ] **Task 9**: Halaman `/dashboard/cv/new` + `/dashboard/cv/[id]` — form job + editor inline hasil generate.
   - Acceptance: form create CV, hasil generate tampil & bisa diedit inline, simpan edit.
   - Verify: buat CV, generate, edit, simpan.
-  - Files: `app/(dashboard)/cv/new/page.tsx`, `app/(dashboard)/cv/[id]/page.tsx`, `hooks/use-cv.tsx`, `components/cv-editor.tsx`.
+  - Files: `app/dashboard/cv/new/page.tsx`, `app/dashboard/cv/[id]/page.tsx`, `hooks/use-cv.tsx`, `components/cv-editor.tsx`.
   - Scope: L → pecah jika perlu.
 
 - [ ] **Task 10**: API route `GET /api/cv/[id]/pdf` — render PDF on-the-fly via `@react-pdf/renderer`, stream response.
@@ -112,7 +112,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 - [x] **Task 13**: Halaman `/dashboard/billing` — pilih paket, tampil QRIS/VA/E-wallet, histori credit.
   - Acceptance: pilih paket → instruksi bayar; setelah bayar sukses, credit update.
   - Verify: topup sandbox, histori tampil.
-  - Files: `app/(dashboard)/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`.
+  - Files: `app/dashboard/billing/page.tsx`, `hooks/use-credit.tsx`, `components/topup-card.tsx`.
   - Scope: M.
 
 ### Checkpoint: Billing
@@ -124,7 +124,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 - [x] **Task 14**: Halaman `/dashboard/cv` — daftar CV user + tombol download (gratis).
   - Acceptance: list menampilkan semua CV; download tidak debit credit.
   - Verify: generate 2 CV, list tampil, download ulang tanpa debit.
-  - Files: `app/(dashboard)/cv/page.tsx`, `hooks/use-cv-list.tsx`.
+  - Files: `app/dashboard/cv/page.tsx`, `hooks/use-cv-list.tsx`.
   - Scope: S.
 
 ### Phase 6: CV List — Status Lamaran (merged dari `tasks/plan.md`)

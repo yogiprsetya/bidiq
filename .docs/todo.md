@@ -70,10 +70,10 @@
   - Files: `app/dashboard/cv/new/page.tsx`, `app/dashboard/cv/[id]/page.tsx`, `hooks/use-cv.tsx`, `components/cv-editor.tsx`
   - Scope: L
 
-- [ ] **Task 10**: API route `GET /api/cv/[id]/pdf` — render PDF on-the-fly
+- [x] **Task 10**: API route `GET /api/cv/[id]/pdf` — render PDF on-the-fly
   - Acceptance: download hasil PDF; tidak ada file tersimpan
   - Verify: klik download, PDF terbuka, storage kosong
-  - Files: `app/api/cv/[id]/pdf/route.ts`, `components/common/pdf-render.tsx`, `components/download-button.tsx`
+  - Files: `app/api/cv/[id]/pdf/route.ts`, `app/api/cv/[id]/pdf/route.spec.ts`
   - Scope: M
 
 ### Checkpoint: CV
