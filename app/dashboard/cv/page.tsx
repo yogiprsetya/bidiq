@@ -86,12 +86,12 @@ const CvListPage = () => {
                     }}
                   >
                     <SelectTrigger aria-label={`Ubah status ${cv.jobTitle}`} className="w-36">
-                      <SelectValue />
+                      <SelectValue className="capitalize" />
                     </SelectTrigger>
 
                     <SelectContent>
                       {STATUS_OPTIONS.map((status) => (
-                        <SelectItem key={status} value={status}>
+                        <SelectItem key={status} value={status} className="capitalize">
                           {status}
                         </SelectItem>
                       ))}
