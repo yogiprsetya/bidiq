@@ -7,6 +7,7 @@ enum ErrorCode {
   FORBIDDEN = 'FORBIDDEN',
   NOT_FOUND = 'NOT_FOUND',
   CONFLICT = 'CONFLICT',
+  INSUFFICIENT_CREDIT = 'INSUFFICIENT_CREDIT',
   INTERNAL_ERROR = 'INTERNAL_ERROR',
 }
 
@@ -87,6 +88,10 @@ class ResponseBuilder {
     return this.error(ErrorCode.CONFLICT, message, 409, details);
   }
 
+  insufficientCredit(message = 'Insufficient credit') {
+    return this.error(ErrorCode.INSUFFICIENT_CREDIT, message, 402);
+  }
+
   internalError(message = 'An unexpected error occurred', details?: unknown) {
     return this.error(ErrorCode.INTERNAL_ERROR, message, 500, details);
   }
@@ -115,6 +120,8 @@ export const errorResponse = (message: string, status = 500, details?: unknown) 
 export const unauthorizedResponse = () => createResponse().unauthorized();
 export const badRequestResponse = (message: string) => createResponse().badRequest(message);
 export const notFoundResponse = (message = 'Not found') => createResponse().notFound(message);
+export const insufficientCreditResponse = (message = 'Insufficient credit') =>
+  createResponse().insufficientCredit(message);
 export const expenseResponse = <T>(expense: T, status = 200) => resourceResponse('expense', expense, status);
 export const expensesResponse = <T>(expenses: T[]) => collectionResponse('expenses', expenses);
 
