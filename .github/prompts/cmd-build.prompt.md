@@ -18,9 +18,9 @@ Pick the next pending task from the plan. Then:
 
 Additional skill (pick if relate only):
 
-- Frontend related task -> `anti-slop`
-- Backend related task -> `api-and-interface-design`
-- API integration -> `swr`
+- Frontend related task -> anti-slop
+- Backend related task -> api-and-interface-design
+- API integration -> swr
 
 If any step fails, follow the debugging-and-error-recovery skill.
 Always run code-simplification skill if all step success.

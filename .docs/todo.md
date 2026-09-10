@@ -64,7 +64,7 @@
   - Files: `app/api/cv/[id]/generate/route.ts`, `lib/llm/generate-cv.ts`, `lib/credit/debit.ts`
   - Scope: M
 
-- [ ] **Task 9**: Halaman `/dashboard/cv/new` + `/dashboard/cv/[id]` — form job + editor inline
+- [x] **Task 9**: Halaman `/dashboard/cv/new` + `/dashboard/cv/[id]` — form job + editor inline
   - Acceptance: form create, hasil generate tampil & editable, simpan edit
   - Verify: buat CV, generate, edit, simpan
   - Files: `app/dashboard/cv/new/page.tsx`, `app/dashboard/cv/[id]/page.tsx`, `hooks/use-cv.tsx`, `components/cv-editor.tsx`
@@ -73,7 +73,7 @@
 - [ ] **Task 10**: API route `GET /api/cv/[id]/pdf` — render PDF on-the-fly
   - Acceptance: download hasil PDF; tidak ada file tersimpan
   - Verify: klik download, PDF terbuka, storage kosong
-  - Files: `app/api/cv/[id]/pdf/route.ts`, `lib/pdf/render.tsx`, `components/download-button.tsx`
+  - Files: `app/api/cv/[id]/pdf/route.ts`, `components/common/pdf-render.tsx`, `components/download-button.tsx`
   - Scope: M
 
 ### Checkpoint: CV
