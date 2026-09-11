@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const useCreditMock = vi.fn();
+const useCreditHistoryMock = vi.fn();
 const createTopupMock = vi.fn();
 
 vi.mock('~/hooks/use-credit', async () => {
@@ -11,6 +12,7 @@ vi.mock('~/hooks/use-credit', async () => {
   return {
     ...actual,
     useCredit: (...args: unknown[]) => useCreditMock(...args),
+    useCreditHistory: (...args: unknown[]) => useCreditHistoryMock(...args),
     createTopup: (...args: unknown[]) => createTopupMock(...args),
   };
 });
@@ -18,8 +20,14 @@ vi.mock('~/hooks/use-credit', async () => {
 const BillingPage = (await import('./page')).default;
 
 const mockCredit = (overrides: Record<string, unknown> = {}) => ({
-  credit: { balance: 5, history: [] },
   balance: 5,
+  error: undefined,
+  isLoading: false,
+  mutate: vi.fn(),
+  ...overrides,
+});
+
+const mockHistory = (overrides: Record<string, unknown> = {}) => ({
   history: [],
   error: undefined,
   isLoading: false,
@@ -31,6 +39,8 @@ describe('BillingPage', () => {
   beforeEach(() => {
     cleanup();
     vi.resetAllMocks();
+    useCreditMock.mockReturnValue(mockCredit());
+    useCreditHistoryMock.mockReturnValue(mockHistory());
   });
 
   it('renders heading and description', () => {
@@ -43,7 +53,7 @@ describe('BillingPage', () => {
   });
 
   it('shows loading state while fetching credit', () => {
-    useCreditMock.mockReturnValue(mockCredit({ isLoading: true, credit: null, balance: 0 }));
+    useCreditMock.mockReturnValue(mockCredit({ isLoading: true, balance: 0 }));
 
     render(<BillingPage />);
 
@@ -69,8 +79,8 @@ describe('BillingPage', () => {
   });
 
   it('renders history entries', () => {
-    useCreditMock.mockReturnValue(
-      mockCredit({
+    useCreditHistoryMock.mockReturnValue(
+      mockHistory({
         history: [
           {
             id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -96,7 +106,7 @@ describe('BillingPage', () => {
   });
 
   it('shows empty history message when no history', () => {
-    useCreditMock.mockReturnValue(mockCredit({ history: [] }));
+    useCreditHistoryMock.mockReturnValue(mockHistory({ history: [] }));
 
     render(<BillingPage />);
 
@@ -105,7 +115,9 @@ describe('BillingPage', () => {
 
   it('refreshes credit after successful topup', async () => {
     const mutate = vi.fn();
+    const mutateHistory = vi.fn();
     useCreditMock.mockReturnValue(mockCredit({ mutate }));
+    useCreditHistoryMock.mockReturnValue(mockHistory({ mutate: mutateHistory }));
     createTopupMock.mockResolvedValueOnce({
       success: true,
       topup: { paymentUrl: 'https://pay.example.com', qrPayload: 'qr' },
@@ -120,5 +132,6 @@ describe('BillingPage', () => {
 
     await waitFor(() => expect(createTopupMock).toHaveBeenCalled());
     await waitFor(() => expect(mutate).toHaveBeenCalled());
+    await waitFor(() => expect(mutateHistory).toHaveBeenCalled());
   });
 });

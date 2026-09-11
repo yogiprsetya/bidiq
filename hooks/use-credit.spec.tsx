@@ -7,7 +7,7 @@ const fetchMock = vi.fn();
 
 vi.stubGlobal('fetch', fetchMock);
 
-const { useCredit, createTopup, CREDIT_PACKAGES } = await import('./use-credit');
+const { useCredit, useCreditHistory, createTopup, CREDIT_PACKAGES } = await import('./use-credit');
 
 const withFreshCache = ({ children }: { children: ReactNode }) => (
   <SWRConfig value={{ provider: () => new Map() }}>{children}</SWRConfig>
@@ -18,14 +18,10 @@ describe('useCredit', () => {
     vi.resetAllMocks();
   });
 
-  it('fetches credit from /api/credit', async () => {
-    const credit = {
-      balance: 6,
-      history: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', delta: 6, reason: 'topup' }],
-    };
+  it('fetches balance from /api/credit', async () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ success: true, data: { credit } }),
+      json: async () => ({ success: true, data: { balance: 6 } }),
     });
 
     const { result } = renderHook(() => useCredit(), { wrapper: withFreshCache });
@@ -33,25 +29,10 @@ describe('useCredit', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(fetchMock).toHaveBeenCalledWith('/api/credit');
-    expect(result.current.credit).toEqual(credit);
     expect(result.current.balance).toBe(6);
   });
 
-  it('returns null when no credit exists', async () => {
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ success: true, data: { credit: null } }),
-    });
-
-    const { result } = renderHook(() => useCredit(), { wrapper: withFreshCache });
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    expect(result.current.credit).toBeNull();
-    expect(result.current.balance).toBe(0);
-  });
-
-  it('exposes error when request fails', async () => {
+  it('returns zero balance when request fails', async () => {
     fetchMock.mockResolvedValueOnce({
       ok: false,
       json: async () => ({ success: false, error: { message: 'Unauthorized' } }),
@@ -61,24 +42,44 @@ describe('useCredit', () => {
 
     await waitFor(() => expect(result.current.error).toBeDefined());
 
-    expect(result.current.credit).toBeNull();
+    expect(result.current.balance).toBe(0);
+  });
+});
+
+describe('useCreditHistory', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
   });
 
-  it('exposes history from credit data', async () => {
+  it('fetches history from /api/credit/history', async () => {
     const history = [
       { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', delta: 6, reason: 'topup', createdAt: '2026-01-01' },
       { id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', delta: -1, reason: 'generate', createdAt: '2026-01-02' },
     ];
     fetchMock.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ success: true, data: { credit: { balance: 5, history } } }),
+      json: async () => ({ success: true, data: { history } }),
     });
 
-    const { result } = renderHook(() => useCredit(), { wrapper: withFreshCache });
+    const { result } = renderHook(() => useCreditHistory(), { wrapper: withFreshCache });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+    expect(fetchMock).toHaveBeenCalledWith('/api/credit/history');
     expect(result.current.history).toEqual(history);
+  });
+
+  it('returns empty history when request fails', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ success: false, error: { message: 'Unauthorized' } }),
+    });
+
+    const { result } = renderHook(() => useCreditHistory(), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.error).toBeDefined());
+
+    expect(result.current.history).toEqual([]);
   });
 });
 

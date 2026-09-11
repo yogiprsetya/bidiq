@@ -18,7 +18,7 @@ vi.mock('next-auth/react', () => ({
 }));
 
 vi.mock('~/hooks/use-credit', () => ({
-  useCredit: () => ({ balance: 6, history: [], error: undefined, isLoading: false, mutate: vi.fn() }),
+  useCredit: () => ({ balance: 6, error: undefined, isLoading: false, mutate: vi.fn() }),
 }));
 
 const DashboardLayout = (await import('./layout')).default;

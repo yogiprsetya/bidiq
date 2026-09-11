@@ -1,15 +1,16 @@
 'use client';
 
-import { CREDIT_PACKAGES, useCredit } from '~/hooks/use-credit';
+import { CREDIT_PACKAGES, useCredit, useCreditHistory } from '~/hooks/use-credit';
 import { TopupCard } from '~/components/common/topup-card';
 import { Badge } from '~/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 
 const BillingPage = () => {
-  const { balance, history, isLoading, mutate } = useCredit();
+  const { balance, isLoading, mutate } = useCredit();
+  const { history, isLoading: historyLoading, mutate: mutateHistory } = useCreditHistory();
 
-  if (isLoading) {
+  if (isLoading || historyLoading) {
     return (
       <>
         <div data-testid="billing-loading" className="space-y-4">
@@ -48,7 +49,7 @@ const BillingPage = () => {
 
         <div className="grid gap-6 md:grid-cols-3">
           {CREDIT_PACKAGES.map((pkg) => (
-            <TopupCard key={pkg.id} pkg={pkg} onSuccess={() => mutate()} />
+            <TopupCard key={pkg.id} pkg={pkg} onSuccess={() => (mutate(), mutateHistory())} />
           ))}
         </div>
       </div>

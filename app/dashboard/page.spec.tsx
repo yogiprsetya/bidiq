@@ -20,9 +20,7 @@ vi.mock('~/hooks/use-cv-list', () => ({
 const DashboardPage = (await import('./page')).default;
 
 const mockCredit = (overrides: Record<string, unknown> = {}) => ({
-  credit: { balance: 5, history: [] },
   balance: 5,
-  history: [],
   error: undefined,
   isLoading: false,
   mutate: vi.fn(),
@@ -75,7 +73,7 @@ describe('DashboardPage', () => {
   });
 
   it('keeps CTA visible but routes to billing when credit is 0', () => {
-    useCreditMock.mockReturnValue(mockCredit({ balance: 0, credit: { balance: 0, history: [] } }));
+    useCreditMock.mockReturnValue(mockCredit({ balance: 0 }));
 
     render(<DashboardPage />);
 

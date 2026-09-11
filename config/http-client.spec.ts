@@ -17,13 +17,13 @@ describe('httpClient', () => {
   it('get unwraps data and calls fetch with single arg when no init', async () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ success: true, data: { credit: { balance: 6 } } }),
+      json: async () => ({ success: true, data: { balance: 6 } }),
     });
 
-    const result = await httpClient.get<{ credit: { balance: number } }>('/api/credit');
+    const result = await httpClient.get<{ balance: number }>('/api/credit');
 
     expect(fetchMock).toHaveBeenCalledWith('/api/credit');
-    expect(result).toEqual({ credit: { balance: 6 } });
+    expect(result).toEqual({ balance: 6 });
   });
 
   it('post sends JSON body with content-type', async () => {

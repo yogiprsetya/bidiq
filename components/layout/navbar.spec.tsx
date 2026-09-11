@@ -35,7 +35,6 @@ describe('Navbar', () => {
     useCreditMock.mockReset();
     useCreditMock.mockReturnValue({
       balance: 6,
-      history: [],
       error: undefined,
       isLoading: false,
       mutate: vi.fn(),
@@ -86,7 +85,6 @@ describe('Navbar', () => {
 
     useCreditMock.mockReturnValue({
       balance: 0,
-      history: [],
       error: undefined,
       isLoading: true,
       mutate: vi.fn(),

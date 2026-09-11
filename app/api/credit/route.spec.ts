@@ -25,9 +25,7 @@ const mockSession = (userId?: string) => {
 const mockSelectReturning = (rows: unknown[]) => {
   dbMock.select.mockReturnValueOnce({
     from: vi.fn().mockReturnValueOnce({
-      where: vi.fn().mockReturnValueOnce({
-        orderBy: vi.fn().mockResolvedValueOnce(rows),
-      }),
+      where: vi.fn().mockResolvedValueOnce(rows),
     }),
   });
 };
@@ -46,7 +44,7 @@ describe('GET /api/credit', () => {
     expect(dbMock.select).not.toHaveBeenCalled();
   });
 
-  it('returns zero balance with empty history', async () => {
+  it('returns zero balance when ledger is empty', async () => {
     mockSession(USER_ID);
     mockSelectReturning([]);
 
@@ -54,11 +52,10 @@ describe('GET /api/credit', () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.data.credit.balance).toBe(0);
-    expect(body.data.credit.history).toEqual([]);
+    expect(body.data.balance).toBe(0);
   });
 
-  it('sums ledger deltas as balance and returns history desc', async () => {
+  it('sums ledger deltas as balance', async () => {
     mockSession(USER_ID);
     const rows = [
       { id: 'b', userId: USER_ID, delta: -1, reason: 'generate' },
@@ -70,7 +67,6 @@ describe('GET /api/credit', () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.data.credit.balance).toBe(5);
-    expect(body.data.credit.history).toEqual(rows);
+    expect(body.data.balance).toBe(5);
   });
 });

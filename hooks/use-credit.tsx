@@ -13,8 +13,11 @@ export type CreditHistoryEntry = {
   createdAt: string;
 };
 
-export type CreditData = {
+export type CreditBalanceData = {
   balance: number;
+};
+
+export type CreditHistoryData = {
   history: CreditHistoryEntry[];
 };
 
@@ -35,14 +38,21 @@ export const CREDIT_PACKAGES: CreditPackage[] = (
 }));
 
 export const useCredit = () => {
-  const { data, error, isLoading, mutate } = useSWR<{ credit: CreditData | null }>('/api/credit', swrFetcher);
-
-  const credit = data?.credit ?? null;
+  const { data, error, isLoading, mutate } = useSWR<CreditBalanceData>('/api/credit', swrFetcher);
 
   return {
-    credit,
-    balance: credit?.balance ?? 0,
-    history: credit?.history ?? [],
+    balance: data?.balance ?? 0,
+    error,
+    isLoading,
+    mutate,
+  };
+};
+
+export const useCreditHistory = () => {
+  const { data, error, isLoading, mutate } = useSWR<CreditHistoryData>('/api/credit/history', swrFetcher);
+
+  return {
+    history: data?.history ?? [],
     error,
     isLoading,
     mutate,
