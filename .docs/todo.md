@@ -82,10 +82,10 @@
 
 ## Phase 4: Billing
 
-- [x] **Task 11**: Schema `topups` + API route `POST /api/billing/topup` (doitpay/sumopod sandbox)
+- [x] **Task 11**: Schema `topups` + API route `POST /api/topup` (doitpay/sumopod sandbox)
   - Acceptance: create invoice sandbox, simpan topup pending, return URL/QR
   - Verify: integration test (mock payment client)
-  - Files: `lib/payment/client.ts`, `app/api/billing/topup/route.ts`, `lib/payment/schema.ts`
+  - Files: `lib/payment/client.ts`, `app/api/topup/route.ts`, `lib/payment/schema.ts`
   - Scope: M
 
 - [x] **Task 12**: Webhook handler `/api/webhook/payment` — verify signature + update paid + tambah credit
@@ -171,7 +171,7 @@
   - Scope: S. Dependencies: none.
 
 - [x] **Task 23**: Rincian Task 11 — hapus `app/api/billing/routes.ts` kosong (nama file salah), tambah `utils/payment/schema.ts` Zod (packageId, method). Tanpa simpan info sensitif.
-  - Verify: `pnpm test -- app/api/billing/topup/route.spec.ts` (mock payment client)
+  - Verify: `pnpm test -- app/api/topup/route.spec.ts` (mock payment client)
   - Scope: M. Dependencies: Task 22.
 
 - [x] **Task 24**: Rincian Task 12 — webhook idempotent via `topups.status` check; replay tidak double credit; topup missing → 404.

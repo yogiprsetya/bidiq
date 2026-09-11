@@ -106,7 +106,7 @@ describe('createTopup', () => {
     vi.resetAllMocks();
   });
 
-  it('sends POST to /api/billing/topup and returns topup on success', async () => {
+  it('sends POST to /api/topup and returns topup on success', async () => {
     const topup = {
       id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       invoiceId: 'inv_123',
@@ -122,7 +122,7 @@ describe('createTopup', () => {
 
     expect(result.success).toBe(true);
     if (result.success) expect(result.topup).toEqual(topup);
-    expect(fetchMock).toHaveBeenCalledWith('/api/billing/topup', expect.objectContaining({ method: 'POST' }));
+    expect(fetchMock).toHaveBeenCalledWith('/api/topup', expect.objectContaining({ method: 'POST' }));
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     const body = JSON.parse(init.body as string);
     expect(body.packageId).toBe('freshgrad');

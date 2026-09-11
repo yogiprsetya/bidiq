@@ -97,10 +97,10 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 
 ### Phase 4: Billing
 
-- [ ] **Task 11**: Schema `topups` + `credit_ledger` + API route `POST /api/billing/topup` (panggil doitpay/sumopod sandbox).
+- [ ] **Task 11**: Schema `topups` + `credit_ledger` + API route `POST /api/topup` (panggil doitpay/sumopod sandbox).
   - Acceptance: create invoice sandbox, simpan topup pending, return payment URL/QR.
   - Verify: integration test dengan mock payment client.
-  - Files: `lib/payment/client.ts`, `app/api/billing/topup/route.ts`, `lib/payment/schema.ts`.
+  - Files: `lib/payment/client.ts`, `app/api/topup/route.ts`, `lib/payment/schema.ts`.
   - Scope: M.
 
 - [ ] **Task 12**: Webhook handler `app/api/webhook/payment/route.ts` — verifikasi signature, update topup paid, tambah credit.
@@ -196,7 +196,7 @@ Dependency graph: `schema/cv.ts` (Zod enum) → `app/api/cv/[id]/route.ts` (PATC
 | `POST /api/cv/[id]/generate`                           | ❌                                                       |
 | `GET /api/cv/[id]/pdf`                                 | ❌ — link Download PDF di list dead                      |
 | `GET /api/credit`                                      | ❌                                                       |
-| `POST /api/billing/topup`                              | ❌ — `app/api/billing/routes.ts` kosong, nama file salah |
+| `POST /api/topup`                                      | ❌ — `app/api/billing/routes.ts` kosong, nama file salah |
 | Webhook payment                                        | ❌                                                       |
 | `/dashboard/cv/new` + `/dashboard/cv/[id]`             | ❌                                                       |
 | Navbar DESIGN.md                                       | ✅ — layout hanya `max-w-6xl` main                       |

@@ -58,7 +58,7 @@ export type CreateTopupResult =
   { success: true; topup: unknown } | { success: false; error: string; fieldErrors?: Record<string, string> };
 
 export const createTopup = async (input: CreateTopupInput): Promise<CreateTopupResult> => {
-  const response = await fetch('/api/billing/topup', {
+  const response = await fetch('/api/topup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),

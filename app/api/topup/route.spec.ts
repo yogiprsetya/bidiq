@@ -28,7 +28,7 @@ const mockSession = (userId?: string) => {
 };
 
 const jsonRequest = (body: unknown) =>
-  new Request('http://localhost/api/billing/topup', {
+  new Request('http://localhost/api/topup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
@@ -54,7 +54,7 @@ const mockInvoice = (overrides: Record<string, unknown> = {}) => ({
 
 const validPayload = { packageId: 'freshgrad', method: 'qris' };
 
-describe('POST /api/billing/topup', () => {
+describe('POST /api/topup', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
