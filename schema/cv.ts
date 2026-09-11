@@ -35,7 +35,12 @@ export const cvPatchSchema = z
     message: 'Either status or generatedContent is required',
   });
 
+export const cvListQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+});
+
 export type CvStatus = z.infer<typeof cvStatusEnum>;
+export type CvListQuery = z.output<typeof cvListQuerySchema>;
 export type CvCreateInput = z.input<typeof cvCreateSchema>;
 export type CvCreateParsed = z.output<typeof cvCreateSchema>;
 export type CvGeneratedContentInput = z.input<typeof cvGeneratedContentSchema>;

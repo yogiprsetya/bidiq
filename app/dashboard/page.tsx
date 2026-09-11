@@ -4,30 +4,21 @@ import Link from 'next/link';
 import { useCredit } from '~/hooks/use-credit';
 import { useCvList } from '~/hooks/use-cv-list';
 import { useProfile } from '~/hooks/use-profile';
-import type { Cv } from '~/db/schema';
 import { Badge } from '~/components/ui/badge';
 import { Card, CardContent } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import { CTAButton } from '~/components/common/cta-button';
 import { CvCard } from '~/components/common/cv-card';
 
-const byNewest = (a: Cv, b: Cv) => {
-  const aTime = new Date(a.createdAt ?? a.updatedAt).getTime();
-  const bTime = new Date(b.createdAt ?? b.updatedAt).getTime();
-
-  return bTime - aTime;
-};
-
 const DashboardPage = () => {
   const { balance, error: creditError, isLoading: creditLoading } = useCredit();
   const { profile, error: profileError, isLoading: profileLoading } = useProfile();
-  const { cvs, error: cvError, isLoading: cvLoading } = useCvList();
+  const { cvs, error: cvError, isLoading: cvLoading } = useCvList({ limit: 3 });
 
   const isProfileIncomplete =
     !profileLoading && !profileError && (!profile?.fullName || (profile?.experience ?? []).length === 0);
   const isProfileComplete =
     !profileLoading && !profileError && !!profile?.fullName && (profile?.experience ?? []).length > 0;
-  const recentCvs = [...cvs].sort(byNewest).slice(0, 3);
 
   return (
     <>
@@ -134,7 +125,7 @@ const DashboardPage = () => {
             </p>
           </CardContent>
         </Card>
-      ) : recentCvs.length === 0 ? (
+      ) : cvs.length === 0 ? (
         <Card data-testid="dashboard-empty">
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground text-sm">Belum ada CV. Buat CV tailored pertama kamu.</p>
@@ -142,7 +133,7 @@ const DashboardPage = () => {
         </Card>
       ) : (
         <div data-testid="dashboard-recent" className="grid gap-4">
-          {recentCvs.map((cv) => (
+          {cvs.map((cv) => (
             <CvCard key={cv.id} cv={cv} />
           ))}
         </div>

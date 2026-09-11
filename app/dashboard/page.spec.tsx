@@ -203,7 +203,7 @@ describe('DashboardPage', () => {
     expect(screen.queryByTestId('dashboard-recent')).toBeNull();
   });
 
-  it('renders at most 3 recent cvs sorted by createdAt desc', () => {
+  it('renders recent cvs from server-limited list', () => {
     const cv = (id: string, createdAt: string) => ({
       id,
       jobTitle: `Job ${id.slice(0, 1)}`,
@@ -215,11 +215,9 @@ describe('DashboardPage', () => {
     useCvListMock.mockReturnValue(
       mockCvList({
         cvs: [
-          cv('11111111-1111-4111-8111-111111111111', '2026-01-01T00:00:00.000Z'),
-          cv('22222222-2222-4222-8222-222222222222', '2026-03-01T00:00:00.000Z'),
-          cv('33333333-3333-4333-8333-333333333333', '2026-02-01T00:00:00.000Z'),
-          cv('44444444-4444-4444-8444-444444444444', '2026-04-01T00:00:00.000Z'),
           cv('55555555-5555-4555-8555-555555555555', '2026-05-01T00:00:00.000Z'),
+          cv('44444444-4444-4444-8444-444444444444', '2026-04-01T00:00:00.000Z'),
+          cv('22222222-2222-4222-8222-222222222222', '2026-03-01T00:00:00.000Z'),
         ],
       })
     );
@@ -233,8 +231,6 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Job 5')).toBeDefined();
     expect(screen.getByText('Job 4')).toBeDefined();
     expect(screen.getByText('Job 2')).toBeDefined();
-    expect(screen.queryByText('Job 1')).toBeNull();
-    expect(screen.queryByText('Job 3')).toBeNull();
   });
 
   it('renders jobTitle, company, status badge, and download link per recent cv', () => {

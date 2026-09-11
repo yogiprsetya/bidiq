@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { db } from '~/config/db';
 import { cvsTable } from '~/db/schema';
-import { cvCreateSchema, zodFieldErrors } from '~/schema';
+import { cvCreateSchema, cvListQuerySchema, zodFieldErrors } from '~/schema';
 import {
   badRequestResponse,
   collectionResponse,
@@ -11,12 +11,21 @@ import {
 } from '~/utils/api-response';
 import { getSessionUserId } from '~/utils/server-auth';
 
-export const GET = async () => {
+export const GET = async (request: Request) => {
   const userId = await getSessionUserId();
 
   if (!userId) return unauthorizedResponse();
 
-  const rows = await db.select().from(cvsTable).where(eq(cvsTable.userId, userId));
+  const searchParams = Object.fromEntries(new URL(request.url).searchParams);
+  const parsed = cvListQuerySchema.safeParse(searchParams);
+
+  if (!parsed.success) return validationErrorResponse('Invalid query params', zodFieldErrors(parsed.error));
+
+  const { limit } = parsed.data;
+
+  const query = db.select().from(cvsTable).where(eq(cvsTable.userId, userId)).orderBy(desc(cvsTable.createdAt));
+
+  const rows = limit ? await query.limit(limit) : await query;
 
   return collectionResponse('cvs', rows);
 };

@@ -32,10 +32,14 @@ const jsonRequest = (body: unknown) =>
 const mockSelectReturning = (rows: unknown[]) => {
   dbMock.select.mockReturnValueOnce({
     from: vi.fn().mockReturnValueOnce({
-      where: vi.fn().mockResolvedValueOnce(rows),
+      where: vi.fn().mockReturnValueOnce({
+        orderBy: vi.fn().mockResolvedValueOnce(rows),
+      }),
     }),
   });
 };
+
+const getRequest = (url = 'http://localhost/api/cv') => new Request(url);
 
 const validPayload = {
   jobTitle: 'Frontend Engineer',
@@ -51,7 +55,7 @@ describe('GET /api/cv', () => {
   it('returns 401 when unauthenticated', async () => {
     mockSession(undefined);
 
-    const response = await GET();
+    const response = await GET(getRequest());
 
     expect(response.status).toBe(401);
     expect(dbMock.select).not.toHaveBeenCalled();
@@ -61,7 +65,7 @@ describe('GET /api/cv', () => {
     mockSession(USER_ID);
     mockSelectReturning([]);
 
-    const response = await GET();
+    const response = await GET(getRequest());
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -78,12 +82,47 @@ describe('GET /api/cv', () => {
     ];
     mockSelectReturning(rows);
 
-    const response = await GET();
+    const response = await GET(getRequest());
     const body = await response.json();
 
     expect(response.status).toBe(200);
     expect(body.data.cvs).toEqual(rows);
     expect(dbMock.select).toHaveBeenCalled();
+  });
+
+  it('returns 400 when limit is invalid', async () => {
+    mockSession(USER_ID);
+
+    const response = await GET(getRequest('http://localhost/api/cv?limit=abc'));
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(dbMock.select).not.toHaveBeenCalled();
+  });
+
+  it('applies limit filter when provided', async () => {
+    mockSession(USER_ID);
+
+    const rows = [{ id: '33333333-3333-4333-8333-333333333333', userId: USER_ID, jobTitle: 'Frontend Engineer' }];
+    const limitMock = vi.fn().mockResolvedValueOnce(rows);
+
+    dbMock.select.mockReturnValueOnce({
+      from: vi.fn().mockReturnValueOnce({
+        where: vi.fn().mockReturnValueOnce({
+          orderBy: vi.fn().mockReturnValueOnce({
+            limit: limitMock,
+          }),
+        }),
+      }),
+    });
+
+    const response = await GET(getRequest('http://localhost/api/cv?limit=3'));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.data.cvs).toEqual(rows);
+    expect(limitMock).toHaveBeenCalledWith(3);
   });
 });
 

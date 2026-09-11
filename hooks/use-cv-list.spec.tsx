@@ -46,6 +46,28 @@ describe('useCvList', () => {
     expect(result.current.cvs).toEqual(cvs);
   });
 
+  it('fetches cvs with limit param when provided', async () => {
+    const cvs = [
+      {
+        id: '33333333-3333-4333-8333-333333333333',
+        jobTitle: 'Frontend Engineer',
+        company: 'Acme',
+        status: 'draft',
+      },
+    ];
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, data: { cvs } }),
+    });
+
+    const { result } = renderHook(() => useCvList(3), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/cv?limit=3');
+    expect(result.current.cvs).toEqual(cvs);
+  });
+
   it('returns empty array when no cvs', async () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,

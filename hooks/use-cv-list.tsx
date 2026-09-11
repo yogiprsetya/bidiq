@@ -5,8 +5,12 @@ import { httpClient, swrFetcher } from '~/config/http-client';
 import type { Cv } from '~/db/schema';
 import type { CvStatus } from '~/schema';
 
-export const useCvList = () => {
-  const { data, error, isLoading, mutate } = useSWR<{ cvs: Cv[] }>('/api/cv', swrFetcher);
+type Filter = {
+  limit?: number;
+};
+
+export const useCvList = ({ limit = 10 }: Filter) => {
+  const { data, error, isLoading, mutate } = useSWR<{ cvs: Cv[] }>(`/api/cv?limit=${limit}`, swrFetcher);
 
   const updateStatus = async (id: string, status: CvStatus) => {
     const optimisticData = { cvs: (data?.cvs ?? []).map((cv) => (cv.id === id ? { ...cv, status } : cv)) };
