@@ -159,6 +159,95 @@ export const useProfile = () => {
 
 Menambah daftar CV berbentuk list dengan action area untuk mengubah status lamaran per CV. Default status saat CV dibuat = `draft`. Dropdown per row berisi `applied`, `interview`, `reject`, `ghosting` (spec izinkan semua 5 nilai termasuk `draft`). Ubah status via `PATCH /api/cv/:id` body `{ status }` → 200 + data terupdate; list ter-update optimistically via SWR `mutate` (`optimisticData`, `rollbackOnError: true`, `revalidate: true`). Validasi Zod enum; selain itu 400. Auth: hanya owner (query `where id + userId`); tanpa sesi → 401; bukan owner → 404. Tanpa debit credit; filter by status ditunda. Tanpa migrasi DB (`cvsTable.status` varchar(32) default `draft` cukup); `CHECK constraint` ditunda. UI pakai `components/ui/select.tsx` + `components/ui/badge.tsx` (draft=secondary, applied=info, interview=default, reject=destructive, ghosting=outline). Test: `schema/cv.spec.ts`, `app/api/cv/[id]/route.spec.ts` (200/400/401/404), `hooks/use-cv-list.spec.tsx` (optimistic + rollback + revalidate), `app/dashboard/cv/page.spec.tsx` (dropdown, badge, download link, loading/error). Detail penuh: `SPEC-cv-list.md` (diarsipkan ke section ini).
 
+## Module: landing — Landing Publik + Signin Polish
+
+> Module id: `landing` | Depends on: — | Build order: sebelum `signin-polish`
+> Module id: `signin-polish` | Depends on: `identity`, `landing` | Build order: setelah `landing`
+
+### Objective
+
+Landing publik di `/` menggantikan template create-next-app. Konversi visitor ads/sosial (all jobseekers, ID) ke generate CV pertama. Copy ID casual. Lean 4 section: hero, cara kerja (3 langkah), harga, final CTA. Polish `/signin` untuk kontinuitas visual.
+
+User stories:
+
+- Sebagai pencari kerja, saya paham value dalam <10s dan klik CTA ke signup.
+- Sebagai pencari kerja, saya tahu alur: isi profil → tempel lowongan → download PDF.
+- Sebagai pencari kerja, saya tahu harga Rp25.000/6 credit sebelum signup.
+
+### Tech Stack
+
+Existing only. Next.js 16 App Router, React 19, Tailwind 4, shadcn/ui + Base UI, Inter. Tanpa dependency baru. Tanpa perubahan DB/auth. Tanpa analytics script.
+
+### Commands
+
+- Dev: `pnpm dev`
+- Build: `pnpm build`
+- Start: `pnpm start`
+- Lint: `pnpm lint`
+- Lint fix: `pnpm lint:fix`
+- Format: `pnpm format`
+- Format check: `pnpm format:check`
+- Test: `pnpm test` (vitest run)
+
+### Project Structure
+
+```
+app/page.tsx → composes landing sections (server component)
+app/signin/page.tsx → polish only, copy + style alignment
+components/common/landing-hero.tsx → hero + decorative input + CTA
+components/common/landing-steps.tsx → 3-step strip
+components/common/landing-pricing.tsx → single package card
+components/common/landing-cta.tsx → final CTA band
+```
+
+Reuse `components/ui/button.tsx`, `card.tsx`, `badge.tsx`. Tanpa `hooks/` baru, tanpa `app/api/` baru.
+
+### Code Style
+
+Per `CLAUDE.md`: named export, arrow body, `useState` di atas, `.spec.*` test, blank line antar blok.
+
+```tsx
+export const LandingHero = () => {
+  const [jobLink, setJobLink] = useState('');
+
+  if (false) return null;
+
+  return <section>{jobLink}</section>;
+};
+```
+
+`DESIGN.md`: pill buttons (`--r-full`), cards 16px, Sky Blue `#00B2FF` hanya CTA utama, Inter, metadata `lang="id"` di `app/layout.tsx`.
+
+### Testing Strategy
+
+Vitest + Testing Library. Specs di samping source:
+
+- `app/page.spec.tsx`: render 4 section, CTA href → `/signin`, copy harga Rp25.000/6.
+- `components/common/landing-hero.spec.tsx`: input render, CTA navigasi, decorative value diabaikan.
+- `app/signin/page.spec.tsx` (update): tombol Google → callback `/dashboard`, link kembali ke `/`.
+
+Tanpa test API/DB. Tanpa E2E.
+
+### Boundaries
+
+- Always: token `DESIGN.md`; CTA Sky Blue pill; copy ID casual; `pnpm lint` + `format:check` sebelum commit.
+- Ask first: perubahan copy di luar draft; dependency baru; perubahan metadata/SEO.
+- Never: API route baru; LLM call dari landing; analytics/tracker; simpan PDF/info pembayaran; auto-commit/push.
+
+### Success Criteria
+
+- `/` render hero + 3 langkah + harga + final CTA, tanpa konten template.
+- Semua CTA primer → `/signin`; `/signin` Google → `/dashboard`.
+- Harga tertulis Rp25.000/6 credit, regen 1 credit, re-download PDF gratis.
+- Mobile reflow, tanpa overflow horizontal di 360px.
+- `pnpm lint`, `format:check`, `test` lulus untuk spec tersentuh.
+
+### Open Questions (landing)
+
+- Hero input: dekoratif murni atau prefill `/dashboard/cv/new` pasca-login?
+- Approval headline final ID-casual.
+- Copy metadata title/description ID.
+
 ## Open Questions
 
 - Spesifikasi API sandbox sumopod (create invoice, callback URL, signature verification)?
