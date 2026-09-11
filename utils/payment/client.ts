@@ -1,3 +1,4 @@
+import { getErrorMessage, httpClient, isHttpError } from '~/config/http-client';
 import type { TopupMethod, TopupPackageId } from './schema';
 
 export type CreateInvoiceInput = {
@@ -31,9 +32,8 @@ type SumopodCreateResponse = {
   expires_at?: string;
 };
 
-const SUMOPOD_BASE_URL = process.env.SUMOPOD_BASE_URL ?? 'https://api-pay-sandbox.sumopod.com';
-
-const SUMOPOD_API_KEY = () => process.env.SUMOPOD_API_KEY ?? '';
+const BASE_URL = () => process.env.SUMOPOD_PAYMENT_URL ?? 'https://api-pay-sandbox.sumopod.com/api/v1/payments';
+const API_KEY = () => process.env.SUMOPOD_PAYMENT_API_KEY ?? '';
 
 const PAYMENT_METHOD_CODE: Record<TopupMethod, string> = {
   qris: 'QRIS',
@@ -48,24 +48,27 @@ export const buildOrderId = (userId: string, packageId: TopupPackageId): string 
 export const createSandboxInvoice = async (input: CreateInvoiceInput): Promise<CreateInvoiceResult> => {
   const orderId = buildOrderId(input.userId, input.packageId);
 
-  const response = await fetch(`${SUMOPOD_BASE_URL}/api/v1/payments`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Api-Key': SUMOPOD_API_KEY(),
-    },
-    body: JSON.stringify({
-      order_id: orderId,
-      amount: input.amountIdr,
-      currency: 'IDR',
-      expires_in_hours: 24,
-      payment_method_type_code: PAYMENT_METHOD_CODE[input.method],
-    }),
-  });
+  let data: SumopodCreateResponse;
 
-  if (!response.ok) throw new Error(`SumoPod create payment failed (${response.status})`);
+  try {
+    data = await httpClient.post<SumopodCreateResponse>(
+      BASE_URL(),
+      {
+        order_id: orderId,
+        amount: input.amountIdr,
+        currency: 'IDR',
+        expires_in_hours: 24,
+        payment_method_type_code: PAYMENT_METHOD_CODE[input.method],
+      },
+      {
+        headers: { 'X-Api-Key': API_KEY() },
+      }
+    );
+  } catch (error) {
+    const detail = isHttpError(error) ? error.status : getErrorMessage(error);
 
-  const data = (await response.json()) as SumopodCreateResponse;
+    throw new Error(`SumoPod create payment failed (${detail})`);
+  }
 
   return {
     paymentId: data.payment_id,

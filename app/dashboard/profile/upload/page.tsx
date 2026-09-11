@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { httpClient, getErrorMessage } from '~/config/http-client';
 import { upsertProfile } from '~/hooks/use-profile';
 import type { ProfileParsed } from '~/schema';
 import { MAX_CV_UPLOAD_BYTES } from '~/utils/llm/parse-cv';
@@ -38,21 +39,11 @@ const UploadPage = () => {
       const formData = new FormData();
       formData.set('file', file);
 
-      const response = await fetch('/api/profile/parse', {
-        method: 'POST',
-        body: formData,
-      });
+      const data = await httpClient.upload<{ profile: ProfileParsed }>('/api/profile/parse', formData);
 
-      const body = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        setError(body.error?.message || 'Gagal mem-parse CV');
-        return;
-      }
-
-      setParsed(body.data.profile as ProfileParsed);
+      setParsed(data.profile);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mem-parse CV');
+      setError(getErrorMessage(err, 'Gagal mem-parse CV'));
     } finally {
       setParsing(false);
     }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { getErrorMessage, httpClient } from '~/config/http-client';
 import type { Cv, Profile } from '~/db/schema';
 
 const cvGeneratedContentSchema = z.object({
@@ -149,26 +150,27 @@ export const generateCvContent = async (input: {
 }): Promise<CvGeneratedContent> => {
   const { apiKey, baseUrl, model } = getLlmConfig();
 
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: 'Kamu penulis CV profesional. Balas hanya JSON valid.' },
-        { role: 'user', content: buildPrompt(input.profile, input.cv) },
-      ],
-    }),
-  });
+  let body: ChatCompletionResponse;
 
-  const body = (await response.json().catch(() => ({}))) as ChatCompletionResponse;
-
-  if (!response.ok) throw new Error(`Gagal generate CV: ${body.error?.message || `status ${response.status}`}`);
+  try {
+    body = await httpClient.post<ChatCompletionResponse>(
+      `${baseUrl}/chat/completions`,
+      {
+        model,
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: 'Kamu penulis CV profesional. Balas hanya JSON valid.' },
+          { role: 'user', content: buildPrompt(input.profile, input.cv) },
+        ],
+      },
+      {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      }
+    );
+  } catch (error) {
+    throw new Error(`Gagal generate CV: ${getErrorMessage(error)}`);
+  }
 
   return parseLlmContent(body.choices?.[0]?.message?.content);
 };

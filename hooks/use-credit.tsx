@@ -1,7 +1,7 @@
 'use client';
 
 import useSWR from 'swr';
-import { swrFetcher } from '~/config/http-client';
+import { httpClient, swrFetcher, toActionFailure, type FieldErrors } from '~/config/http-client';
 import { TOPUP_PACKAGES, type TopupMethod, type TopupPackageId } from '~/utils/payment/schema';
 
 export type CreditHistoryEntry = {
@@ -55,24 +55,14 @@ export type CreateTopupInput = {
 };
 
 export type CreateTopupResult =
-  { success: true; topup: unknown } | { success: false; error: string; fieldErrors?: Record<string, string> };
+  { success: true; topup: unknown } | { success: false; error: string; fieldErrors?: FieldErrors };
 
 export const createTopup = async (input: CreateTopupInput): Promise<CreateTopupResult> => {
-  const response = await fetch('/api/topup', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
+  try {
+    const data = await httpClient.post<{ topup: unknown }>('/api/topup', input);
 
-  const body = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    return {
-      success: false,
-      error: body.error?.message || 'Request failed',
-      fieldErrors: body.error?.details?.fieldErrors,
-    };
+    return { success: true, topup: data.topup ?? data };
+  } catch (error) {
+    return toActionFailure(error);
   }
-
-  return { success: true, topup: body.data.topup ?? body.data };
 };

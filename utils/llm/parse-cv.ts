@@ -1,5 +1,6 @@
 import { inflateSync } from 'node:zlib';
 
+import { getErrorMessage, httpClient } from '~/config/http-client';
 import { profileSchema, type ProfileParsed } from '~/schema/profile';
 
 export const MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -862,26 +863,27 @@ export const parseCvText = async (cvText: string): Promise<ProfileParsed> => {
 
   const { apiKey, baseUrl, model } = getLlmConfig();
 
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: 'Kamu ekstraktor CV ke JSON. Balas hanya JSON valid.' },
-        { role: 'user', content: buildPrompt(cvText) },
-      ],
-    }),
-  });
+  let body: ChatCompletionResponse;
 
-  const body = (await response.json().catch(() => ({}))) as ChatCompletionResponse;
-
-  if (!response.ok) throw new Error(`Gagal mem-parse CV: ${body.error?.message || `status ${response.status}`}`);
+  try {
+    body = await httpClient.post<ChatCompletionResponse>(
+      `${baseUrl}/chat/completions`,
+      {
+        model,
+        temperature: 0,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: 'Kamu ekstraktor CV ke JSON. Balas hanya JSON valid.' },
+          { role: 'user', content: buildPrompt(cvText) },
+        ],
+      },
+      {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      }
+    );
+  } catch (error) {
+    throw new Error(`Gagal mem-parse CV: ${getErrorMessage(error)}`);
+  }
 
   return parseLlmContent(body.choices?.[0]?.message?.content);
 };

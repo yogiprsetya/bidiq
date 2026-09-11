@@ -1,7 +1,7 @@
 'use client';
 
 import useSWR from 'swr';
-import { swrFetcher } from '~/config/http-client';
+import { httpClient, swrFetcher, toActionFailure, type FieldErrors } from '~/config/http-client';
 import type { Cv } from '~/db/schema';
 import type { CvCreateInput, CvGeneratedContentParsed } from '~/schema';
 
@@ -13,72 +13,43 @@ export const useCv = (id: string) => {
 };
 
 export type CreateCvResult =
-  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: Record<string, string> };
+  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: FieldErrors };
 
 export const createCv = async (input: CvCreateInput): Promise<CreateCvResult> => {
-  const response = await fetch('/api/cv', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
+  try {
+    const data = await httpClient.post<{ cv: Cv }>('/api/cv', input);
 
-  const body = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    return {
-      success: false,
-      error: body.error?.message || 'Request failed',
-      fieldErrors: body.error?.details?.fieldErrors,
-    };
+    return { success: true, cv: data.cv };
+  } catch (error) {
+    return toActionFailure(error);
   }
-
-  return { success: true, cv: body.data.cv as Cv };
 };
 
 export type GenerateCvResult =
-  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: Record<string, string> };
+  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: FieldErrors };
 
 export const generateCv = async (id: string): Promise<GenerateCvResult> => {
-  const response = await fetch(`/api/cv/${id}/generate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-  });
+  try {
+    const data = await httpClient.post<{ cv: Cv }>(`/api/cv/${id}/generate`);
 
-  const body = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    return {
-      success: false,
-      error: body.error?.message || 'Request failed',
-      fieldErrors: body.error?.details?.fieldErrors,
-    };
+    return { success: true, cv: data.cv };
+  } catch (error) {
+    return toActionFailure(error);
   }
-
-  return { success: true, cv: body.data.cv as Cv };
 };
 
 export type SaveCvContentResult =
-  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: Record<string, string> };
+  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: FieldErrors };
 
 export const saveCvContent = async (
   id: string,
   generatedContent: CvGeneratedContentParsed
 ): Promise<SaveCvContentResult> => {
-  const response = await fetch(`/api/cv/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ generatedContent }),
-  });
+  try {
+    const data = await httpClient.patch<{ cv: Cv }>(`/api/cv/${id}`, { generatedContent });
 
-  const body = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    return {
-      success: false,
-      error: body.error?.message || 'Request failed',
-      fieldErrors: body.error?.details?.fieldErrors,
-    };
+    return { success: true, cv: data.cv };
+  } catch (error) {
+    return toActionFailure(error);
   }
-
-  return { success: true, cv: body.data.cv as Cv };
 };
