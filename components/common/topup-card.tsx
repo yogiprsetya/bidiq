@@ -174,6 +174,22 @@ export const PaymentInstructions = ({ payment, open, onOpenChange }: PaymentInst
               <p className="text-sm font-semibold uppercase">{payment.method ?? 'QRIS'}</p>
             </div>
           </div>
+
+          {paymentUrl ? (
+            <div className="space-y-0.5">
+              <p className="text-muted-foreground text-xs">Link pembayaran</p>
+
+              <p className="font-mono text-xs break-all">{paymentUrl}</p>
+            </div>
+          ) : null}
+
+          {qrPayload && qrPayload !== paymentUrl ? (
+            <div className="space-y-0.5">
+              <p className="text-muted-foreground text-xs">QR payload</p>
+
+              <p className="font-mono text-xs break-all">{qrPayload}</p>
+            </div>
+          ) : null}
         </div>
 
         <AlertDialogFooter>

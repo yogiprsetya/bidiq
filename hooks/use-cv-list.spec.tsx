@@ -60,7 +60,7 @@ describe('useCvList', () => {
       json: async () => ({ success: true, data: { cvs } }),
     });
 
-    const { result } = renderHook(() => useCvList(3), { wrapper: withFreshCache });
+    const { result } = renderHook(() => useCvList({ limit: 3 }), { wrapper: withFreshCache });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 

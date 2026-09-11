@@ -86,7 +86,7 @@ describe('TopupCard', () => {
     expect(screen.getAllByText(/25\.?000/).length).toBeGreaterThan(0);
     expect(screen.getByText('+5')).toBeDefined();
     expect(screen.getByText(/pending/i)).toBeDefined();
-    expect(screen.getByRole('button', { name: /buka pembayaran/i })).toBeDefined();
+    expect(screen.getByRole('link', { name: /buka pembayaran/i })).toBeDefined();
     expect(screen.getByRole('button', { name: /salin link/i })).toBeDefined();
   });
 

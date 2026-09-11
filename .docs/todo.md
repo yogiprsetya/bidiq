@@ -197,7 +197,7 @@
 
 > Dependency graph: tidak ada schema/API baru. Komposisi `useProfile` + `useCvList` + `useCredit` → `app/dashboard/page.tsx` + `app/dashboard/page.spec.tsx`. Pola UI reuse `app/dashboard/cv/page.tsx` (Badge variant) + `app/dashboard/billing/page.tsx` (credit balance) + `DESIGN.md` (Card 16px, pill button, Sky Blue hanya CTA utama). `GET /api/cv` tanpa sort — slice 3 terbaru client-side via `createdAt` desc.
 
-- [ ] **Task 27**: Dashboard CTA utama + credit inline + peringatan profil
+- [x] **Task 27**: Dashboard CTA utama + credit inline + peringatan profil
   - Acceptance: CTA "Buat CV tailored" → `/dashboard/cv/new` (pill, Sky Blue); credit 0 → CTA tetap tampil, klik arah ke `/dashboard/billing`; profil belum lengkap (tanpa `fullName` atau `experience` kosong) → satu baris peringatan → `/dashboard/profile`
   - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; manual buka `/dashboard` → klik CTA
   - Files: `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`

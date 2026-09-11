@@ -245,7 +245,7 @@ Mengganti stub `app/dashboard/page.tsx` menjadi generate-first command center: s
 
 ### Task List
 
-- [ ] **Task 27**: CTA utama + credit inline + peringatan profil — `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`. Scope: S. Deps: none.
+- [x] **Task 27**: CTA utama + credit inline + peringatan profil — `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`. Scope: S. Deps: none.
   - Acceptance: CTA → `/dashboard/cv/new`; credit 0 → billing; profil incomplete → warning → profile.
   - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; manual klik CTA.
 - [ ] **Task 28**: 3 CV terbaru + badge + download + empty state — `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`. Scope: S. Deps: Task 27.

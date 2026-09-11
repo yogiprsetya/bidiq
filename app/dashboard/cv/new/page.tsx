@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { createCv } from '~/hooks/use-cv';
+import { useCredit } from '~/hooks/use-credit';
+import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Input } from '~/components/ui/input';
@@ -11,6 +13,7 @@ import { Textarea } from '~/components/ui/textarea';
 
 const NewCvPage = () => {
   const router = useRouter();
+  const { balance, isLoading: creditLoading } = useCredit();
   const [jobTitle, setJobTitle] = useState('');
   const [company, setCompany] = useState('');
   const [jobLink, setJobLink] = useState('');
@@ -54,7 +57,18 @@ const NewCvPage = () => {
     <>
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">Buat CV</h1>
+
         <p className="text-muted-foreground mt-2 text-sm">Isi detail lowongan untuk generate CV tailored.</p>
+
+        <div className="mt-4 flex items-center gap-3">
+          <Badge variant="secondary" data-testid="credit-balance">
+            {creditLoading ? 'Memuat credit…' : `${balance} credit`}
+          </Badge>
+
+          {!creditLoading && balance <= 0 ? (
+            <p className="text-destructive text-sm">Credit habis — topup dulu sebelum generate.</p>
+          ) : null}
+        </div>
       </div>
 
       <Card>
