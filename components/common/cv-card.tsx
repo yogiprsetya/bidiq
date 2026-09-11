@@ -39,6 +39,7 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
           {cv.jobTitle}
 
           <Badge
+            className="capitalize"
             variant={STATUS_BADGE_VARIANT[cv.status as CvStatus] ?? 'secondary'}
             data-testid={`cv-status-badge-${cv.id}`}
           >

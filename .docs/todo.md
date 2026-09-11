@@ -203,13 +203,13 @@
   - Files: `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
   - Scope: S. Dependencies: none.
 
-- [ ] **Task 28**: 3 CV terbaru + badge + download + empty state
+- [x] **Task 28**: 3 CV terbaru + badge + download + empty state
   - Acceptance: tampil max 3 CV (sort `createdAt` desc client-side); tiap item `jobTitle`, `company`, status `Badge` (variant sama dengan `CvListPage`), link download `/api/cv/:id/pdf`; 0 CV → empty state CTA tunggal tanpa statistik
   - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; manual dengan 0 / 1 / 5 CV
   - Files: `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
   - Scope: S. Dependencies: Task 27.
 
-- [ ] **Task 29**: Loading / error per section + verifikasi akhir
+- [x] **Task 29**: Loading / error per section + verifikasi akhir
   - Acceptance: tiap hook loading → skeleton `data-testid="dashboard-loading"`; tiap hook error → pesan gagal + link ke halaman terkait; tanpa chart / checklist / filter status / API baru
   - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; `pnpm lint`; `pnpm format:check`; `pnpm build`
   - Files: `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
@@ -217,6 +217,6 @@
 
 ### Checkpoint E: Dashboard
 
-- [ ] CTA → `/dashboard/cv/new`; credit 0 → billing; profil incomplete → warning → `/dashboard/profile`
-- [ ] 0 CV → empty CTA; ≥1 CV → max 3 terbaru + badge + download gratis
-- [ ] `pnpm test -- app/dashboard/page.spec.tsx`, `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
+- [x] CTA → `/dashboard/cv/new`; credit 0 → billing; profil incomplete → warning → `/dashboard/profile`
+- [x] 0 CV → empty CTA; ≥1 CV → max 3 terbaru + badge + download gratis
+- [x] `pnpm test -- app/dashboard/page.spec.tsx`, `pnpm lint`, `pnpm format:check`, `pnpm build` hijau

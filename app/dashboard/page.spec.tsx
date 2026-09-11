@@ -188,7 +188,27 @@ describe('DashboardPage', () => {
 
     render(<DashboardPage />);
 
+    expect(screen.getAllByTestId('dashboard-loading').length).toBeGreaterThan(0);
+  });
+
+  it('shows credit skeleton inline while credit loads, CTA stays visible', () => {
+    useCreditMock.mockReturnValue(mockCredit({ isLoading: true, balance: 0, credit: null }));
+
+    render(<DashboardPage />);
+
     expect(screen.getByTestId('dashboard-loading')).toBeDefined();
+    expect(screen.getByTestId('dashboard-cta')).toBeDefined();
+    expect(screen.queryByTestId('credit-balance')).toBeNull();
+  });
+
+  it('shows profile skeleton while profile loads', () => {
+    useProfileMock.mockReturnValue(mockProfile({ isLoading: true, profile: null }));
+
+    render(<DashboardPage />);
+
+    expect(screen.getByTestId('dashboard-loading')).toBeDefined();
+    expect(screen.queryByTestId('profile-warning')).toBeNull();
+    expect(screen.queryByTestId('profile-complete')).toBeNull();
   });
 
   it('shows empty state with single CTA when no cvs', () => {

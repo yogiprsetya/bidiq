@@ -27,47 +27,48 @@ const DashboardPage = () => {
         <p className="text-muted-foreground mt-2 text-sm">Buat CV tailored untuk tiap lowongan.</p>
       </div>
 
-      {creditLoading ? (
-        <div data-testid="dashboard-loading" className="mb-6 space-y-4">
-          <Skeleton className="h-8 w-32" />
+      <Card className="mb-6">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 py-6">
+          <div className="flex items-center gap-3">
+            {creditLoading ? (
+              <div data-testid="dashboard-loading" className="space-y-2">
+                <Skeleton className="h-6 w-24" />
+              </div>
+            ) : creditError ? (
+              <p className="text-sm">
+                Gagal memuat credit.{' '}
+                <Link
+                  href="/dashboard/billing"
+                  className="text-info-soft-foreground font-medium underline-offset-4 hover:underline"
+                >
+                  Topup
+                </Link>
+              </p>
+            ) : (
+              <>
+                <Badge variant="secondary" data-testid="credit-balance">
+                  {balance} credit
+                </Badge>
+
+                <Link
+                  href="/dashboard/billing"
+                  className="text-info-soft-foreground text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  Topup
+                </Link>
+              </>
+            )}
+          </div>
+
+          <CTAButton />
+        </CardContent>
+      </Card>
+
+      {profileLoading ? (
+        <div data-testid="dashboard-loading" className="mb-6 space-y-2">
           <Skeleton className="h-4 w-64" />
         </div>
-      ) : (
-        <Card className="mb-6">
-          <CardContent className="flex flex-wrap items-center justify-between gap-4 py-6">
-            <div className="flex items-center gap-3">
-              {creditError ? (
-                <p className="text-sm">
-                  Gagal memuat credit.{' '}
-                  <Link
-                    href="/dashboard/billing"
-                    className="text-info-soft-foreground font-medium underline-offset-4 hover:underline"
-                  >
-                    Topup
-                  </Link>
-                </p>
-              ) : (
-                <>
-                  <Badge variant="secondary" data-testid="credit-balance">
-                    {balance} credit
-                  </Badge>
-
-                  <Link
-                    href="/dashboard/billing"
-                    className="text-info-soft-foreground text-sm font-medium underline-offset-4 hover:underline"
-                  >
-                    Topup
-                  </Link>
-                </>
-              )}
-            </div>
-
-            <CTAButton />
-          </CardContent>
-        </Card>
-      )}
-
-      {!profileLoading && profileError ? (
+      ) : profileError ? (
         <p className="text-muted-foreground mb-6 text-sm">
           Gagal memuat profil.{' '}
           <Link href="/dashboard/profile" className="font-medium underline-offset-4 hover:underline">
@@ -76,7 +77,7 @@ const DashboardPage = () => {
         </p>
       ) : null}
 
-      {isProfileIncomplete ? (
+      {!profileLoading && !profileError && isProfileIncomplete ? (
         <Link
           href="/dashboard/profile"
           data-testid="profile-warning"
