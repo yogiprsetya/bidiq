@@ -2,6 +2,7 @@
 
 import useSWR from 'swr';
 import { swrFetcher } from '~/config/http-client';
+import { TOPUP_PACKAGES, type TopupMethod, type TopupPackageId } from '~/utils/payment/schema';
 
 export type CreditHistoryEntry = {
   id: string;
@@ -18,32 +19,20 @@ export type CreditData = {
 };
 
 export type CreditPackage = {
-  id: string;
+  id: TopupPackageId;
   credits: number;
   amountIdr: number;
   label: string;
 };
 
-export const CREDIT_PACKAGES: CreditPackage[] = [
-  {
-    id: 'starter',
-    credits: 6,
-    amountIdr: 25000,
-    label: 'Starter',
-  },
-  {
-    id: 'pro',
-    credits: 15,
-    amountIdr: 50000,
-    label: 'Pro',
-  },
-  {
-    id: 'team',
-    credits: 30,
-    amountIdr: 90000,
-    label: 'Team',
-  },
-];
+export const CREDIT_PACKAGES: CreditPackage[] = (
+  Object.entries(TOPUP_PACKAGES) as [TopupPackageId, { credits: number; amountIdr: number; label: string }][]
+).map(([id, pkg]) => ({
+  id,
+  credits: pkg.credits,
+  amountIdr: pkg.amountIdr,
+  label: pkg.label,
+}));
 
 export const useCredit = () => {
   const { data, error, isLoading, mutate } = useSWR<{ credit: CreditData | null }>('/api/credit', swrFetcher);
@@ -61,8 +50,8 @@ export const useCredit = () => {
 };
 
 export type CreateTopupInput = {
-  packageId: string;
-  method: 'qris';
+  packageId: TopupPackageId;
+  method: TopupMethod;
 };
 
 export type CreateTopupResult =

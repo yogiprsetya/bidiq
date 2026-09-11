@@ -19,15 +19,15 @@ describe('TopupCard', () => {
   });
 
   it('renders package info', () => {
-    render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
+    render(<TopupCard pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }} />);
 
-    expect(screen.getByText('Starter')).toBeDefined();
-    expect(screen.getByText(/6 credit/)).toBeDefined();
+    expect(screen.getByText('Freshgrad')).toBeDefined();
+    expect(screen.getByText(/5 credit/)).toBeDefined();
     expect(screen.getByText(/25\.?000/)).toBeDefined();
   });
 
   it('shows QRIS as the payment method', () => {
-    render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
+    render(<TopupCard pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }} />);
 
     expect(screen.getByText(/qris/i)).toBeDefined();
   });
@@ -39,11 +39,11 @@ describe('TopupCard', () => {
       topup: { paymentUrl: 'https://pay.example.com', qrPayload: 'qr-data' },
     });
 
-    render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
+    render(<TopupCard pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }} />);
 
     await user.click(screen.getByRole('button', { name: /bayar/i }));
 
-    await waitFor(() => expect(createTopupMock).toHaveBeenCalledWith({ packageId: 'starter', method: 'qris' }));
+    await waitFor(() => expect(createTopupMock).toHaveBeenCalledWith({ packageId: 'freshgrad', method: 'qris' }));
   });
 
   it('shows payment instructions after successful topup', async () => {
@@ -53,7 +53,7 @@ describe('TopupCard', () => {
       topup: { paymentUrl: 'https://pay.example.com/inv_123', qrPayload: 'qr-payload-123' },
     });
 
-    render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
+    render(<TopupCard pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }} />);
 
     await user.click(screen.getByRole('button', { name: /bayar/i }));
 
@@ -65,7 +65,7 @@ describe('TopupCard', () => {
     const user = userEvent.setup();
     createTopupMock.mockResolvedValueOnce({ success: false, error: 'Gagal membuat tagihan' });
 
-    render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
+    render(<TopupCard pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }} />);
 
     await user.click(screen.getByRole('button', { name: /bayar/i }));
 
@@ -77,7 +77,7 @@ describe('TopupCard', () => {
     let resolve!: (v: unknown) => void;
     createTopupMock.mockReturnValueOnce(new Promise((r) => (resolve = r)));
 
-    render(<TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} />);
+    render(<TopupCard pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }} />);
 
     await user.click(screen.getByRole('button', { name: /bayar/i }));
 
@@ -94,7 +94,10 @@ describe('TopupCard', () => {
     createTopupMock.mockResolvedValueOnce({ success: true, topup: { paymentUrl: 'https://pay.example.com' } });
 
     render(
-      <TopupCard pkg={{ id: 'starter', credits: 6, amountIdr: 25000, label: 'Starter' }} onSuccess={onSuccess} />
+      <TopupCard
+        pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }}
+        onSuccess={onSuccess}
+      />
     );
 
     await user.click(screen.getByRole('button', { name: /bayar/i }));

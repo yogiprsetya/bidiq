@@ -8,9 +8,9 @@ const { buildOrderId, createSandboxInvoice } = await import('./client');
 
 describe('buildOrderId', () => {
   it('builds BIDIQ order id with package and user prefix', () => {
-    const orderId = buildOrderId('11111111-1111-4111-8111-111111111111', 'starter');
+    const orderId = buildOrderId('11111111-1111-4111-8111-111111111111', 'freshgrad');
 
-    expect(orderId).toMatch(/^BIDIQ-STARTER-11111111-\d+$/);
+    expect(orderId).toMatch(/^BIDIQ-FRESHGRAD-11111111-\d+$/);
   });
 });
 
@@ -24,7 +24,7 @@ describe('createSandboxInvoice', () => {
       ok: true,
       json: async () => ({
         payment_id: 'pay-uuid-1',
-        order_id: 'BIDIQ-STARTER-11111111-123',
+        order_id: 'BIDIQ-FRESHGRAD-11111111-123',
         amount: 25000,
         fee: 475,
         net_amount: 24525,
@@ -36,10 +36,10 @@ describe('createSandboxInvoice', () => {
 
     const result = await createSandboxInvoice({
       userId: '11111111-1111-4111-8111-111111111111',
-      packageId: 'starter',
+      packageId: 'freshgrad',
       method: 'qris',
       amountIdr: 25000,
-      credits: 6,
+      credits: 5,
     });
 
     expect(fetchMock).toHaveBeenCalledOnce();
@@ -53,7 +53,7 @@ describe('createSandboxInvoice', () => {
     expect(body.amount).toBe(25000);
     expect(body.currency).toBe('IDR');
     expect(body.payment_method_type_code).toBe('QRIS');
-    expect(body.order_id).toMatch(/^BIDIQ-STARTER-/);
+    expect(body.order_id).toMatch(/^BIDIQ-FRESHGRAD-/);
 
     expect(result.paymentId).toBe('pay-uuid-1');
     expect(result.paymentUrl).toBe('https://pay.sumopod.com/pay/pay-uuid-1');
@@ -67,10 +67,10 @@ describe('createSandboxInvoice', () => {
     await expect(
       createSandboxInvoice({
         userId: '11111111-1111-4111-8111-111111111111',
-        packageId: 'starter',
+        packageId: 'freshgrad',
         method: 'qris',
         amountIdr: 25000,
-        credits: 6,
+        credits: 5,
       })
     ).rejects.toThrow(/SumoPod/);
 

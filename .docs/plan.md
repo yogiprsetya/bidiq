@@ -212,17 +212,17 @@ Dependency graph: `schema/cv.ts` (Zod enum) → `app/api/cv/[id]/route.ts` (PATC
 
 ### Task tambahan (detail di `.docs/todo.md` Phase 7)
 
-- [ ] **Task 19**: Rincian Task 8 — debit atomic + rollback LLM. Deps: Task 8.
-- [ ] **Task 20**: Rincian Task 9 — split 20a hook+new, 20b detail+editor. Deps: Task 19.
-- [ ] **Task 21**: Rincian Task 10 — kontrak PDF 200/401/404, gratis. Deps: Task 19, 20.
-- [ ] **Task 22**: Baru — `GET /api/credit` balance + history. Deps: none.
-- [ ] **Task 23**: Rincian Task 11 — hapus `routes.ts` kosong + Zod payment schema. Deps: Task 22.
-- [ ] **Task 24**: Rincian Task 12 — idempotent replay. Deps: Task 23.
-- [ ] **Task 25**: Baru — Navbar DESIGN.md (`max-w-6xl`, logo kiri, CVs/Topup/avatar kanan, dropdown credit/profile/logout). Deps: Task 22.
-- [ ] **Task 26**: Baru — hapus `components/topup-card.tsx` duplikat. Deps: none.
+- [x] **Task 19**: Rincian Task 8 — debit atomic + rollback LLM. Deps: Task 8.
+- [x] **Task 20**: Rincian Task 9 — split 20a hook+new, 20b detail+editor. Deps: Task 19.
+- [x] **Task 21**: Rincian Task 10 — kontrak PDF 200/401/404, gratis. Deps: Task 19, 20.
+- [x] **Task 22**: Baru — `GET /api/credit` balance + history. Deps: none.
+- [x] **Task 23**: Rincian Task 11 — hapus `routes.ts` kosong + Zod payment schema. Deps: Task 22.
+- [x] **Task 24**: Rincian Task 12 — idempotent replay. Deps: Task 23.
+- [x] **Task 25**: Baru — Navbar DESIGN.md (`max-w-6xl`, logo kiri, CVs/Topup/avatar kanan, dropdown credit/profile/logout). Deps: Task 22.
+- [x] **Task 26**: Baru — hapus `components/topup-card.tsx` duplikat. Deps: none.
 
 ### Checkpoint D
 
-- [ ] Task 19-21: create → generate (debit 1) → edit → PDF end-to-end.
-- [ ] Task 22-24: topup → webhook → balance + histori; replay idempotent.
-- [ ] Task 25-26: nav + cleanup; `pnpm build` sukses.
+- [x] Task 19-21: create → generate (debit 1) → edit → PDF end-to-end.
+- [x] Task 22-24: topup → webhook → balance + histori; replay idempotent.
+- [x] Task 25-26: nav + cleanup; `pnpm build` sukses.

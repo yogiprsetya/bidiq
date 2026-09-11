@@ -56,7 +56,7 @@ describe('BillingPage', () => {
     render(<BillingPage />);
 
     expect(screen.getByTestId('credit-balance')).toBeDefined();
-    expect(screen.getByText(/12/)).toBeDefined();
+    expect(screen.getByTestId('credit-balance')).toHaveTextContent(/12/);
   });
 
   it('renders package cards', () => {
@@ -64,8 +64,8 @@ describe('BillingPage', () => {
 
     render(<BillingPage />);
 
-    expect(screen.getByText('Starter')).toBeDefined();
-    expect(screen.getByText(/6 credit/)).toBeDefined();
+    expect(screen.getByText('Freshgrad')).toBeDefined();
+    expect(screen.getAllByText(/5 credit/).length).toBeGreaterThan(0);
   });
 
   it('renders history entries', () => {

@@ -24,6 +24,7 @@ export const Navbar = () => {
   const displayName = user?.name ?? user?.email ?? 'Akun';
   const initial = displayName.trim().charAt(0).toUpperCase() || 'A';
   const isCvActive = pathname?.startsWith('/dashboard/cv') ?? false;
+  const isBillingActive = pathname?.startsWith('/dashboard/billing') ?? false;
   const creditLabel = isLoading ? 'Memuat credit…' : `Sisa credit: ${balance} credit`;
 
   return (
@@ -40,30 +41,22 @@ export const Navbar = () => {
           />
         </Link>
 
-        <nav aria-label="Navigasi utama" className="flex items-center gap-3">
+        <nav aria-label="Navigasi utama" className="flex items-center gap-1 md:gap-2">
           <Link
             href="/dashboard/cv"
             aria-current={isCvActive ? 'page' : undefined}
-            className="text-foreground text-sm font-semibold"
+            className="text-foreground flex min-h-11 items-center px-3 text-sm font-semibold"
           >
             Daftar CV
           </Link>
 
-          {/* <Link
+          <Link
             href="/dashboard/billing"
-            aria-label={isLoading ? 'Memuat credit' : `${creditLabel} – klik untuk top up`}
-            aria-busy={isLoading}
-            title={isLoading ? 'Memuat credit' : `${creditLabel} – klik untuk top up`}
-            className={cn(
-              'focus-visible:ring-ring flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-              isLowCredit
-                ? 'border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20'
-                : 'border-border text-foreground hover:bg-muted'
-            )}
+            aria-current={isBillingActive ? 'page' : undefined}
+            className="text-foreground flex min-h-11 items-center px-3 text-sm font-semibold"
           >
-            <Wallet aria-hidden="true" className="size-3.5" />
-            <span>{isLoading ? '…' : balance}</span>
-          </Link> */}
+            Topup
+          </Link>
 
           <DropdownMenu>
             <DropdownMenuTrigger

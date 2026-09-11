@@ -63,6 +63,14 @@ describe('Navbar', () => {
     expect(cvs.getAttribute('href')).toBe('/dashboard/cv');
   });
 
+  it('renders Topup nav link', () => {
+    render(<Navbar />);
+
+    const topup = screen.getByRole('link', { name: 'Topup' });
+
+    expect(topup.getAttribute('href')).toBe('/dashboard/billing');
+  });
+
   it('shows credit balance from useCredit', async () => {
     const user = userEvent.setup();
 

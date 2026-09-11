@@ -93,11 +93,11 @@ describe('CREDIT_PACKAGES', () => {
     }
   });
 
-  it('includes starter package 6 credits for 25000', () => {
-    const starter = CREDIT_PACKAGES.find((p) => p.credits === 6);
+  it('includes freshgrad package 5 credits for 25000', () => {
+    const freshgrad = CREDIT_PACKAGES.find((p) => p.credits === 5);
 
-    expect(starter).toBeDefined();
-    expect(starter?.amountIdr).toBe(25000);
+    expect(freshgrad).toBeDefined();
+    expect(freshgrad?.amountIdr).toBe(25000);
   });
 });
 
@@ -118,14 +118,14 @@ describe('createTopup', () => {
       json: async () => ({ success: true, data: { topup } }),
     });
 
-    const result = await createTopup({ packageId: 'starter', method: 'qris' });
+    const result = await createTopup({ packageId: 'freshgrad', method: 'qris' });
 
     expect(result.success).toBe(true);
     if (result.success) expect(result.topup).toEqual(topup);
     expect(fetchMock).toHaveBeenCalledWith('/api/billing/topup', expect.objectContaining({ method: 'POST' }));
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     const body = JSON.parse(init.body as string);
-    expect(body.packageId).toBe('starter');
+    expect(body.packageId).toBe('freshgrad');
     expect(body.method).toBe('qris');
   });
 
@@ -138,7 +138,7 @@ describe('createTopup', () => {
       }),
     });
 
-    const result = await createTopup({ packageId: 'starter', method: 'qris' });
+    const result = await createTopup({ packageId: 'freshgrad', method: 'qris' });
 
     expect(result.success).toBe(false);
     if (!result.success) expect(result.fieldErrors).toEqual({ method: 'Required' });
@@ -150,7 +150,7 @@ describe('createTopup', () => {
       json: async () => ({ success: false, error: { message: 'Insufficient' } }),
     });
 
-    const result = await createTopup({ packageId: 'starter', method: 'qris' });
+    const result = await createTopup({ packageId: 'freshgrad', method: 'qris' });
 
     expect(result.success).toBe(false);
     if (!result.success) expect(result.error).toBe('Insufficient');
@@ -165,7 +165,7 @@ describe('createTopup', () => {
       }),
     });
 
-    const result = await createTopup({ packageId: 'starter', method: 'qris' });
+    const result = await createTopup({ packageId: 'freshgrad', method: 'qris' });
 
     expect(result.success).toBe(true);
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];

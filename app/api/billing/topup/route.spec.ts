@@ -44,7 +44,7 @@ const mockInsertReturning = (row: unknown) => {
 
 const mockInvoice = (overrides: Record<string, unknown> = {}) => ({
   paymentId: 'pay-uuid-1',
-  orderId: 'BIDIQ-STARTER-11111111-123',
+  orderId: 'BIDIQ-FRESHGRAD-11111111-123',
   amount: 25000,
   paymentUrl: 'https://pay.sumopod.com/pay/pay-uuid-1',
   qrPayload: 'https://pay.sumopod.com/pay/pay-uuid-1',
@@ -52,7 +52,7 @@ const mockInvoice = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const validPayload = { packageId: 'starter', method: 'qris' };
+const validPayload = { packageId: 'freshgrad', method: 'qris' };
 
 describe('POST /api/billing/topup', () => {
   beforeEach(() => {
@@ -97,7 +97,7 @@ describe('POST /api/billing/topup', () => {
   it('rejects non-qris method with field errors', async () => {
     mockSession(USER_ID);
 
-    const response = await POST(jsonRequest({ packageId: 'starter', method: 'va' }));
+    const response = await POST(jsonRequest({ packageId: 'freshgrad', method: 'va' }));
     const body = await response.json();
 
     expect(response.status).toBe(400);
@@ -124,9 +124,9 @@ describe('POST /api/billing/topup', () => {
     mockInsertReturning({
       id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       userId: USER_ID,
-      invoiceId: 'BIDIQ-STARTER-11111111-123',
+      invoiceId: 'BIDIQ-FRESHGRAD-11111111-123',
       amountIdr: 25000,
-      credits: 6,
+      credits: 5,
       method: 'qris',
       status: 'pending',
       paymentUrl: 'https://pay.sumopod.com/pay/pay-uuid-1',
@@ -139,35 +139,40 @@ describe('POST /api/billing/topup', () => {
     expect(response.status).toBe(201);
     expect(body.success).toBe(true);
     expect(body.data.topup.status).toBe('pending');
-    expect(body.data.topup.invoiceId).toBe('BIDIQ-STARTER-11111111-123');
+    expect(body.data.topup.invoiceId).toBe('BIDIQ-FRESHGRAD-11111111-123');
     expect(body.data.topup.paymentUrl).toBe('https://pay.sumopod.com/pay/pay-uuid-1');
     expect(createSandboxInvoiceMock).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: USER_ID,
-        packageId: 'starter',
+        packageId: 'freshgrad',
         method: 'qris',
         amountIdr: 25000,
-        credits: 6,
+        credits: 5,
       })
     );
   });
 
-  it('passes pro package amount and credits', async () => {
+  it('passes junior package amount and credits', async () => {
     mockSession(USER_ID);
-    createSandboxInvoiceMock.mockResolvedValueOnce(mockInvoice({ orderId: 'BIDIQ-PRO-11111111-1' }));
-    mockInsertReturning({ id: 'b', userId: USER_ID, invoiceId: 'BIDIQ-PRO-11111111-1', status: 'pending' });
+    createSandboxInvoiceMock.mockResolvedValueOnce(mockInvoice({ orderId: 'BIDIQ-JUNIOR-11111111-1' }));
+    mockInsertReturning({ id: 'b', userId: USER_ID, invoiceId: 'BIDIQ-JUNIOR-11111111-1', status: 'pending' });
 
-    await POST(jsonRequest({ packageId: 'pro', method: 'qris' }));
+    await POST(jsonRequest({ packageId: 'junior', method: 'qris' }));
 
     expect(createSandboxInvoiceMock).toHaveBeenCalledWith(
-      expect.objectContaining({ packageId: 'pro', method: 'qris', amountIdr: 50000, credits: 15 })
+      expect.objectContaining({ packageId: 'junior', method: 'qris', amountIdr: 50000, credits: 12 })
     );
   });
 
   it('saves topup row with pending status', async () => {
     mockSession(USER_ID);
     createSandboxInvoiceMock.mockResolvedValueOnce(mockInvoice());
-    mockInsertReturning({ id: 'c', userId: USER_ID, invoiceId: 'BIDIQ-STARTER-11111111-123', status: 'pending' });
+    mockInsertReturning({
+      id: 'c',
+      userId: USER_ID,
+      invoiceId: 'BIDIQ-FRESHGRAD-11111111-123',
+      status: 'pending',
+    });
 
     await POST(jsonRequest(validPayload));
 

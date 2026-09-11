@@ -25,9 +25,9 @@ const TOPUP_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const topupRow = {
   id: TOPUP_ID,
   userId: USER_ID,
-  invoiceId: 'BIDIQ-STARTER-11111111-123',
+  invoiceId: 'BIDIQ-FRESHGRAD-11111111-123',
   amountIdr: 25000,
-  credits: 6,
+  credits: 5,
   method: 'qris',
   status: 'pending',
 };
@@ -43,7 +43,7 @@ const completedPayload = {
   event_type: 'payment.completed',
   data: {
     payment_id: 'pay-uuid-1',
-    order_id: 'BIDIQ-STARTER-11111111-123',
+    order_id: 'BIDIQ-FRESHGRAD-11111111-123',
     amount: 25000,
     status: 'completed',
     payment_method: 'qris',

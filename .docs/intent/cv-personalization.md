@@ -46,7 +46,7 @@ Validasi MVP langsung di repo ini untuk menaikkan interview rate.
 - Single currency: IDR (v1)
 - Sistem tidak menyimpan file PDF (generate on-the-fly)
 - Sistem tidak menyimpan informasi pembayaran
-- Pembayaran "to-go" (QRIS, VA, e-wallet)
+- Pembayaran "to-go" (QRIS saja untuk awal)
 - Deploy target: VPS
 - Offline strategy: dapat melihat data terbaru (cache)
 
