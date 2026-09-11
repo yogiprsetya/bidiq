@@ -47,9 +47,14 @@ const BillingPage = () => {
       <div className="mb-8">
         <h2 className="mb-4 text-lg font-medium">Pilih paket</h2>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 pt-3 md:grid-cols-3">
           {CREDIT_PACKAGES.map((pkg) => (
-            <TopupCard key={pkg.id} pkg={pkg} onSuccess={() => (mutate(), mutateHistory())} />
+            <TopupCard
+              key={pkg.id}
+              pkg={pkg}
+              featured={pkg.id === 'senior'}
+              onSuccess={() => (mutate(), mutateHistory())}
+            />
           ))}
         </div>
       </div>

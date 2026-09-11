@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import { Check, Copy, ExternalLink, QrCode } from 'lucide-react';
 import { createTopup, type CreditPackage } from '~/hooks/use-credit';
 import {
   AlertDialog,
@@ -15,7 +15,7 @@ import {
 } from '~/components/ui/alert-dialog';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 
 type TopupPayment = {
   invoiceId?: string;
@@ -30,16 +30,20 @@ type TopupPayment = {
 
 type TopupCardProps = {
   pkg: CreditPackage;
+  featured?: boolean;
   onSuccess?: (topup: unknown) => void;
 };
 
 const formatIdr = (amount: number) => new Intl.NumberFormat('id-ID').format(amount);
 
-export const TopupCard = ({ pkg, onSuccess }: TopupCardProps) => {
+export const TopupCard = ({ pkg, featured, onSuccess }: TopupCardProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [payment, setPayment] = useState<TopupPayment | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const isFeatured = featured === true;
+  const perCredit = Math.round(pkg.amountIdr / pkg.credits);
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -70,29 +74,58 @@ export const TopupCard = ({ pkg, onSuccess }: TopupCardProps) => {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{pkg.label}</CardTitle>
+    <div className="relative">
+      {isFeatured ? (
+        <span className="bg-primary text-primary-foreground absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+          Paling untung
+        </span>
+      ) : null}
 
-        <CardDescription>
-          {pkg.credits} credit • Rp{formatIdr(pkg.amountIdr)}
-        </CardDescription>
-      </CardHeader>
+      <Card className="border-primary ring-primary/20 relative ring-2">
+        <CardHeader>
+          <CardTitle className="flex items-baseline justify-between gap-2">
+            <span>{pkg.label}</span>
 
-      <CardContent className="space-y-4">
-        <p className="text-muted-foreground text-sm">Metode pembayaran: QRIS</p>
+            <span className="text-muted-foreground text-xs font-normal">{pkg.credits} credit</span>
+          </CardTitle>
+        </CardHeader>
 
-        {error ? <p className="text-destructive text-sm">{error}</p> : null}
+        <CardContent className="flex flex-col gap-6">
+          <div>
+            <p className="text-4xl font-semibold tracking-tight">
+              <span className="text-muted-foreground align-middle text-lg font-normal">Rp</span>
+              {formatIdr(pkg.amountIdr)}
+            </p>
 
-        <Button type="button" disabled={isSubmitting} onClick={handleSubmit}>
-          {isSubmitting ? 'Memproses...' : 'Bayar'}
-        </Button>
+            <p className="text-muted-foreground mt-1 text-sm">≈ Rp{formatIdr(perCredit)} per CV</p>
+          </div>
 
-        {payment ? (
-          <PaymentInstructions payment={payment} open={isDialogOpen} onOpenChange={handleOpenChange} />
-        ) : null}
-      </CardContent>
-    </Card>
+          <p className="text-muted-foreground text-sm">Metode pembayaran: QRIS</p>
+
+          {error ? <p className="text-destructive text-sm">{error}</p> : null}
+
+          <Button
+            type="button"
+            variant={isFeatured ? 'default' : 'outline'}
+            className="w-full"
+            disabled={isSubmitting}
+            onClick={handleSubmit}
+          >
+            {isSubmitting ? (
+              'Memproses...'
+            ) : (
+              <>
+                <QrCode /> Bayar
+              </>
+            )}
+          </Button>
+
+          {payment ? (
+            <PaymentInstructions payment={payment} open={isDialogOpen} onOpenChange={handleOpenChange} />
+          ) : null}
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 
