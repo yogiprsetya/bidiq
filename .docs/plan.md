@@ -226,3 +226,44 @@ Dependency graph: `schema/cv.ts` (Zod enum) → `app/api/cv/[id]/route.ts` (PATC
 - [x] Task 19-21: create → generate (debit 1) → edit → PDF end-to-end.
 - [x] Task 22-24: topup → webhook → balance + histori; replay idempotent.
 - [x] Task 25-26: nav + cleanup; `pnpm build` sukses.
+
+---
+
+## Phase 8: Dashboard Generate-First (`.docs/ideas/dashboard.md`)
+
+### Overview
+
+Mengganti stub `app/dashboard/page.tsx` menjadi generate-first command center: satu CTA dominan ke `/dashboard/cv/new`, 3 CV terbaru + badge, credit inline, satu peringatan profil inline. Tanpa API / migrasi baru — murni komposisi `useProfile`, `useCvList`, `useCredit`.
+
+### Architecture Decisions
+
+- **Tanpa API baru**: `GET /api/cv` tidak ada sort server-side → sort `createdAt` desc + slice 3 di client.
+- **Reuse pola existing**: `Badge` variant dari `CvListPage` (draft=secondary, applied=info, interview=default, reject=destructive, ghosting=outline); credit `Badge` dari billing page; `Card` 16px + pill button sesuai `DESIGN.md`.
+- **Credit 0 bukan dead-end**: CTA generate tetap tampil; klik → `/dashboard/billing`.
+- **Profil warning satu baris**: trigger `!fullName || experience.length === 0` → link `/dashboard/profile`. Bukan section, bukan % bar.
+- **Client component** (`'use client'`) karena 3 hook SWR; layout server tetap proteksi sesi via `requireSession`.
+
+### Task List
+
+- [ ] **Task 27**: CTA utama + credit inline + peringatan profil — `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`. Scope: S. Deps: none.
+  - Acceptance: CTA → `/dashboard/cv/new`; credit 0 → billing; profil incomplete → warning → profile.
+  - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; manual klik CTA.
+- [ ] **Task 28**: 3 CV terbaru + badge + download + empty state — `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`. Scope: S. Deps: Task 27.
+  - Acceptance: max 3 sort `createdAt` desc; badge variant konsisten; download `/api/cv/:id/pdf`; 0 CV → empty CTA.
+  - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; manual 0/1/5 CV.
+- [ ] **Task 29**: Loading / error + verifikasi akhir — `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`. Scope: S. Deps: Task 27, 28.
+  - Acceptance: loading → skeleton `dashboard-loading`; error → pesan + link terkait; tanpa chart/checklist/filter/API baru.
+  - Verify: focused spec + `pnpm lint` + `pnpm format:check` + `pnpm build`.
+
+### Checkpoint E: Dashboard
+
+- [ ] CTA, credit, warning, recent-3, empty state bekerja sesuai acceptance.
+- [ ] Focused spec + lint + format + build hijau.
+
+### Risks
+
+| Risk                           | Impact            | Mitigation                                                        |
+| ------------------------------ | ----------------- | ----------------------------------------------------------------- |
+| `GET /api/cv` order tak stabil | 3 "terbaru" salah | Sort `createdAt` desc client-side, fallback `updatedAt`           |
+| 3 hook gagal parsial           | Halaman blank     | Error per section, bukan global; tiap section punya fallback link |
+| Copy CTA salah nada            | CTR rendah        | Open question di one-pager; A/B pasca-MVP, bukan blocker          |

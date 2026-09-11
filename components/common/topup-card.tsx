@@ -125,10 +125,6 @@ export const PaymentInstructions = ({ payment, open, onOpenChange }: PaymentInst
     }
   };
 
-  const handleOpen = () => {
-    window.open(paymentLink, '_blank', 'noopener,noreferrer');
-  };
-
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="lg">

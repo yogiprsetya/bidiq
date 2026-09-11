@@ -161,7 +161,7 @@ Menambah daftar CV berbentuk list dengan action area untuk mengubah status lamar
 
 ## Open Questions
 
-- Spesifikasi API sandbox doitpay/sumopod (create invoice, callback URL, signature verification)?
+- Spesifikasi API sandbox sumopod (create invoice, callback URL, signature verification)?
 - Model OpenAI-compatible spesifik untuk parse vs generate (beda model bisa beda biaya)?
 - Template PDF ATS-friendly tunggal untuk MVP cukup, atau perlu beberapa preset?
 - Batas ukuran file upload CV dan format yang didukung (PDF saja, atau DOCX)?

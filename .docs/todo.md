@@ -192,3 +192,31 @@
 - [x] Task 19-21: create → generate (debit 1) → edit → PDF end-to-end.
 - [x] Task 22-24: topup → webhook → balance + histori; replay idempotent.
 - [x] Task 25-26: nav + dropdown + cleanup; `pnpm build` sukses.
+
+## Phase 8: Dashboard Generate-First (`.docs/ideas/dashboard.md`)
+
+> Dependency graph: tidak ada schema/API baru. Komposisi `useProfile` + `useCvList` + `useCredit` → `app/dashboard/page.tsx` + `app/dashboard/page.spec.tsx`. Pola UI reuse `app/dashboard/cv/page.tsx` (Badge variant) + `app/dashboard/billing/page.tsx` (credit balance) + `DESIGN.md` (Card 16px, pill button, Sky Blue hanya CTA utama). `GET /api/cv` tanpa sort — slice 3 terbaru client-side via `createdAt` desc.
+
+- [ ] **Task 27**: Dashboard CTA utama + credit inline + peringatan profil
+  - Acceptance: CTA "Buat CV tailored" → `/dashboard/cv/new` (pill, Sky Blue); credit 0 → CTA tetap tampil, klik arah ke `/dashboard/billing`; profil belum lengkap (tanpa `fullName` atau `experience` kosong) → satu baris peringatan → `/dashboard/profile`
+  - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; manual buka `/dashboard` → klik CTA
+  - Files: `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
+  - Scope: S. Dependencies: none.
+
+- [ ] **Task 28**: 3 CV terbaru + badge + download + empty state
+  - Acceptance: tampil max 3 CV (sort `createdAt` desc client-side); tiap item `jobTitle`, `company`, status `Badge` (variant sama dengan `CvListPage`), link download `/api/cv/:id/pdf`; 0 CV → empty state CTA tunggal tanpa statistik
+  - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; manual dengan 0 / 1 / 5 CV
+  - Files: `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
+  - Scope: S. Dependencies: Task 27.
+
+- [ ] **Task 29**: Loading / error per section + verifikasi akhir
+  - Acceptance: tiap hook loading → skeleton `data-testid="dashboard-loading"`; tiap hook error → pesan gagal + link ke halaman terkait; tanpa chart / checklist / filter status / API baru
+  - Verify: `pnpm test -- app/dashboard/page.spec.tsx`; `pnpm lint`; `pnpm format:check`; `pnpm build`
+  - Files: `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
+  - Scope: S. Dependencies: Task 27, 28.
+
+### Checkpoint E: Dashboard
+
+- [ ] CTA → `/dashboard/cv/new`; credit 0 → billing; profil incomplete → warning → `/dashboard/profile`
+- [ ] 0 CV → empty CTA; ≥1 CV → max 3 terbaru + badge + download gratis
+- [ ] `pnpm test -- app/dashboard/page.spec.tsx`, `pnpm lint`, `pnpm format:check`, `pnpm build` hijau

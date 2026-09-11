@@ -1,23 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useCvList } from '~/hooks/use-cv-list';
-import { Badge } from '~/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
+import { Card, CardContent } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select';
-import { cvStatusEnum, type CvStatus } from '~/schema';
-
-const STATUS_OPTIONS: CvStatus[] = cvStatusEnum.options.filter((status) => status !== 'generated');
-
-const STATUS_BADGE_VARIANT: Record<CvStatus, 'secondary' | 'info' | 'default' | 'destructive' | 'outline'> = {
-  draft: 'secondary',
-  generated: 'secondary',
-  applied: 'info',
-  interview: 'default',
-  reject: 'destructive',
-  ghosting: 'outline',
-};
+import { CTAButton } from '~/components/common/cta-button';
+import { CvCard } from '~/components/common/cv-card';
 
 const CvListPage = () => {
   const { cvs, error, isLoading, updateStatus } = useCvList();
@@ -46,9 +33,13 @@ const CvListPage = () => {
 
   return (
     <>
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight">CV</h1>
-        <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu. Download ulang gratis kapan pun.</p>
+      <div className="mb-8 flex justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">CV</h1>
+          <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu. Download ulang gratis kapan pun.</p>
+        </div>
+
+        <CTAButton />
       </div>
 
       {cvs.length === 0 ? (
@@ -60,53 +51,7 @@ const CvListPage = () => {
       ) : (
         <div className="grid gap-4">
           {cvs.map((cv) => (
-            <Card key={cv.id}>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  {cv.jobTitle}
-                  <Badge
-                    variant={STATUS_BADGE_VARIANT[cv.status as CvStatus] ?? 'secondary'}
-                    data-testid={`cv-status-badge-${cv.id}`}
-                  >
-                    {cv.status}
-                  </Badge>
-                </CardTitle>
-
-                <CardDescription>{cv.company}</CardDescription>
-              </CardHeader>
-
-              <CardContent className="flex items-center justify-between">
-                <p className="text-muted-foreground text-xs">Download gratis — tidak memotong credit.</p>
-
-                <div className="flex items-center gap-3">
-                  <Select
-                    value={cv.status}
-                    onValueChange={(status) => {
-                      if (status !== null) updateStatus(cv.id, status as CvStatus);
-                    }}
-                  >
-                    <SelectTrigger aria-label={`Ubah status ${cv.jobTitle}`} className="w-36">
-                      <SelectValue className="capitalize" />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      {STATUS_OPTIONS.map((status) => (
-                        <SelectItem key={status} value={status} className="capitalize">
-                          {status}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Link
-                    href={`/api/cv/${cv.id}/pdf`}
-                    className="bg-primary text-primary-foreground inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-[0.8rem] font-medium"
-                  >
-                    Download PDF
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            <CvCard key={cv.id} cv={cv} showStatusSelect onStatusChange={updateStatus} />
           ))}
         </div>
       )}
