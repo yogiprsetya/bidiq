@@ -61,6 +61,49 @@ describe('TopupCard', () => {
     expect(screen.getByText('https://pay.example.com/inv_123')).toBeDefined();
   });
 
+  it('shows topup details after successful topup', async () => {
+    const user = userEvent.setup();
+    createTopupMock.mockResolvedValueOnce({
+      success: true,
+      topup: {
+        invoiceId: 'BIDIQ-FRESHGRAD-af1710f6-1789092244614',
+        amountIdr: 25000,
+        credits: 5,
+        method: 'qris',
+        status: 'pending',
+        paymentUrl: 'https://pay.example.com/inv_123',
+        qrPayload: 'https://pay.example.com/inv_123',
+        createdAt: '2026-09-11T02:04:05.911Z',
+      },
+    });
+
+    render(<TopupCard pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }} />);
+
+    await user.click(screen.getByRole('button', { name: /bayar/i }));
+
+    await waitFor(() => expect(screen.getByText(/instruksi bayar/i)).toBeDefined());
+    expect(screen.getByText('BIDIQ-FRESHGRAD-af1710f6-1789092244614')).toBeDefined();
+    expect(screen.getAllByText(/25\.?000/).length).toBeGreaterThan(0);
+    expect(screen.getByText('+5')).toBeDefined();
+    expect(screen.getByText(/pending/i)).toBeDefined();
+    expect(screen.getByRole('button', { name: /buka pembayaran/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: /salin link/i })).toBeDefined();
+  });
+
+  it('shows qr payload when it differs from payment url', async () => {
+    const user = userEvent.setup();
+    createTopupMock.mockResolvedValueOnce({
+      success: true,
+      topup: { paymentUrl: 'https://pay.example.com/inv_123', qrPayload: 'qr-payload-123' },
+    });
+
+    render(<TopupCard pkg={{ id: 'freshgrad', credits: 5, amountIdr: 25000, label: 'Freshgrad' }} />);
+
+    await user.click(screen.getByRole('button', { name: /bayar/i }));
+
+    await waitFor(() => expect(screen.getByText('qr-payload-123')).toBeDefined());
+  });
+
   it('shows error message when topup fails', async () => {
     const user = userEvent.setup();
     createTopupMock.mockResolvedValueOnce({ success: false, error: 'Gagal membuat tagihan' });
@@ -85,7 +128,7 @@ describe('TopupCard', () => {
     expect((screen.getByRole('button', { name: /memproses/i }) as HTMLButtonElement).disabled).toBe(true);
 
     resolve({ success: true, topup: { paymentUrl: 'https://pay.example.com' } });
-    await waitFor(() => expect(screen.getByRole('button', { name: /bayar/i })).toBeDefined());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Bayar' })).toBeDefined());
   });
 
   it('calls onSuccess callback after successful topup', async () => {
