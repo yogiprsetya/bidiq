@@ -9,8 +9,13 @@ const SignInPage = () => {
     <main className="bg-background flex min-h-screen flex-col items-center justify-center px-6 py-12">
       <div className="w-full max-w-sm space-y-8">
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">Masuk ke bidiq</h1>
-          <p className="text-muted-foreground text-sm">Lanjutkan dengan akun Google Anda untuk mengelola CV.</p>
+          <p className="text-sm font-semibold tracking-tight">bidiq</p>
+
+          <h1 className="text-2xl font-semibold tracking-tight">Masuk buat bikin CV tailored</h1>
+
+          <p className="text-muted-foreground text-sm">
+            Lanjut pakai Google, isi profil sekali, langsung generate CV yang match lowongan.
+          </p>
         </div>
 
         <Button

@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
+import { Logo } from '../common/logo';
 
 export const Navbar = () => {
   const pathname = usePathname();
@@ -30,16 +31,7 @@ export const Navbar = () => {
   return (
     <header className="bg-background sticky top-0 z-30 border-b">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 md:px-6">
-        <Link
-          href="/dashboard"
-          className="focus-visible:ring-ring flex shrink-0 items-baseline text-lg font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-        >
-          bidiq
-          <div
-            aria-hidden="true"
-            className="bg-info-soft-foreground size-1.5 shrink animate-bounce rounded-full"
-          />
-        </Link>
+        <Logo />
 
         <nav aria-label="Navigasi utama" className="flex items-center gap-1 md:gap-2">
           <Link

@@ -220,3 +220,38 @@
 - [x] CTA → `/dashboard/cv/new`; credit 0 → billing; profil incomplete → warning → `/dashboard/profile`
 - [x] 0 CV → empty CTA; ≥1 CV → max 3 terbaru + badge + download gratis
 - [x] `pnpm test -- app/dashboard/page.spec.tsx`, `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
+
+## Phase 9: Landing Publik + Signin Polish (SPEC.md `Module: landing`)
+
+> Dependency graph: tanpa schema/API baru. Section server components di `components/common/landing-*.tsx` → komposisi `app/page.tsx`. Polish `/signin` + metadata `app/layout.tsx`. Token `DESIGN.md`: pill button, Card 16px, Sky Blue hanya CTA utama, Inter, copy ID casual.
+
+- [x] **Task 30**: `landing-hero.tsx` + spec — headline ID casual, decorative job-link input, CTA pill Sky Blue → `/signin`
+  - Acceptance: input render; CTA href `/signin`; nilai input dekoratif diabaikan
+  - Verify: `pnpm test -- components/common/landing-hero.spec.tsx`
+  - Files: `components/common/landing-hero.tsx`, `components/common/landing-hero.spec.tsx`
+  - Scope: S. Dependencies: none.
+
+- [x] **Task 31**: `landing-steps.tsx` + `landing-pricing.tsx` + specs — 3 langkah (isi profil → tempel lowongan → download PDF); kartu paket tunggal Rp25.000/6 credit, regen 1 credit, re-download gratis
+  - Acceptance: copy sesuai spec; angka harga tepat
+  - Verify: `pnpm test -- components/common/landing-steps.spec.tsx components/common/landing-pricing.spec.tsx`
+  - Files: `components/common/landing-steps.tsx`, `components/common/landing-steps.spec.tsx`, `components/common/landing-pricing.tsx`, `components/common/landing-pricing.spec.tsx`
+  - Scope: M. Dependencies: Task 30.
+
+- [x] **Task 32**: `landing-cta.tsx` + komposisi `app/page.tsx` + `app/page.spec.tsx` — final CTA band + 4 section, tanpa konten template
+  - Acceptance: 4 section render; semua CTA primer → `/signin`
+  - Verify: `pnpm test -- app/page.spec.tsx`
+  - Files: `components/common/landing-cta.tsx`, `components/common/landing-cta.spec.tsx`, `app/page.tsx`, `app/page.spec.tsx`
+  - Scope: M. Dependencies: Task 30, 31.
+
+- [x] **Task 33**: Polish `/signin` + metadata `app/layout.tsx` — copy/style selaras landing; `lang="id"`, title/description ID
+  - Acceptance: Google → `/dashboard` callback tetap; link kembali ke `/` tetap; metadata ID
+  - Verify: `pnpm test -- app/signin/signin.spec.tsx`; `pnpm lint`; `pnpm format:check`
+  - Files: `app/signin/page.tsx`, `app/layout.tsx`
+  - Scope: S. Dependencies: Task 32.
+
+### Checkpoint F: Landing
+
+- [x] `/` render hero + 3 langkah + harga + final CTA, tanpa konten template
+- [x] Semua CTA primer → `/signin`; `/signin` Google → `/dashboard`
+- [x] Mobile 360px tanpa overflow horizontal
+- [x] `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` hijau
