@@ -19,7 +19,7 @@ export const LandingHero = () => {
           Buat CV tailored per lowongan
         </p>
 
-        <h1 className="font-heading max-w-4xl text-[clamp(44px,6vw,81.92px)] leading-none font-bold tracking-normal text-balance">
+        <h1 className="max-w-4xl text-[clamp(44px,6vw,81.92px)] leading-none font-bold tracking-normal text-balance">
           Bikin CV yang cocok sama lowongan{' '}
           <em className="from-primary to-chart-4 bg-linear-to-br bg-clip-text text-transparent not-italic">
             tanpa nulis ulang

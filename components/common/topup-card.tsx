@@ -87,7 +87,7 @@ export const TopupCard = ({ pkg, featured = false, onSuccess }: TopupCardProps) 
 
         <CardContent className="flex flex-col gap-6">
           <div>
-            <p className="font-heading text-4xl font-bold tracking-tight">
+            <p className="text-4xl font-bold tracking-tight">
               <span className="text-muted-foreground align-middle text-lg font-normal">Rp</span>
               {formatIdr(pkg.amountIdr)}
             </p>

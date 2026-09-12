@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import './globals.css';
 import { cn } from '~/utils/css';
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: '--font-jakarta',
+const inter = Inter({
+  variable: '--font-sans',
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
 });
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 const RootLayout = ({ children }: LayoutProps<'/'>) => {
   return (
-    <html lang="id" className={cn(jakarta.variable, 'h-full antialiased')} suppressHydrationWarning>
+    <html lang="id" className={cn(inter.className, 'h-full antialiased')} suppressHydrationWarning>
       <body className="min-h-full">{children}</body>
     </html>
   );

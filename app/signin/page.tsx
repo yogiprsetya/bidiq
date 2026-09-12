@@ -9,9 +9,9 @@ const SignInPage = () => {
     <main className="bg-background flex min-h-screen flex-col items-center justify-center px-6 py-12">
       <div className="w-full max-w-sm space-y-8">
         <div className="space-y-2 text-center">
-          <p className="font-heading text-sm font-bold tracking-tight">bidiq</p>
+          <p className="text-sm font-bold tracking-tight">bidiq</p>
 
-          <h1 className="font-heading text-[32.5px] leading-[41.37px] font-bold tracking-tight">
+          <h1 className="text-[32.5px] leading-[41.37px] font-bold tracking-tight">
             Masuk buat bikin CV tailored
           </h1>
 

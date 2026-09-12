@@ -35,7 +35,7 @@ const CvDetailPage = () => {
   if (error || !cv) {
     return (
       <>
-        <h1 className="font-heading text-[32.5px] leading-[41.37px] font-bold tracking-tight">Detail CV</h1>
+        <h1 className="text-[32.5px] leading-[41.37px] font-bold tracking-tight">Detail CV</h1>
         <p className="text-destructive mt-6 text-sm">Gagal memuat CV.</p>
       </>
     );
@@ -93,7 +93,7 @@ const CvDetailPage = () => {
   return (
     <>
       <div className="mb-8">
-        <h1 className="font-heading text-[32.5px] leading-[41.37px] font-bold tracking-tight">{cv.jobTitle}</h1>
+        <h1 className="text-[32.5px] leading-[41.37px] font-bold tracking-tight">{cv.jobTitle}</h1>
         <p className="text-muted-foreground mt-2 text-sm">{cv.company}</p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">

@@ -23,7 +23,7 @@ const DashboardPage = () => {
   return (
     <>
       <div className="mb-8">
-        <h1 className="font-heading text-[32.5px] leading-[41.37px] font-bold tracking-tight">Dashboard</h1>
+        <h1 className="text-[32.5px] leading-[41.37px] font-bold tracking-tight">Dashboard</h1>
         <p className="text-muted-foreground mt-2 text-sm">Buat CV tailored untuk tiap lowongan.</p>
       </div>
 

@@ -7,7 +7,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 **Key Characteristics**
 
 - Clean, spacious layouts with extensive whitespace
-- Bold, confident typography hierarchy using Plus Jakarta Sans
+- Bold, confident typography hierarchy using Inter
 - Strategic use of vibrant blue (`#1868DB`) for primary actions and attention
 - Soft, generous border radius on interactive elements (up to `9999px` for buttons)
 - Minimal shadow depth for subtle elevation without visual clutter
@@ -59,8 +59,8 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 ### Font Family
 
-- **Primary Font**: Plus Jakarta Sans (Google Fonts) — the only typeface, used for display, headings, body, and UI labels; fallback stack: `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`
-- **Loading**: `next/font/google` — `Plus_Jakarta_Sans` (`--font-jakarta`, weights 300–800); tokens `--font-sans: var(--font-jakarta)`, `--font-heading: var(--font-jakarta)`
+- **Primary Font**: Inter (Google Fonts) — the only typeface, used for display, headings, body, and UI labels; fallback stack: `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`
+- **Loading**: `next/font/google` — `Inter` (`--font-sans: var(--font-sans)`
 
 ### Hierarchy
 
@@ -82,7 +82,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 ### Principles
 
-- Plus Jakarta Sans is the single typeface; build hierarchy through size and weight, never by introducing another font
+- Inter is the single typeface; build hierarchy through size and weight, never by introducing another font
 - Maintain consistent line-height ratios (1.2–1.5x font size) for visual rhythm
 - Weight hierarchy: 700 for headings/labels, 400 for body and inputs
 - Font sizes scale predictably; use px values exactly as specified for consistency
@@ -96,7 +96,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 - **Background**: `#1868DB`
 - **Text Color**: `#FFFFFF`
-- **Font**: Plus Jakarta Sans, 16px, weight 400
+- **Font**: Inter, 16px, weight 400
 - **Padding**: `8px 16px`
 - **Height**: `40px`
 - **Border Radius**: `9999px`
@@ -110,7 +110,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 - **Background**: `#FFFFFF`
 - **Text Color**: `#292A2E`
-- **Font**: Plus Jakarta Sans, 16px, weight 400
+- **Font**: Inter, 16px, weight 400
 - **Padding**: `8px 16px`
 - **Height**: `40px`
 - **Border Radius**: `9999px`
@@ -123,7 +123,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 - **Background**: transparent
 - **Text Color**: `#292A2E`
-- **Font**: Plus Jakarta Sans, 16px, weight 400
+- **Font**: Inter, 16px, weight 400
 - **Padding**: `8px 16px`
 - **Height**: `40px`
 - **Border Radius**: `9999px`
@@ -190,7 +190,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 - **Background**: `#FFFFFF`
 - **Text Color**: `#292A2E`
-- **Font**: Plus Jakarta Sans, 14px, weight 400
+- **Font**: Inter, 14px, weight 400
 - **Padding**: `12px 16px`
 - **Height**: `48px`
 - **Border Radius**: `14px`
@@ -203,7 +203,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 - **Background**: `#FFFFFF`
 - **Text Color**: `#292A2E`
-- **Font**: Plus Jakarta Sans, 14px, weight 400
+- **Font**: Inter, 14px, weight 400
 - **Padding**: `12px 16px`
 - **Height**: `48px`
 - **Border Radius**: `14px`
@@ -227,7 +227,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 - **Background**: `#FFFFFF`
 - **Height**: `90px`
 - **Text Color**: `#292A2E`
-- **Font**: Plus Jakarta Sans, 16px, weight 400
+- **Font**: Inter, 16px, weight 400
 - **Horizontal Padding**: `36px` (left/right)
 - **Shadow**: Small — `0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.04)`
 - **Link Color**: `#292A2E`
@@ -236,7 +236,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 #### Breadcrumb
 
-- **Font**: Plus Jakarta Sans, 14px, weight 400
+- **Font**: Inter, 14px, weight 400
 - **Text Color**: `#7D818A`
 - **Separator**: `/` in `#8C8F97`
 - **Active Item Color**: `#292A2E`
@@ -249,7 +249,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 - **Border**: `1px solid #E9F2FE`
 - **Shadow**: Large — `0 2px 8px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.1)`
 - **Item Padding**: `12px 16px`
-- **Item Font**: Plus Jakarta Sans, 14px, weight 400
+- **Item Font**: Inter, 14px, weight 400
 - **Item Color**: `#292A2E`
 - **Item Hover**: Background `#F8EEFE`; color `#1868DB`
 - **Divider**: `1px solid #E9F2FE`; margin `8px 0px`
@@ -261,7 +261,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 - **Background**: `#1868DB`
 - **Text Color**: `#FFFFFF`
-- **Font**: Plus Jakarta Sans, 12px, weight 700
+- **Font**: Inter, 12px, weight 700
 - **Padding**: `4px 12px`
 - **Border Radius**: `12px`
 - **Border**: none
@@ -270,7 +270,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 - **Background**: `#E9F2FE`
 - **Text Color**: `#1868DB`
-- **Font**: Plus Jakarta Sans, 12px, weight 700
+- **Font**: Inter, 12px, weight 700
 - **Padding**: `4px 12px`
 - **Border Radius**: `12px`
 - **Border**: `1px solid #8FB8F6`
@@ -279,7 +279,7 @@ Atlassian Loom's design system embodies modern enterprise software with a profes
 
 - **Background**: `#FFA900`
 - **Text Color**: `#FFFFFF`
-- **Font**: Plus Jakarta Sans, 12px, weight 700
+- **Font**: Inter, 12px, weight 700
 - **Padding**: `4px 12px`
 - **Border Radius**: `12px`
 - **Border**: none
@@ -353,7 +353,7 @@ Generous whitespace is core to the Loom aesthetic. Maintain at least 24px paddin
 
 ### Do
 
-- **Do** use Plus Jakarta Sans as the single font family for headings (h1–h4), body, and UI labels to keep the brand consistent
+- **Do** use Inter as the single font family for headings (h1–h4), body, and UI labels to keep the brand consistent
 - **Do** apply the primary blue (`#1868DB`) exclusively to primary call-to-action buttons and high-priority interactions
 - **Do** maintain 36px–72px spacing between major content sections for visual breathing room
 - **Do** keep shadows soft and subtle — Small at rest, Medium on hover, Large for floating layers only
@@ -366,7 +366,7 @@ Generous whitespace is core to the Loom aesthetic. Maintain at least 24px paddin
 
 ### Don't
 
-- **Don't** introduce any typeface other than Plus Jakarta Sans
+- **Don't** introduce any typeface other than Inter
 - **Don't** apply drop shadows to text elements; use color contrast instead
 - **Don't** exceed `border-radius: 9999px` on non-button elements without design review
 - **Don't** use colors outside the defined palette; stick to the 17 extracted colors
@@ -421,7 +421,7 @@ Generous whitespace is core to the Loom aesthetic. Maintain at least 24px paddin
 
 ### Iteration Guide
 
-1. **Typography**: Plus Jakarta Sans is the only typeface. Headings use the specified px sizes (81.92px, 63.27px, 44.15px, 32.5px, 25.27px) at weight 700; body text is 16px weight 400.
+1. **Typography**: Inter is the only typeface. Headings use the specified px sizes (81.92px, 63.27px, 44.15px, 32.5px, 25.27px) at weight 700; body text is 16px weight 400.
 2. **Button Styling**: Primary buttons are always `#1868DB` with `border-radius: 9999px`, padding `8px 16px`, height `40px`, Small shadow at rest growing to Medium on hover. Secondary buttons are white with subtle border and the same soft shadow. Ghost buttons are transparent with dark text and no shadow.
 3. **Card Borders & Radius**: All major containers use `border-radius: 44px` minimum. Standard cards have white background (`#FFFFFF`), `1px solid #E9F2FE` border, Small shadow at rest growing to Medium on hover. Premium/featured cards have light blue background (`#CFE1FD`) with `3px solid #8FB8F6` border.
 4. **Spacing**: Use the predefined scale (8px, 16px, 24px, 36px, 56px, 72px). Section margins are 56px–72px apart. Component padding inside cards is 36px. Gaps between inline elements are 16px.

@@ -56,7 +56,7 @@ const NewCvPage = () => {
   return (
     <>
       <div className="mb-8">
-        <h1 className="font-heading text-[32.5px] leading-[41.37px] font-bold tracking-tight">Buat CV</h1>
+        <h1 className="text-[32.5px] leading-[41.37px] font-bold tracking-tight">Buat CV</h1>
 
         <p className="text-muted-foreground mt-2 text-sm">Isi detail lowongan untuk generate CV tailored.</p>
 

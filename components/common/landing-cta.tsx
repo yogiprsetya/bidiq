@@ -6,7 +6,7 @@ export const LandingCta = () => {
   return (
     <section data-testid="landing-cta" className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6 md:py-18">
       <div className="bg-primary flex flex-col items-center gap-5 rounded-4xl px-6 py-12 text-center md:py-16">
-        <h2 className="text-primary-foreground font-heading max-w-xl text-2xl font-bold tracking-tight text-balance md:text-[44.15px] md:leading-[50.47px]">
+        <h2 className="text-primary-foreground max-w-xl text-2xl font-bold tracking-tight text-balance md:text-[44.15px] md:leading-[50.47px]">
           Lamar kerja berikutnya pakai CV yang beneran match
         </h2>
 

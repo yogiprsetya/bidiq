@@ -9,7 +9,7 @@ export const LandingPricing = () => {
       <div className="mb-8 flex flex-col items-center gap-3 text-center">
         <p className="text-primary text-sm font-bold tracking-[0.06px] uppercase">Harga</p>
 
-        <h2 className="font-heading max-w-xl text-2xl font-bold tracking-tight text-balance md:text-[44.15px] md:leading-[50.47px]">
+        <h2 className="max-w-xl text-2xl font-bold tracking-tight text-balance md:text-[44.15px] md:leading-[50.47px]">
           Bayar cuma pas generate, download selalu gratis
         </h2>
 
@@ -24,7 +24,7 @@ export const LandingPricing = () => {
           <CardHeader className="items-center text-center">
             <p className="text-primary text-sm font-bold tracking-[0.06px] uppercase">Paket Hemat</p>
 
-            <CardTitle className="font-heading text-5xl font-bold tracking-tight">Rp25.000</CardTitle>
+            <CardTitle className="text-5xl font-bold tracking-tight">Rp25.000</CardTitle>
 
             <CardDescription>5 credit • bayar via QRIS</CardDescription>
           </CardHeader>
