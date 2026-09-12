@@ -72,7 +72,7 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
 
           <Link
             href={`/api/cv/${cv.id}/pdf`}
-            className="bg-primary text-primary-foreground inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-[0.8rem] font-medium"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-normal"
           >
             Download PDF
           </Link>

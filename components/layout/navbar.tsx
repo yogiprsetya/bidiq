@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { useCredit } from '~/hooks/use-credit';
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar';
@@ -15,37 +14,34 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
 import { Logo } from '../common/logo';
+import { buttonVariants } from '../ui/button';
+import { cn } from '~/utils/css';
 
 export const Navbar = () => {
-  const pathname = usePathname();
   const { data: session } = useSession();
   const { balance, isLoading } = useCredit();
 
   const user = session?.user as { name?: string; email?: string; image?: string } | undefined;
   const displayName = user?.name ?? user?.email ?? 'Akun';
   const initial = displayName.trim().charAt(0).toUpperCase() || 'A';
-  const isCvActive = pathname?.startsWith('/dashboard/cv') ?? false;
-  const isBillingActive = pathname?.startsWith('/dashboard/billing') ?? false;
   const creditLabel = isLoading ? 'Memuat credit…' : `Sisa credit: ${balance} credit`;
 
   return (
-    <header className="bg-background sticky top-0 z-30 border-b">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 md:px-6">
+    <header className="bg-background shadow-raised sticky top-0 z-30 border-b">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-6 px-9">
         <Logo />
 
-        <nav aria-label="Navigasi utama" className="flex items-center gap-1 md:gap-2">
+        <nav aria-label="Navigasi utama" className="flex items-center gap-4">
           <Link
             href="/dashboard/cv"
-            aria-current={isCvActive ? 'page' : undefined}
-            className="text-foreground flex min-h-11 items-center px-3 text-sm font-semibold"
+            className={cn(buttonVariants({ variant: 'link', size: 'sm' }), 'text-foreground font-semibold')}
           >
             Daftar CV
           </Link>
 
           <Link
             href="/dashboard/billing"
-            aria-current={isBillingActive ? 'page' : undefined}
-            className="text-foreground flex min-h-11 items-center px-3 text-sm font-semibold"
+            className={cn(buttonVariants({ variant: 'link', size: 'sm' }), 'text-foreground font-semibold')}
           >
             Topup
           </Link>

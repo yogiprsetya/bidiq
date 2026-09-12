@@ -24,7 +24,7 @@ const CvListPage = () => {
   if (error) {
     return (
       <>
-        <h1 className="text-2xl font-semibold tracking-tight">CV</h1>
+        <h1 className="font-heading text-[32.5px] leading-[41.37px] font-bold tracking-tight">CV</h1>
         <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu.</p>
         <p className="text-destructive mt-6 text-sm">Gagal memuat daftar CV.</p>
       </>
@@ -35,7 +35,7 @@ const CvListPage = () => {
     <>
       <div className="mb-8 flex justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">CV</h1>
+          <h1 className="font-heading text-[32.5px] leading-[41.37px] font-bold tracking-tight">CV</h1>
           <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu. Download ulang gratis kapan pun.</p>
         </div>
 

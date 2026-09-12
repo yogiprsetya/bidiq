@@ -1,186 +1,433 @@
-# Asana Design System
+# Design System Inspired by Atlassian Loom
 
-Reference tokens and component specs, condensed for use by an LLM when generating UI code (HTML/CSS/React/etc). Values are extracted directly from the source design tokens — use them verbatim rather than approximating.
+## 1. Visual Theme & Atmosphere
 
-## Brand Positioning
+Atlassian Loom's design system embodies modern enterprise software with a professional yet approachable aesthetic. The interface prioritizes clarity and usability through generous whitespace, bold typography, and a refined color hierarchy anchored by a vibrant blue that conveys trust and action. The system balances minimalism with purposeful visual depth, employing subtle shadows and rounded containers to create an elegant, layered experience. The overall mood is sophisticated, forward-thinking, and collaborative—reflecting Loom's positioning as an AI-powered communication platform for distributed teams.
 
-Modern, professional, human-centric. Generous whitespace, restrained single-accent color use, pill-shaped buttons, minimal shadows. Depth comes from spacing and layering, not heavy elevation.
+**Key Characteristics**
 
-## Font
+- Clean, spacious layouts with extensive whitespace
+- Bold, confident typography hierarchy using Plus Jakarta Sans
+- Strategic use of vibrant blue (`#1868DB`) for primary actions and attention
+- Soft, generous border radius on interactive elements (up to `9999px` for buttons)
+- Minimal shadow depth for subtle elevation without visual clutter
+- Light, accessible color palette with neutral backgrounds
+- Rounded card containers (`44px` radius) for content grouping
+- Accent colors (purple, orange) for variety and semantic meaning
 
-**Primary typeface:** Inter (weights 300, 400, 500, 600, 700)
-**Fallback stack:** `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`
-**Monospace (for code/hex values):** `'Courier New', Monaco, monospace`
+## 2. Color Palette & Roles
 
-Used uniformly for UI, headings, body, and forms — don't mix in other typefaces.
+### Primary
 
-## Color Tokens
+- **Primary Blue** (`#1868DB`): Primary call-to-action buttons, links, interactive states, and brand accent. Used across navigation, CTAs, and highlighted content.
+- **Dark Charcoal** (`#292A2E`): Primary text color across the interface. Default text for body copy, headings, and most UI elements.
 
-| Name           | Hex       | Role                                                          |
-| -------------- | --------- | ------------------------------------------------------------- |
-| Deep Charcoal  | `#0D0E10` | Primary text, UI elements, foundational base                  |
-| Pure Black     | `#0D0D0D` | High-contrast text, primary surfaces (e.g. primary button bg) |
-| Sky Blue       | `#00B2FF` | Primary accent — interactive elements, links, focus states    |
-| Light Sky Blue | `#C8EBFC` | Secondary background, soft tint                               |
-| Coral Red      | `#F06A6A` | Status alerts, error states, warnings                         |
-| Slate Purple   | `#55649E` | Secondary accent, alternative actions                         |
-| Charcoal Gray  | `#646F79` | Secondary text, muted elements, disabled                      |
-| Dark Slate     | `#23282F` | Hover states, interactive emphasis                            |
-| Pure White     | `#FFFFFF` | Primary background, card surfaces                             |
-| Off-White      | `#F5F4F3` | Soft background, secondary surface                            |
-| Border Gray    | `#DBDBDB` | Borders, dividers, hairlines                                  |
-| Medium Gray    | `#6E6E6E` | Body text, secondary content                                  |
-| Success Green  | `#28A745` | Success badges/status (functional, not in core brand palette) |
+### Accent Colors
 
-### Semantic aliases
+- **Purple Accent** (`#BF63F3`): Secondary accent for highlights, badges, and promotional content.
+- **Deep Purple** (`#48245D`): Dark accent for layered backgrounds and premium tier indicators.
+- **Orange** (`#FF613D`): Tertiary accent for callouts, notifications, and differentiation.
+- **Light Blue** (`#8FB8F6`): Soft highlight and secondary button states.
 
-| Token                   | Value                                       |
-| ----------------------- | ------------------------------------------- |
-| `--bg`                  | `#FFFFFF` (Pure White)                      |
-| `--surface`             | `#F5F4F3` (Off-White)                       |
-| `--text`                | `#0D0E10` (Deep Charcoal)                   |
-| `--muted`               | `#646F79` (Charcoal Gray)                   |
-| `--border`              | `#DBDBDB` (Border Gray)                     |
-| `--accent`              | `#00B2FF` (Sky Blue)                        |
-| `--accent-fg`           | `#FFFFFF` (text on accent-colored surfaces) |
-| `--heading-title-color` | `#0D0E10`                                   |
-| `--heading-label-color` | `#00B2FF`                                   |
+### Interactive
 
-**Rule:** use Sky Blue sparingly — for primary CTAs, links, and focus states only. Don't combine multiple accent colors (blue + purple, etc.) in a single composition.
+- **Primary CTA Blue** (`#1868DB`): Primary button backgrounds, active states, focus indicators.
+- **Secondary Button Gray** (`#FFFFFF`): Secondary button backgrounds with shadow elevation.
+- **Transparent State** (`#0000`): Transparent backgrounds for ghost buttons and overlay elements.
 
-## Typography Scale
+### Neutral Scale
 
-All samples use Inter. Format: size · weight · line-height.
+- **Off-Black** (`#101214`): High-contrast text, dark mode variant, secondary headings.
+- **Pure White** (`#FFFFFF`): Default backgrounds, card surfaces, light text on dark.
+- **Dark Gray** (`#6C6F77`): Secondary text, helper text, disabled states.
+- **Medium Gray** (`#7D818A`): Tertiary text, muted labels, borders.
+- **Light Gray** (`#8C8F97`): Subtle dividers, placeholder text, deemphasized elements.
+- **Pure Black** (`#000000`): Maximum contrast for accessibility, rare use.
 
-| Style          | Size  | Weight | Line-height | Usage                       |
-| -------------- | ----- | ------ | ----------- | --------------------------- |
-| Display XL     | 102px | 300    | 1.0         | Hero display text           |
-| Display Lg     | 80px  | 300    | 1.0         | Large hero headings         |
-| Heading XL     | 54px  | 300    | 1.15        | Page-level headings         |
-| Heading Large  | 36px  | 400    | 1.15        | Section titles              |
-| Heading Medium | 30px  | 400    | 1.2         | Subsection titles           |
-| Heading Small  | 24px  | 500    | 1.2         | Card/block titles           |
-| Body Regular   | 16px  | 400    | 1.75        | Paragraph text              |
-| Body Small     | 14px  | 500    | 1.5         | Secondary body text         |
-| Link           | 16px  | 500    | 1.5         | Inline links                |
-| UI Label       | 14px  | 500    | 1.5         | Labels, typically uppercase |
-| Caption        | 13px  | 300    | 1.5         | Fine print, captions        |
+### Surface & Borders
 
-Hero title uses `clamp(54px, 6vw, 80px)` with weight 300 and letter-spacing `-.035em` for responsive scaling; emphasized spans (`<em>`) use a Sky Blue → Slate Purple gradient text fill (`linear-gradient(135deg, #00B2FF, #55649E)`).
+- **Light Blue Background** (`#E9F2FE`): Light surface for secondary sections, information backgrounds.
+- **Light Purple Background** (`#F8EEFE`): Soft background for premium or feature-highlighted sections.
+- **Extra Light Blue** (`#EFF0FF`): Minimal emphasis backgrounds, very subtle surfaces.
+- **Blue Border Accent** (`#8FB8F6`): Premium card borders, highlight frames (used at 2-3px width).
 
-Section labels (eyebrow text above titles): 14px, weight 500, uppercase, letter-spacing 0.06px, colored with the accent.
+### Semantic / Status
 
-## Spacing Scale
+- **Warning** (`#FFA900`): Warning states, caution indicators, attention-required notices.
 
-4px base unit grid — all spacing values are multiples of 4.
+## 3. Typography Rules
 
-| Token | Value |
-| ----- | ----- |
-| xs    | 4px   |
-| sm    | 8px   |
-| sm+   | 12px  |
-| md    | 16px  |
-| md+   | 20px  |
-| lg    | 24px  |
-| xl    | 32px  |
-| 2xl   | 48px  |
+### Font Family
 
-**Rule:** minimum 24px gap between components to avoid crowding.
+- **Primary Font**: Plus Jakarta Sans (Google Fonts) — the only typeface, used for display, headings, body, and UI labels; fallback stack: `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`
+- **Loading**: `next/font/google` — `Plus_Jakarta_Sans` (`--font-jakarta`, weights 300–800); tokens `--font-sans: var(--font-jakarta)`, `--font-heading: var(--font-jakarta)`
 
-## Border Radius
+### Hierarchy
 
-| Token                | Value                        |
-| -------------------- | ---------------------------- |
-| `--r-none`           | 0px                          |
-| `--r-sm`             | 3px                          |
-| `--r-md`             | 4px                          |
-| `--r-lg`             | 8px                          |
-| `--r-xl` / `--r-2xl` | 16px                         |
-| `--r-full`           | 100px (pill / fully rounded) |
+| Role            | Size    | Weight | Line Height | Letter Spacing | Notes                         |
+| --------------- | ------- | ------ | ----------- | -------------- | ----------------------------- |
+| Display XL (h1) | 81.92px | 700    | 81.92px     | 0px            | Hero headlines; use sparingly |
+| Display L (h1)  | 63.27px | 700    | 65.10px     | 0px            | Main page headings            |
+| Display M (h2)  | 44.15px | 700    | 50.47px     | 0px            | Section headings              |
+| Heading L (h3)  | 32.50px | 700    | 41.37px     | 0px            | Subsection titles             |
+| Heading M (h3)  | 25.27px | 700    | 33.68px     | 0px            | Card titles, feature headers  |
+| Heading S (h4)  | 12.62px | 700    | 18.36px     | 0px            | Label text, small headings    |
+| Body Large      | 26.65px | 400    | 40.62px     | 0px            | Large body copy, hero text    |
+| Body Regular    | 16.00px | 700    | 24.00px     | 0px            | Primary body, link text       |
+| Body Base       | 16.00px | 400    | 24.00px     | 0px            | Default paragraph text        |
+| Button          | 16.00px | 400    | 24.00px     | 0px            | Button labels                 |
+| Small Text      | 15.00px | 400    | 22.50px     | 0px            | Supporting text, captions     |
+| Caption         | 12.62px | 400    | 18.36px     | 0px            | Fine print, metadata          |
+| Input           | 14.00px | 400    | 21.98px     | 0px            | Form input placeholder/value  |
 
-**Rule:** keep radius usage consistent within a component family — don't mix values arbitrarily. Buttons use `--r-full` (pill shape); cards use 16px; inputs use 4px.
+### Principles
 
-## Shadows / Elevation
+- Plus Jakarta Sans is the single typeface; build hierarchy through size and weight, never by introducing another font
+- Maintain consistent line-height ratios (1.2–1.5x font size) for visual rhythm
+- Weight hierarchy: 700 for headings/labels, 400 for body and inputs
+- Font sizes scale predictably; use px values exactly as specified for consistency
+- Letter spacing remains 0px across all roles for tightness and professionalism
 
-Minimal elevation philosophy — depth from layering and spacing, not heavy shadows.
-
-| Level   | Value                         | Usage               |
-| ------- | ----------------------------- | ------------------- |
-| Level 0 | none                          | Flat, no elevation  |
-| Level 1 | `0 4px 12px rgba(0,0,0,.08)`  | Cards, subtle lift  |
-| Level 2 | `0 8px 24px rgba(0,0,0,.12)`  | Dropdowns, popovers |
-| Level 3 | `0 16px 48px rgba(0,0,0,.20)` | Modals, overlays    |
-
-**Rule:** reserve heavy shadows (Level 3) for modals only.
-
-## Other Tokens
-
-- **Border widths:** 1px (thin, default), 2px (medium, emphasis)
-- **Opacity:** 100% (full), 30% (disabled state)
-- **Z-index layers:** Base = 1, Fixed (nav) = 3, Dropdown = 100, Modal = 1001
-
-## Components
+## 4. Component Stylings
 
 ### Buttons
 
-- Family: `.btn` (compact, 14px) or `.btn-full` (44px height, component-preview scale)
-- **Primary:** bg `#0D0D0D`, text `#FFFFFF`, radius 100px (pill), padding 8px/24px, height ≥44px, hover opacity 0.85 or bg `#0A0A0A` with shadow `0 4px 12px rgba(13,13,13,.2)`
-- **Secondary:** transparent bg, text `#0D0E10`, 1px border `#DBDBDB`, hover bg `rgba(13,14,16,.05)`
-- **Ghost:** transparent bg, text `#646F79` (muted/accent depending on context), minimal styling, smaller height (32px), radius 3px
-- **Disabled:** 30–40% opacity, `cursor: not-allowed`, pointer-events disabled
-- All buttons: font-weight 500, no text decoration, `transform: scale(.97)` on active/press
+#### Primary Button
 
-### Text Input
+- **Background**: `#1868DB`
+- **Text Color**: `#FFFFFF`
+- **Font**: Plus Jakarta Sans, 16px, weight 400
+- **Padding**: `8px 16px`
+- **Height**: `40px`
+- **Border Radius**: `9999px`
+- **Border**: none
+- **Shadow**: Small — `0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.04)`
+- **Hover State**: Background darkens to 90% opacity; shadow grows to Medium
+- **Active State**: Scale `0.98`; shadow back to Small
+- **Disabled State**: Opacity `0.5`; cursor `not-allowed`
 
-- Default: bg `#FFFFFF`, border `#CFCFCF`, radius 4px, height 50px, padding 12px/16px, font 16px/300
-- Focus: border `#00B2FF`, focus ring `0 0 0 3px rgba(0,178,255,.1)`, no default outline
-- Placeholder color: `#646F79`
+#### Secondary Button (Light)
 
-### Card
+- **Background**: `#FFFFFF`
+- **Text Color**: `#292A2E`
+- **Font**: Plus Jakarta Sans, 16px, weight 400
+- **Padding**: `8px 16px`
+- **Height**: `40px`
+- **Border Radius**: `9999px`
+- **Border**: `1px solid #E9F2FE`
+- **Shadow**: Small — `0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.04)`
+- **Hover State**: Background shifts to `#E9F2FE`; border becomes `1px solid #8FB8F6`; shadow grows to Medium
+- **Active State**: Background `#D4E6FC`; shadow back to Small
 
-- bg `#FFFFFF`, border 1px `#DBDBDB`, radius 16px, padding 24px
-- Shadow: Level 1 (`0 4px 12px rgba(0,0,0,.08)`)
-- Title: 16px/500/`#0D0E10`; body: 14px/`#646F79`; CTA: primary button
+#### Ghost Button
 
-### Badges
+- **Background**: transparent
+- **Text Color**: `#292A2E`
+- **Font**: Plus Jakarta Sans, 16px, weight 400
+- **Padding**: `8px 16px`
+- **Height**: `40px`
+- **Border Radius**: `9999px`
+- **Border**: `1px solid transparent`
+- **Shadow**: none
+- **Hover State**: Background becomes `rgba(24, 104, 219, 0.1)`; border `1px solid #1868DB`
+- **Active State**: Background `rgba(24, 104, 219, 0.2)`; text color darkens
 
-- 12px/weight 500, padding 4px/12px, radius 4px, white text
-- Success: `#28A745` · Error: `#F06A6A` · Info: `#00B2FF`
+#### Icon Button
 
-## Do's & Don'ts
+- **Background**: transparent
+- **Text Color**: `#292A2E`
+- **Width/Height**: `40px` (square or circular)
+- **Border Radius**: `6px` (for grid buttons) or `9999px` (for circular)
+- **Padding**: `0px`
+- **Shadow**: none
+- **Hover State**: Background `rgba(0, 0, 0, 0.05)`
 
-**Do:**
+### Cards & Containers
 
-- Use Deep Charcoal (`#0D0E10`) for primary body text and UI elements
-- Use generous whitespace to reduce cognitive load
-- Apply Sky Blue (`#00B2FF`) sparingly — primary CTAs and focus states only
-- Vary weight (300/400/500) for typographic hierarchy rather than only size
-- Keep all clickable elements ≥44px height (touch accessibility)
-- Use pill buttons (100px radius) for primary/secondary CTAs
-- Use 16px radius + 1px solid borders for cards, consistently
-- Use subtle shadows for elevation (Level 1), not heavy ones
+#### Standard Card
 
-**Don't:**
+- **Background**: `#FFFFFF`
+- **Text Color**: `#292A2E`
+- **Padding**: `36px` (content spacing)
+- **Border Radius**: `44px`
+- **Border**: `1px solid #E9F2FE`
+- **Shadow**: Small — `0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.04)`
+- **Hover State**: Border becomes `1px solid #8FB8F6`; shadow grows to Medium
 
-- Don't combine multiple accent colors in one composition
-- Don't apply heavy shadows outside of modals
-- Don't make buttons smaller than 44px height, or text below 12px
-- Don't mix border-radius values inconsistently across similar components
-- Don't crowd components — keep ≥24px gaps
-- Don't substitute Inter with another typeface
-- Don't drop line-height below 1.3× font size
-- Don't disable elements without a visual cue (use 30% opacity)
+#### Premium Card (Highlighted/Featured)
 
-## Base Layout
+- **Background**: `#CFE1FD` (light blue)
+- **Text Color**: `#292A2E`
+- **Padding**: `70px`
+- **Border Radius**: `44px`
+- **Border**: `3px solid #8FB8F6`
+- **Shadow**: none
+- **Use Case**: "Most Popular" pricing tier, feature highlights
 
-- Master layout: boxed `max-w-6xl`
-- Clean with a good space
-- Navbar: logo (left); CVs, credit remining, avatar with dropdown (right)
-- Avatar dropdown: profile, logout
+#### Secondary Card (Light Background)
 
-## Quick-Reference Token Summary
+- **Background**: `#E9F2FE`
+- **Text Color**: `#292A2E`
+- **Padding**: `36px`
+- **Border Radius**: `44px`
+- **Border**: none
+- **Shadow**: `rgba(0, 0, 0, 0) 0px 0px 0px 0px` (minimal)
+- **Use Case**: Secondary feature sections, light information displays
 
-- **14** color tokens · **13** type styles · **4** shadow levels · **7** radius tokens
-- Base spacing unit: **4px**
-- Primary font: **Inter**
-- Primary accent: **`#00B2FF`** (Sky Blue), used sparingly
+#### Purple Accent Card
+
+- **Background**: `#F8EEFE`
+- **Text Color**: `#292A2E`
+- **Padding**: `36px`
+- **Border Radius**: `44px`
+- **Border**: none
+- **Shadow**: none
+- **Use Case**: Upsell content, premium messaging
+
+### Inputs & Forms
+
+#### Text Input
+
+- **Background**: `#FFFFFF`
+- **Text Color**: `#292A2E`
+- **Font**: Plus Jakarta Sans, 14px, weight 400
+- **Padding**: `12px 16px`
+- **Height**: `48px`
+- **Border Radius**: `14px`
+- **Border**: `1px solid #7D818A`
+- **Placeholder Color**: `#8C8F97` (opacity 0.7)
+- **Focus State**: Border becomes `2px solid #1868DB`; box-shadow `0px 0px 0px 3px rgba(24, 104, 219, 0.1)`
+- **Disabled State**: Background `#F8EEFE`; border `1px solid #8C8F97`; opacity `0.5`
+
+#### Select / Dropdown Input
+
+- **Background**: `#FFFFFF`
+- **Text Color**: `#292A2E`
+- **Font**: Plus Jakarta Sans, 14px, weight 400
+- **Padding**: `12px 16px`
+- **Height**: `48px`
+- **Border Radius**: `14px`
+- **Border**: `1px solid #7D818A`
+- **Focus State**: Border `2px solid #1868DB`; box-shadow `0px 0px 0px 3px rgba(24, 104, 219, 0.1)`
+- **Dropdown Icon**: Position right; color `#6C6F77`
+
+#### Checkbox / Radio
+
+- **Size**: `20px × 20px`
+- **Border Radius**: `4px` (checkbox), `10px` (radio)
+- **Border**: `2px solid #7D818A`
+- **Checked Background**: `#1868DB`
+- **Checked Border**: `2px solid #1868DB`
+- **Focus State**: Box-shadow `0px 0px 0px 3px rgba(24, 104, 219, 0.1)`
+
+### Navigation
+
+#### Header Navigation
+
+- **Background**: `#FFFFFF`
+- **Height**: `90px`
+- **Text Color**: `#292A2E`
+- **Font**: Plus Jakarta Sans, 16px, weight 400
+- **Horizontal Padding**: `36px` (left/right)
+- **Shadow**: Small — `0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.04)`
+- **Link Color**: `#292A2E`
+- **Link Hover Color**: `#1868DB`
+- **Active Link**: Text color `#1868DB`; bottom border `3px solid #1868DB`
+
+#### Breadcrumb
+
+- **Font**: Plus Jakarta Sans, 14px, weight 400
+- **Text Color**: `#7D818A`
+- **Separator**: `/` in `#8C8F97`
+- **Active Item Color**: `#292A2E`
+- **Link Hover**: Color `#1868DB`; underline appears
+
+#### Dropdown Menu
+
+- **Background**: `#FFFFFF`
+- **Border Radius**: `12px`
+- **Border**: `1px solid #E9F2FE`
+- **Shadow**: Large — `0 2px 8px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.1)`
+- **Item Padding**: `12px 16px`
+- **Item Font**: Plus Jakarta Sans, 14px, weight 400
+- **Item Color**: `#292A2E`
+- **Item Hover**: Background `#F8EEFE`; color `#1868DB`
+- **Divider**: `1px solid #E9F2FE`; margin `8px 0px`
+- **Z-index**: `30`
+
+### Badges & Tags
+
+#### Primary Badge
+
+- **Background**: `#1868DB`
+- **Text Color**: `#FFFFFF`
+- **Font**: Plus Jakarta Sans, 12px, weight 700
+- **Padding**: `4px 12px`
+- **Border Radius**: `12px`
+- **Border**: none
+
+#### Secondary Badge
+
+- **Background**: `#E9F2FE`
+- **Text Color**: `#1868DB`
+- **Font**: Plus Jakarta Sans, 12px, weight 700
+- **Padding**: `4px 12px`
+- **Border Radius**: `12px`
+- **Border**: `1px solid #8FB8F6`
+
+#### Warning Badge
+
+- **Background**: `#FFA900`
+- **Text Color**: `#FFFFFF`
+- **Font**: Plus Jakarta Sans, 12px, weight 700
+- **Padding**: `4px 12px`
+- **Border Radius**: `12px`
+- **Border**: none
+
+## 5. Layout Principles
+
+### Spacing System
+
+- **Base Unit**: 4px (all spacing multiples derive from this)
+- **Scale**: 4px, 8px, 12px, 16px, 24px, 32px, 36px, 40px, 56px, 64px, 72px, 92px, 112px
+- **Component Padding**: 8px (compact), 16px (standard), 24px (comfortable), 36px (generous)
+- **Section Margins**: 32px (nested sections), 56px (related content blocks), 72px (major sections), 92px–112px (page-level breaks)
+- **Gap Between Elements**: 4px (tight), 8px (compact), 16px (standard), 24px (breathing room), 56px (major grouping)
+
+### Grid & Container
+
+- **Max Width**: 1440px (standard container for full-width layouts)
+- **Column Strategy**: 12-column grid; use thirds, halves, and quarters for flexible layouts
+- **Padding**: 36px left/right on desktop; 24px on tablet; 16px on mobile
+- **Section Pattern**: Hero (full width) → Content Container (max 1440px) → Cards/Components (nested)
+
+### Whitespace Philosophy
+
+Generous whitespace is core to the Loom aesthetic. Maintain at least 24px padding around major content blocks and 56px–72px between logical sections. Avoid cramped layouts; prioritize breathing room over density. Use whitespace to guide focus to key actions (primary buttons, pricing tiers, feature callouts).
+
+### Border Radius Scale
+
+- `6px`: Small interactive elements (icon buttons, compact inputs)
+- `12px`: Dropdowns, medium modals, secondary containers
+- `14px`: Form inputs (text, select)
+- `44px`: Cards, panels, major containers (primary)
+- `41.69px`: Rounded images, media containers
+- `9999px`: Pill-shaped buttons, chat bubbles, full-circle elements
+
+### Border Widths
+
+- **Thin**: `1px` (input borders, dividers, subtle card outlines)
+- **Medium**: `2px` (focused input borders, active state indicators)
+- **Thick**: `3px` (premium card border, strong highlights)
+
+## 6. Depth & Elevation
+
+| Level       | Treatment                                                       | Use                                                  |
+| ----------- | --------------------------------------------------------------- | ---------------------------------------------------- |
+| None (Flat) | No shadow; `box-shadow: none`                                   | Text layers, disabled states, ghost buttons          |
+| Small       | `0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.04)`  | Cards, buttons, navbars — default resting elevation  |
+| Medium      | `0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06)` | Hover states for cards and buttons                   |
+| Large       | `0 2px 8px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.1)` | Floating layers: modals, popovers, dropdowns, toasts |
+| Extra Large | Same as Large                                                   | Deep modals, toasts, dialogs                         |
+
+**Shadow Philosophy**: Keep elevation soft and subtle — low alpha (max 0.1), short blur, no giant 80px+ spreads. Persistent surfaces rest at Small; hover lifts to Medium; only floating layers use Large.
+
+### Opacity Levels
+
+- `0.00` (0%): Fully transparent; invisible elements, hidden states
+- `0.13` (13%): Subtle hover/focus indicator; semi-transparent overlays
+- `0.20` (20%): Light opacity for disabled text, muted labels
+- `0.30` (30%): Medium opacity; secondary text, tooltips
+- `0.70` (70%): Near-solid; emphasis without full strength
+- `0.97` (97%): Nearly opaque; very slight transparency for layered effects
+
+### Z-index / Layering
+
+- **Base Layer**: `z-index: 1` — Default content layer (cards, text, standard components)
+- **Dropdown Layer**: `z-index: 10` — Dropdowns, popovers, tooltip layers
+- **Sticky Layer**: `z-index: 20` — Sticky headers, fixed navigation, persistent elements
+- **Modal/Overlay Layer**: `z-index: 30` — Modals, dialogs, full-screen overlays
+- **Toast/Alert Layer**: `z-index: 40` — Toast notifications, alerts (highest interactive priority)
+
+## 7. Do's and Don'ts
+
+### Do
+
+- **Do** use Plus Jakarta Sans as the single font family for headings (h1–h4), body, and UI labels to keep the brand consistent
+- **Do** apply the primary blue (`#1868DB`) exclusively to primary call-to-action buttons and high-priority interactions
+- **Do** maintain 36px–72px spacing between major content sections for visual breathing room
+- **Do** keep shadows soft and subtle — Small at rest, Medium on hover, Large for floating layers only
+- **Do** apply `border-radius: 9999px` to all primary button variants for the signature pill shape
+- **Do** use 12-column grid layouts and ensure max-width containers are 1440px for desktop consistency
+- **Do** default to `#292A2E` for primary text and `#FFFFFF` for default backgrounds
+- **Do** apply border-radius `44px` to all major card and panel components
+- **Do** ensure form inputs use `border-radius: 14px` and `height: 48px` for touch-friendly sizing
+- **Do** group related actions (buttons, navigation) with consistent 16px gaps
+
+### Don't
+
+- **Don't** introduce any typeface other than Plus Jakarta Sans
+- **Don't** apply drop shadows to text elements; use color contrast instead
+- **Don't** exceed `border-radius: 9999px` on non-button elements without design review
+- **Don't** use colors outside the defined palette; stick to the 17 extracted colors
+- **Don't** place more than 3 call-to-action buttons in a single section; prioritize with color and hierarchy
+- **Don't** use opacity below 0.20 for text; it violates WCAG accessibility standards
+- **Don't** use heavy or large-blur shadows; keep alpha at 0.1 max and blur at 32px max
+- **Don't** use more than 2 shadow layers on any single element
+- **Don't** set `font-weight: 400` on headings; headings are always weight 700
+- **Don't** use custom spacing values; stick to the predefined scale (multiples of 4px–12px and semantic values like 36px, 56px, 72px)
+
+## 8. Responsive Behavior
+
+### Breakpoints
+
+| Name          | Width         | Key Changes                                                                             |
+| ------------- | ------------- | --------------------------------------------------------------------------------------- |
+| Mobile        | 320px–479px   | Full-width containers; 16px padding; single-column layout; 16px font-size for body text |
+| Tablet        | 480px–1023px  | 24px padding; 2-column grid where applicable; 40px margin between sections              |
+| Desktop       | 1024px–1440px | 36px padding; full 12-column grid; 56px–72px section margins                            |
+| Large Desktop | 1440px+       | Max-width container 1440px; 36px side padding; extended whitespace                      |
+
+### Touch Targets
+
+- **Minimum Interactive Size**: 44px × 44px (buttons, icon buttons, links)
+- **Recommended Size**: 48px × 48px (form inputs, large touch buttons)
+- **Comfortable Spacing**: 16px gap between interactive elements on mobile; 24px on tablet/desktop
+- **Text Link Padding**: 8px vertical, 4px horizontal for comfortable tapping
+
+### Collapsing Strategy
+
+- **Hero Section**: Full-width on mobile (no container max-width); 56px padding becomes 24px; heading font-size reduces from 81.92px to 44px
+- **Cards Grid**: 1 column on mobile, 2 on tablet, 3 on desktop; padding reduces from 36px to 24px on mobile
+- **Navigation**: Hamburger menu (icon button) on mobile; full horizontal nav reappears at 1024px breakpoint
+- **Buttons**: Secondary buttons stack vertically on mobile (full width `width: 100%`); appear inline at 768px+
+- **Spacing**: Section margins reduce by 50% on mobile (72px becomes 36px; 56px becomes 28px)
+- **Typography**: Display L (63.27px) reduces to 44.15px on tablet; 32.5px on mobile for legibility
+
+## 9. Agent Prompt Guide
+
+### Quick Color Reference
+
+- **Primary CTA**: Primary Blue (`#1868DB`)
+- **Background (Default)**: Pure White (`#FFFFFF`)
+- **Heading Text**: Dark Charcoal (`#292A2E`)
+- **Body Text**: Dark Charcoal (`#292A2E`)
+- **Secondary Text**: Dark Gray (`#6C6F77`)
+- **Disabled/Muted**: Medium Gray (`#7D818A`)
+- **Light Backgrounds**: Light Blue (`#E9F2FE`) or Light Purple (`#F8EEFE`)
+- **Borders**: Medium Gray (`#7D818A`) or Light Blue (`#8FB8F6`)
+- **Accent (Secondary)**: Purple (`#BF63F3`)
+- **Warning**: Orange (`#FFA900`)
+
+### Iteration Guide
+
+1. **Typography**: Plus Jakarta Sans is the only typeface. Headings use the specified px sizes (81.92px, 63.27px, 44.15px, 32.5px, 25.27px) at weight 700; body text is 16px weight 400.
+2. **Button Styling**: Primary buttons are always `#1868DB` with `border-radius: 9999px`, padding `8px 16px`, height `40px`, Small shadow at rest growing to Medium on hover. Secondary buttons are white with subtle border and the same soft shadow. Ghost buttons are transparent with dark text and no shadow.
+3. **Card Borders & Radius**: All major containers use `border-radius: 44px` minimum. Standard cards have white background (`#FFFFFF`), `1px solid #E9F2FE` border, Small shadow at rest growing to Medium on hover. Premium/featured cards have light blue background (`#CFE1FD`) with `3px solid #8FB8F6` border.
+4. **Spacing**: Use the predefined scale (8px, 16px, 24px, 36px, 56px, 72px). Section margins are 56px–72px apart. Component padding inside cards is 36px. Gaps between inline elements are 16px.
+5. **Forms**: Text inputs are 48px height, `border-radius: 14px`, with `1px solid #7D818A` border. On focus, border becomes `2px solid #1868DB` and add `box-shadow: 0px 0px 0px 3px rgba(24, 104, 219, 0.1)`.
+6. **Colors**: Do not invent colors; use only the 17 extracted palette. Primary actions are `#1868DB`. Text is `#292A2E`. Backgrounds are `#FFFFFF`, `#E9F2FE`, or `#F8EEFE`. Borders use `#7D818A` or `#8FB8F6`.
+7. **Elevation & Shadows**: Keep shadows soft — Small at rest, Medium on hover, Large for floating layers (modals, popovers, dropdowns, toasts). Never exceed alpha 0.1 or 32px blur.
+8. **Responsive**: At 480px, switch to mobile layout (single column, 24px padding, reduced heading sizes, hamburger menu). At 1024px+, expand to multi-column with full navigation. Max container width is 1440px.
+9. **Accessibility**: Maintain text contrast ratios of 4.5:1 minimum. Use opacity 0.20+ for secondary text. Ensure all interactive elements meet 44px × 44px minimum size. Apply focus states with blue border/shadow.
+10. **Navigation**: Header is always 90px tall, white background, with 36px horizontal padding. Links are 16px weight 400 in dark charcoal; hover state becomes `#1868DB`. Active links show `#1868DB` text with `3px solid #1868DB` bottom border.

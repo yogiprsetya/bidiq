@@ -36,13 +36,12 @@ type TopupCardProps = {
 
 const formatIdr = (amount: number) => new Intl.NumberFormat('id-ID').format(amount);
 
-export const TopupCard = ({ pkg, featured, onSuccess }: TopupCardProps) => {
+export const TopupCard = ({ pkg, featured = false, onSuccess }: TopupCardProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [payment, setPayment] = useState<TopupPayment | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const isFeatured = featured === true;
   const perCredit = Math.round(pkg.amountIdr / pkg.credits);
 
   const handleSubmit = async () => {
@@ -69,19 +68,15 @@ export const TopupCard = ({ pkg, featured, onSuccess }: TopupCardProps) => {
     onSuccess?.(result.topup);
   };
 
-  const handleOpenChange = (open: boolean) => {
-    setIsDialogOpen(open);
-  };
-
   return (
     <div className="relative">
-      {isFeatured ? (
+      {featured ? (
         <span className="bg-primary text-primary-foreground absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
           Paling untung
         </span>
       ) : null}
 
-      <Card className="border-primary ring-primary/20 relative ring-2">
+      <Card className={featured ? 'border-[3px] border-[#8fb8f6] bg-[#cfe1fd]' : 'shadow-raised'}>
         <CardHeader>
           <CardTitle className="flex items-baseline justify-between gap-2">
             <span>{pkg.label}</span>
@@ -92,7 +87,7 @@ export const TopupCard = ({ pkg, featured, onSuccess }: TopupCardProps) => {
 
         <CardContent className="flex flex-col gap-6">
           <div>
-            <p className="text-4xl font-semibold tracking-tight">
+            <p className="font-heading text-4xl font-bold tracking-tight">
               <span className="text-muted-foreground align-middle text-lg font-normal">Rp</span>
               {formatIdr(pkg.amountIdr)}
             </p>
@@ -106,7 +101,7 @@ export const TopupCard = ({ pkg, featured, onSuccess }: TopupCardProps) => {
 
           <Button
             type="button"
-            variant={isFeatured ? 'default' : 'outline'}
+            variant={featured ? 'default' : 'outline'}
             className="w-full"
             disabled={isSubmitting}
             onClick={handleSubmit}
@@ -121,7 +116,7 @@ export const TopupCard = ({ pkg, featured, onSuccess }: TopupCardProps) => {
           </Button>
 
           {payment ? (
-            <PaymentInstructions payment={payment} open={isDialogOpen} onOpenChange={handleOpenChange} />
+            <PaymentInstructions payment={payment} open={isDialogOpen} onOpenChange={setIsDialogOpen} />
           ) : null}
         </CardContent>
       </Card>
@@ -144,7 +139,7 @@ export const PaymentInstructions = ({ payment, open, onOpenChange }: PaymentInst
 
   if (!paymentLink) return null;
 
-  const statusLabel = payment.status ? payment.status : 'pending';
+  const statusLabel = payment.status || 'pending';
 
   const handleCopy = async () => {
     if (!paymentLink) return;

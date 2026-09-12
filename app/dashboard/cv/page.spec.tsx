@@ -171,7 +171,7 @@ describe('CvListPage', () => {
     const cases: Array<[string, RegExp]> = [
       ['draft', /bg-secondary/],
       ['applied', /bg-info text-info-foreground/],
-      ['interview', /bg-info-soft/],
+      ['interview', /bg-primary text-primary-foreground/],
       ['reject', /bg-destructive/],
       ['ghosting', /border-border/],
     ];

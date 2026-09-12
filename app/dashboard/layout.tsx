@@ -8,7 +8,7 @@ const DashboardLayout = async ({ children }: LayoutProps<'/dashboard'>) => {
   return (
     <ClientAreaLayout>
       <Navbar />
-      <main className="mx-auto max-w-6xl p-4 md:p-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-8 md:px-9 md:py-14">{children}</main>
     </ClientAreaLayout>
   );
 };

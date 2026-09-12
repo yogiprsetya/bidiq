@@ -14,14 +14,14 @@ export const LandingHero = () => {
       <div className="flex flex-col items-center gap-6 text-center">
         <p
           data-testid="landing-hero-eyebrow"
-          className="text-info text-sm font-medium tracking-[0.06px] uppercase"
+          className="text-primary text-sm font-bold tracking-[0.06px] uppercase"
         >
           Buat CV tailored per lowongan
         </p>
 
-        <h1 className="max-w-3xl text-[clamp(54px,6vw,80px)] leading-none font-medium tracking-[-0.035em] text-balance">
+        <h1 className="font-heading max-w-4xl text-[clamp(44px,6vw,81.92px)] leading-none font-bold tracking-normal text-balance">
           Bikin CV yang cocok sama lowongan{' '}
-          <em className="from-info to-chart-4 bg-linear-to-br bg-clip-text text-transparent not-italic">
+          <em className="from-primary to-chart-4 bg-linear-to-br bg-clip-text text-transparent not-italic">
             tanpa nulis ulang
           </em>
         </h1>
@@ -39,11 +39,7 @@ export const LandingHero = () => {
             className="flex-1"
           />
 
-          <Link
-            href="/signin"
-            data-testid="landing-hero-cta"
-            className={cn(buttonVariants({ size: 'lg' }), 'bg-info text-info-foreground hover:bg-info/90')}
-          >
+          <Link href="/signin" data-testid="landing-hero-cta" className={cn(buttonVariants({ size: 'lg' }))}>
             Buat CV Tailored
           </Link>
         </div>
