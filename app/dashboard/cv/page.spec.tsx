@@ -118,7 +118,7 @@ describe('CvListPage', () => {
             id: '33333333-3333-4333-8333-333333333333',
             jobTitle: 'Frontend Engineer',
             company: 'Acme',
-            status: 'draft',
+            status: 'applied',
           },
         ],
       })
@@ -139,6 +139,30 @@ describe('CvListPage', () => {
     }
   });
 
+  it('disables status dropdown and shows Generate action for draft cv', () => {
+    useCvListMock.mockReturnValue(
+      mockList({
+        cvs: [
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            jobTitle: 'Frontend Engineer',
+            company: 'Acme',
+            status: 'draft',
+          },
+        ],
+      })
+    );
+
+    render(<CvListPage />);
+
+    expect(screen.getByRole('combobox')).toBeDisabled();
+
+    const generate = screen.getByRole('link', { name: /generate/i });
+
+    expect(generate.getAttribute('href')).toBe('/dashboard/cv/33333333-3333-4333-8333-333333333333');
+    expect(screen.queryByRole('link', { name: /download/i })).toBeNull();
+  });
+
   it('calls updateStatus when selecting a new status', async () => {
     const updateStatus = vi.fn();
     useCvListMock.mockReturnValue(
@@ -148,7 +172,7 @@ describe('CvListPage', () => {
             id: '33333333-3333-4333-8333-333333333333',
             jobTitle: 'Frontend Engineer',
             company: 'Acme',
-            status: 'draft',
+            status: 'applied',
           },
         ],
         updateStatus,

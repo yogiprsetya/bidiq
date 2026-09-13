@@ -74,7 +74,6 @@ const NewCvPage = () => {
       <Card>
         <CardHeader>
           <CardTitle>Detail Lowongan</CardTitle>
-
           <CardDescription>Generate memakai 1 credit. Edit hasil gratis.</CardDescription>
         </CardHeader>
 
@@ -97,7 +96,7 @@ const NewCvPage = () => {
               <Input
                 id="company"
                 value={company}
-                placeholder="Acme"
+                placeholder="Bidiq"
                 onChange={(event) => setCompany(event.target.value)}
               />
             </div>

@@ -18,8 +18,8 @@ export const LandingCta = () => {
           href="/signin"
           data-testid="landing-cta-button"
           className={cn(
-            buttonVariants({ size: 'lg' }),
-            'bg-card text-foreground hover:bg-secondary hover:border-[#8fb8f6]'
+            buttonVariants({ variant: 'secondary', size: 'lg' })
+            // 'bg-card text-foreground hover:bg-secondary hover:border-[#8fb8f6]'
           )}
         >
           Buat CV Tailored Gratis

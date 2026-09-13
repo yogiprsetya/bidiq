@@ -11,6 +11,7 @@ import { Button, buttonVariants } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import type { CvGeneratedContentParsed } from '~/schema';
+import { toast } from 'sonner';
 
 const CvDetailPage = () => {
   const params = useParams<{ id: string }>();
@@ -46,7 +47,7 @@ const CvDetailPage = () => {
     setSaved(false);
 
     if (!creditLoading && balance < 1) {
-      setActionError('Credit habis - topup dulu sebelum generate.');
+      toast.error('Credit habis - topup dulu sebelum generate.');
       return;
     }
 
@@ -97,7 +98,9 @@ const CvDetailPage = () => {
         <p className="text-muted-foreground mt-2 text-sm">{cv.company}</p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Badge variant="secondary">{cv.status}</Badge>
+          <Badge variant="secondary" className="capitalize">
+            {cv.status}
+          </Badge>
 
           <Badge variant="secondary" data-testid="credit-balance">
             {creditLoading ? 'Memuat credit…' : `${balance} credit`}

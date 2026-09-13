@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select';
 import type { Cv } from '~/db/schema';
 import { cvStatusEnum, type CvStatus } from '~/schema';
+import { buttonVariants } from '../ui/button';
 
 export const STATUS_OPTIONS: CvStatus[] = cvStatusEnum.options.filter((status) => status !== 'generated');
 
@@ -20,12 +21,14 @@ export const STATUS_BADGE_VARIANT: Record<CvStatus, 'secondary' | 'info' | 'defa
   };
 
 type CvCardProps = {
-  cv: Pick<Cv, 'id' | 'jobTitle' | 'company' | 'status'>;
+  cv: Pick<Cv, 'id' | 'jobTitle' | 'company' | 'status'> & { jobLink?: string | null };
   showStatusSelect?: boolean;
   onStatusChange?: (id: string, status: CvStatus) => void;
 };
 
 export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardProps) => {
+  const isDraft = cv.status === 'draft';
+
   const handleStatusChange = (status: string | null) => {
     if (status === null) return;
 
@@ -33,7 +36,7 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
   };
 
   return (
-    <Card data-testid={`recent-cv-${cv.id}`}>
+    <Card data-testid={`recent-cv-${cv.id}`} className="grid grid-cols-2 justify-between">
       <CardHeader>
         <CardTitle className="flex items-center gap-3">
           {cv.jobTitle}
@@ -47,36 +50,44 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
           </Badge>
         </CardTitle>
 
-        <CardDescription>{cv.company}</CardDescription>
+        <CardDescription>
+          {cv.company}{' '}
+          {cv.jobLink && (
+            <>
+              <Link href={cv.jobLink} target="_blank" className={buttonVariants({ variant: 'link', size: 'sm' })}>
+                Link
+              </Link>
+            </>
+          )}
+        </CardDescription>
       </CardHeader>
 
-      <CardContent className="flex items-center justify-between">
-        <p className="text-muted-foreground text-xs">Download gratis, tidak memotong credit.</p>
+      <CardContent className="flex items-center justify-end gap-3">
+        {showStatusSelect ? (
+          <Select value={cv.status} onValueChange={handleStatusChange} disabled={isDraft}>
+            <SelectTrigger size="sm" aria-label={`Ubah status ${cv.jobTitle}`} className="w-36">
+              <SelectValue className="capitalize" />
+            </SelectTrigger>
 
-        <div className="flex items-center gap-3">
-          {showStatusSelect ? (
-            <Select value={cv.status} onValueChange={handleStatusChange}>
-              <SelectTrigger aria-label={`Ubah status ${cv.jobTitle}`} className="w-36">
-                <SelectValue className="capitalize" />
-              </SelectTrigger>
+            <SelectContent>
+              {STATUS_OPTIONS.map((status) => (
+                <SelectItem key={status} value={status} className="capitalize">
+                  {status}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
 
-              <SelectContent>
-                {STATUS_OPTIONS.map((status) => (
-                  <SelectItem key={status} value={status} className="capitalize">
-                    {status}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : null}
-
-          <Link
-            href={`/api/cv/${cv.id}/pdf`}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-normal"
-          >
+        {isDraft ? (
+          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ size: 'sm' })}>
+            Generate
+          </Link>
+        ) : (
+          <Link href={`/api/cv/${cv.id}/pdf`} className={buttonVariants({ size: 'sm' })}>
             Download PDF
           </Link>
-        </div>
+        )}
       </CardContent>
     </Card>
   );
