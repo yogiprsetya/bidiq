@@ -21,9 +21,9 @@ export const LandingSteps = () => {
     <section data-testid="landing-steps" className="bg-muted w-full">
       <div className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6 md:py-18">
         <div className="mb-8 flex flex-col items-start gap-3 text-left">
-          <p className="text-primary text-sm font-bold tracking-[0.06px] uppercase">Cara kerja</p>
+          <p className="text-primary text-sm font-bold tracking-tighter uppercase">Cara kerja</p>
 
-          <h2 className="max-w-xl text-2xl font-bold tracking-tight md:text-[44.15px] md:leading-[50.47px]">
+          <h2 className="max-w-xl text-2xl font-bold tracking-tight md:text-4xl">
             Dari profil ke CV siap lamar dalam 3 langkah
           </h2>
         </div>

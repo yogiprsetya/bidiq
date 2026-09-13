@@ -132,7 +132,7 @@ describe('PUT /api/profile', () => {
     expect(dbMock.insert).toHaveBeenCalled();
   });
 
-  it('is idempotent — same input twice calls insert twice with same payload', async () => {
+  it('is idempotent - same input twice calls insert twice with same payload', async () => {
     mockSession(USER_ID);
     const inserted = { userId: USER_ID, fullName: 'Budi' };
     const onConflict = vi.fn().mockReturnValue({ returning: vi.fn().mockResolvedValue([inserted]) });

@@ -11,9 +11,7 @@ const SignInPage = () => {
         <div className="space-y-2 text-center">
           <p className="text-sm font-bold tracking-tight">bidiq</p>
 
-          <h1 className="text-[32.5px] leading-[41.37px] font-bold tracking-tight">
-            Masuk buat bikin CV tailored
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight">Masuk buat bikin CV tailored</h1>
 
           <p className="text-muted-foreground text-sm">
             Lanjut pakai Google, isi profil sekali, langsung generate CV yang match lowongan.

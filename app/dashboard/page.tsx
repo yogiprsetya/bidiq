@@ -23,7 +23,7 @@ const DashboardPage = () => {
   return (
     <>
       <div className="mb-8">
-        <h1 className="text-[32.5px] leading-[41.37px] font-bold tracking-tight">Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
         <p className="text-muted-foreground mt-2 text-sm">Buat CV tailored untuk tiap lowongan.</p>
       </div>
 
@@ -91,7 +91,7 @@ const DashboardPage = () => {
         <Link
           href="/dashboard/profile"
           data-testid="profile-complete"
-          className="focus-visible:ring-ring hover:bg-secondary mb-6 flex min-h-11 items-center justify-between gap-4 rounded-[14px] px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="focus-visible:ring-ring hover:bg-secondary mb-6 flex min-h-11 items-center justify-between gap-4 rounded-4xl px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <span className="flex flex-col">
             <span className="text-sm font-medium">{profile?.fullName}</span>

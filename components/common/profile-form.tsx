@@ -163,7 +163,7 @@ export const ProfileForm = () => {
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       {serverError ? (
-        <div role="alert" className="border-destructive/30 bg-destructive/10 rounded-[12px] border p-4">
+        <div role="alert" className="border-destructive/30 bg-destructive/10 rounded-md border p-4">
           <p className="text-destructive text-sm font-bold">{serverError}</p>
           {Object.entries(fieldErrors).map(([field, message]) => (
             <p key={field} className="text-destructive mt-1 text-sm">
@@ -174,7 +174,7 @@ export const ProfileForm = () => {
       ) : null}
 
       {saved ? (
-        <div role="status" className="rounded-[12px] border p-4">
+        <div role="status" className="rounded-md border p-4">
           <p className="text-sm">Profil tersimpan.</p>
         </div>
       ) : null}

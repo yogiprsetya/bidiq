@@ -23,11 +23,11 @@ const buttonVariants = cva(
         xs: "h-8 gap-1 px-3 text-xs in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-9 gap-1.5 px-4 text-sm in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-3.5",
         lg: 'h-12 gap-2 px-8 has-data-[icon=inline-end]:pr-6 has-data-[icon=inline-start]:pl-6',
-        icon: 'size-10 rounded-[6px]',
+        icon: 'size-10 rounded-sm',
         'icon-xs':
-          "size-8 rounded-[6px] in-data-[slot=button-group]:rounded-full [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-9 rounded-[6px] in-data-[slot=button-group]:rounded-full',
-        'icon-lg': 'size-12 rounded-[6px]',
+          "size-8 rounded-sm in-data-[slot=button-group]:rounded-full [&_svg:not([class*='size-'])]:size-3",
+        'icon-sm': 'size-9 rounded-sm in-data-[slot=button-group]:rounded-full',
+        'icon-lg': 'size-12 rounded-sm',
       },
     },
     compoundVariants: [

@@ -8,7 +8,7 @@ import type { GoogleProfile } from 'next-auth/providers/google';
 
 export const authOptions: NextAuthOptions = {
   // DrizzleAdapter expects string user IDs; our schema uses uuid PKs.
-  // Cast through the adapter's expected schema shape —
+  // Cast through the adapter's expected schema shape -
   // runtime column names match, only the TS-level ID types differ.
   adapter: DrizzleAdapter(db, {
     usersTable,

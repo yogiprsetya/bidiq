@@ -11,7 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'bidiq — Bikin CV yang cocok sama lowongan',
+  title: 'bidiq - Bikin CV yang cocok sama lowongan',
   description:
     'Isi profil sekali, generate CV tailored per lowongan, download PDF gratis. Bayar cuma pas generate via QRIS.',
 };

@@ -7,9 +7,9 @@ export const LandingPricing = () => {
   return (
     <section data-testid="landing-pricing" className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6 md:py-18">
       <div className="mb-8 flex flex-col items-center gap-3 text-center">
-        <p className="text-primary text-sm font-bold tracking-[0.06px] uppercase">Harga</p>
+        <p className="text-primary text-sm font-bold tracking-tighter uppercase">Harga</p>
 
-        <h2 className="max-w-xl text-2xl font-bold tracking-tight text-balance md:text-[44.15px] md:leading-[50.47px]">
+        <h2 className="max-w-xl text-2xl font-bold tracking-tight text-balance md:text-4xl">
           Bayar cuma pas generate, download selalu gratis
         </h2>
 
@@ -22,7 +22,7 @@ export const LandingPricing = () => {
       <div className="mx-auto max-w-md">
         <Card data-testid="landing-pricing-card" className="gap-6 py-9">
           <CardHeader className="items-center text-center">
-            <p className="text-primary text-sm font-bold tracking-[0.06px] uppercase">Paket Hemat</p>
+            <p className="text-primary text-sm font-bold tracking-tighter uppercase">Paket Hemat</p>
 
             <CardTitle className="text-5xl font-bold tracking-tight">Rp25.000</CardTitle>
 

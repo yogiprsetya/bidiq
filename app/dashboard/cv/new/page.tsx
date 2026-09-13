@@ -56,7 +56,7 @@ const NewCvPage = () => {
   return (
     <>
       <div className="mb-8">
-        <h1 className="text-[32.5px] leading-[41.37px] font-bold tracking-tight">Buat CV</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Buat CV</h1>
 
         <p className="text-muted-foreground mt-2 text-sm">Isi detail lowongan untuk generate CV tailored.</p>
 
@@ -66,7 +66,7 @@ const NewCvPage = () => {
           </Badge>
 
           {!creditLoading && balance <= 0 ? (
-            <p className="text-destructive text-sm">Credit habis — topup dulu sebelum generate.</p>
+            <p className="text-destructive text-sm">Credit habis - topup dulu sebelum generate.</p>
           ) : null}
         </div>
       </div>

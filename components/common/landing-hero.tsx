@@ -14,7 +14,7 @@ export const LandingHero = () => {
       <div className="flex flex-col items-center gap-6 text-center">
         <p
           data-testid="landing-hero-eyebrow"
-          className="text-primary text-sm font-bold tracking-[0.06px] uppercase"
+          className="text-primary text-sm font-bold tracking-tighter uppercase"
         >
           Buat CV tailored per lowongan
         </p>
