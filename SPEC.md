@@ -153,6 +153,43 @@ export const useProfile = () => {
 - Topup paket Rp25.000/6 credit via QRIS sandbox menambah 6 credit setelah callback sukses.
 - Regen CV yang sama mendebit 1 credit lagi.
 
+## Module: llm-prompt — Prompt Generate CV yang Dapat Dioptimasi
+
+> Module id: `llm-prompt` | Depends on: `cv` | Build order: setelah `cv`
+
+### Objective
+
+Prompt generate CV harus dapat diubah (dioptimasi) dengan mudah tanpa mengubah output yang dikonsumsi sistem. Prompt dipisah dari kontrak output: prompt boleh berubah kapan pun, kontrak output (`CvGeneratedContent`) tidak boleh ikut berubah.
+
+### Struktur
+
+- `utils/llm/generate-cv-prompt.ts` → prompt builder murni (`buildGenerateCvPrompt`), versi prompt (`GENERATE_CV_PROMPT_VERSION`), tanpa import LLM client/schema Zod.
+- `utils/llm/generate-cv.ts` → kontrak output (`cvGeneratedContentSchema` Zod), pemanggilan LLM, sanitasi + unwrap respons. Prompt di-inject via `schemaHint` parameter.
+- `schema/cv.ts` → single source of truth skema output (`cvGeneratedContentSchema`).
+
+### Aturan Optimasi Prompt
+
+- **Always:**
+  - Ubah prompt hanya di `generate-cv-prompt.ts`; jangan menyentuh `generate-cv.ts` saat optimasi copy/instruksi.
+  - Naikkan `GENERATE_CV_PROMPT_VERSION` (v1 → v2 → ...) setiap perubahan prompt; gunakan untuk audit perbandingan hasil antar versi.
+  - Jaga signature `buildGenerateCvPrompt({ profile, cv, schemaHint })` tetap stabil.
+  - `schemaHint` di-inject dari `generate-cv.ts` — prompt tidak mendefinisikan skema sendiri.
+  - Jalankan `utils/llm/generate-cv-prompt.spec.ts` + `utils/llm/generate-cv.spec.ts` setelah mengubah prompt.
+- **Ask first:**
+  - Perubahan `cvGeneratedContentSchema` (Zod) atau `CvGeneratedContent` (db/schema.ts) — ini kontrak output, bukan bagian optimasi prompt.
+  - Perubahan `schemaLlmResponse` hint yang mengubah key output.
+- **Never:**
+  - Menyimpan prompt di DB atau config runtime.
+  - Menyimpan informasi pembayaran.
+  - Menambah field output baru tanpa approval (breaks PDF route + cv-editor).
+
+### Success Criteria (testable)
+
+- Prompt dapat diubah di `generate-cv-prompt.ts` tanpa mengubah `generate-cv.ts` (0 diff di file tersebut).
+- `generate-cv.spec.ts` tetap hijau setelah perubahan prompt (kontrak output terjaga).
+- `GENERATE_CV_PROMPT_VERSION` bertambah setiap perubahan prompt.
+- `buildGenerateCvPrompt` menerima `schemaHint` dari luar, tidak hardcode skema.
+
 ## Module: cv-list — Daftar CV + Status Lamaran
 
 > Module id: `cv-list` | Depends on: `cv`, `identity` | Build order: setelah `cv`

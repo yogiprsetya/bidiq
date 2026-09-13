@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { getErrorMessage, httpClient } from '~/config/http-client';
 import type { Cv, Profile } from '~/db/schema';
+import { buildGenerateCvPrompt } from './generate-cv-prompt';
 
 const cvGeneratedContentSchema = z.object({
   summary: z.string().min(1).max(5000),
@@ -42,79 +43,29 @@ const getLlmConfig = (): { apiKey: string; baseUrl: string; model: string } => {
 const schemaLlmResponse =
   '{ summary: string, experience: [{ company, title, start, end?, bullets: string[] }], education: {campus: string, city: string, jurusan: string, date: string }, skills: string[] }';
 
-const buildPrompt = (profile: Profile | null, cv: Cv): string => {
-  if (!profile) return 'Profil kandidat: (belum diisi)';
+const unwrapGeneratedJson = (json: unknown): unknown => {
+  if (json == null || typeof json !== 'object' || Array.isArray(json)) return json;
 
-  const profilePart = [
-    `Nama: ${profile.fullName ?? ''}`,
-    `Headline: ${profile.headline ?? ''}`,
-    `Ringkasan: ${profile.summary ?? ''}`,
-    `Pengalaman: ${JSON.stringify(profile.experience ?? [])}`,
-    `Pendidikan: ${JSON.stringify(profile.education ?? [])}`,
-    `Skills: ${JSON.stringify(profile.skills ?? [])}`,
-    `Kontak: ${JSON.stringify(profile.contact ?? {})}`,
-  ].join('\n');
+  const obj = json as Record<string, unknown>;
+  const candidates = [obj.resume, obj.data, obj.result, obj.cv, obj.content];
 
-  //   return [
-  //   'Buat konten CV yang dipersonalisasi untuk lamaran berikut.',
-  //   'Kembalikan HANYA JSON valid tanpa markdown, tanpa penjelasan.',
-  //   'Skema: { summary: string, experience: [{ company, title, start, end?, bullets: string[] }], skills: string[] }.',
-  //   'Aturan: summary harus ringkas dan tailored ke job requirement. experience bullets harus relevan dengan requirement. skills harus subset yang relevan.',
-  //   '',
-  //   profilePart,
-  //   '',
-  //   `Lowongan: ${cv.jobTitle} di ${cv.company}`,
-  //   `Link: ${cv.jobLink ?? '-'}`,
-  //   `Requirement: ${cv.jobRequirement}`,
-  // ].join('\n');
+  for (const candidate of candidates) {
+    if (candidate != null && typeof candidate === 'object' && !Array.isArray(candidate)) {
+      const inner = candidate as Record<string, unknown>;
 
-  return `
-    Act as a senior hiring manager and professional resume writer with 15+ years of experience recruiting for [INDUSTRY/FIELD].
+      if (typeof inner.summary === 'string' && inner.summary.trim() !== '') return candidate;
+    }
+  }
 
-    I want you to create a tailored resume for this role:
-
-    JOB TITLE: ${cv.jobTitle} at ${cv.company}
-    JOB DESCRIPTION: ${cv.jobRequirement}
-
-    MY PROFILE:
-    ${profilePart}
-
-    Follow this process step by step:
-
-    STEP 1 — Analyze the Job
-    - Extract the top 5-7 hard skills, soft skills, and qualifications this role prioritizes.
-    - Identify likely ATS keywords (exact phrases from the job description).
-    - Infer what pain points/goals the hiring manager is trying to solve by hiring for this role.
-
-    STEP 2 — Map My Profile to the Role
-    - Go through my profile and identify which experiences/achievements best match each priority from Step 1.
-    - Flag any gaps between my profile and the job requirements (be honest, don't fabricate).
-
-    STEP 3 — Write the Resume
-    - Write a resume using ONLY factual information from my profile — do not invent numbers, titles, or achievements.
-    - Use strong action verbs and quantify results wherever the profile provides data (%, $, time saved, scale, etc.).
-    - Prioritize bullet points that align with Step 1's priorities; reorder/emphasize accordingly.
-    - Include: professional summary (3-4 lines tailored to this role), skills section (mirroring job description keywords), work experience (reverse chronological, 3-5 bullets per role), education, and relevant certifications.
-    - Keep it to 1 page for <10 years experience, max 2 pages otherwise.
-    - Write in [ENGLISH — sesuaikan].
-
-    STEP 4 — Critique as a Recruiter
-    - Review the draft resume as if you're screening 100 resumes in 6 seconds each.
-    - Identify: weak/generic bullet points, missing keywords, unclear achievements, formatting issues, anything that would cause instant rejection.
-    - Rewrite the weak sections with improvements.
-
-    STEP 5 — Output
-    Give me:
-    1. The final tailored resume (clean, ready to use)
-    2. A short list of gaps I should address or clarify with real data
-    3. Skema: ${schemaLlmResponse}
-  `;
+  return json;
 };
 
 const sanitizeGeneratedJson = (json: unknown): unknown => {
-  if (json == null || typeof json !== 'object') return json;
+  const unwrapped = unwrapGeneratedJson(json);
 
-  const obj = json as Record<string, unknown>;
+  if (unwrapped == null || typeof unwrapped !== 'object') return unwrapped;
+
+  const obj = unwrapped as Record<string, unknown>;
 
   if (typeof obj.summary !== 'string') obj.summary = String(obj.summary ?? '').trim();
   else obj.summary = obj.summary.trim();
@@ -181,8 +132,6 @@ const parseLlmContent = (content: string | undefined): CvGeneratedContent => {
   }
 
   const sanitized = sanitizeGeneratedJson(json);
-  console.log(json);
-
   const parsed = cvGeneratedContentSchema.safeParse(sanitized);
 
   if (!parsed.success) throw new Error('Gagal generate CV: hasil LLM tidak sesuai skema');
@@ -210,7 +159,14 @@ export const generateCvContent = async (input: {
             role: 'system',
             content: `Output must be parseable by JSON.parse() with zero modification, Schema: ${schemaLlmResponse}`,
           },
-          { role: 'user', content: buildPrompt(input.profile, input.cv) },
+          {
+            role: 'user',
+            content: buildGenerateCvPrompt({
+              profile: input.profile,
+              cv: input.cv,
+              schemaHint: schemaLlmResponse,
+            }),
+          },
         ],
       },
       {
