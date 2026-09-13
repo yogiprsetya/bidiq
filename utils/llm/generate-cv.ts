@@ -39,6 +39,9 @@ const getLlmConfig = (): { apiKey: string; baseUrl: string; model: string } => {
   return { apiKey, baseUrl, model };
 };
 
+const schemaLlmResponse =
+  '{ summary: string, experience: [{ company, title, start, end?, bullets: string[] }], education: {campus: string, city: string, jurusan: string, date: string }, skills: string[] }';
+
 const buildPrompt = (profile: Profile | null, cv: Cv): string => {
   if (!profile) return 'Profil kandidat: (belum diisi)';
 
@@ -104,7 +107,7 @@ const buildPrompt = (profile: Profile | null, cv: Cv): string => {
     Give me:
     1. The final tailored resume (clean, ready to use)
     2. A short list of gaps I should address or clarify with real data
-    3. Skema: { summary: string, experience: [{ company, title, start, end?, bullets: string[] }], education: {campus: string, city: string, jurusan: string, date: string }, skills: string[] }.
+    3. Skema: ${schemaLlmResponse}
   `;
 };
 
@@ -178,6 +181,8 @@ const parseLlmContent = (content: string | undefined): CvGeneratedContent => {
   }
 
   const sanitized = sanitizeGeneratedJson(json);
+  console.log(json);
+
   const parsed = cvGeneratedContentSchema.safeParse(sanitized);
 
   if (!parsed.success) throw new Error('Gagal generate CV: hasil LLM tidak sesuai skema');
@@ -201,7 +206,10 @@ export const generateCvContent = async (input: {
         temperature: 0.2,
         response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: 'Output must be parseable by JSON.parse() with zero modification.' },
+          {
+            role: 'system',
+            content: `Output must be parseable by JSON.parse() with zero modification, Schema: ${schemaLlmResponse}`,
+          },
           { role: 'user', content: buildPrompt(input.profile, input.cv) },
         ],
       },

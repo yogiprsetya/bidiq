@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Toaster } from '~/components/ui/toast';
 
 const useCvMock = vi.fn();
 const generateCvMock = vi.fn();
@@ -29,6 +30,13 @@ vi.mock('next/navigation', () => ({
 }));
 
 const DetailPage = (await import('./page')).default;
+
+const renderPage = () =>
+  render(
+    <Toaster>
+      <DetailPage />
+    </Toaster>
+  );
 
 const CV_ID = '33333333-3333-4333-8333-333333333333';
 
@@ -111,7 +119,7 @@ describe('CvDetailPage', () => {
     const user = userEvent.setup();
     useCreditMock.mockReturnValue({ balance: 0, isLoading: false });
 
-    render(<DetailPage />);
+    renderPage();
 
     await user.click(screen.getByRole('button', { name: /generate/i }));
 
@@ -159,7 +167,7 @@ describe('CvDetailPage', () => {
     const user = userEvent.setup();
     generateCvMock.mockResolvedValueOnce({ success: false, error: 'Insufficient credit' });
 
-    render(<DetailPage />);
+    renderPage();
 
     await user.click(screen.getByRole('button', { name: /generate/i }));
 

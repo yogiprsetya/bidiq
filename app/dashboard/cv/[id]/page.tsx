@@ -13,7 +13,7 @@ import { Button, buttonVariants } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import type { CvGeneratedContentParsed, CvStatus } from '~/schema';
-import { toast } from 'sonner';
+import { toast } from '~/components/ui/toast';
 import { cn } from '~/utils/css';
 
 const CvDetailPage = () => {
@@ -29,7 +29,7 @@ const CvDetailPage = () => {
       <div
         data-testid="cv-detail-loading"
         aria-label="Memuat detail CV"
-        className="mx-auto w-full max-w-3xl space-y-6"
+        className="mx-auto w-full max-w-4xl space-y-6"
       >
         <Skeleton className="h-9 w-40" />
         <Skeleton className="h-9 w-2/3" />
@@ -42,7 +42,7 @@ const CvDetailPage = () => {
 
   if (error || !cv) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-6">
+      <div className="mx-auto w-full max-w-4xl space-y-6">
         <Link
           href="/dashboard/cv"
           className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit' })}
@@ -69,7 +69,7 @@ const CvDetailPage = () => {
 
   const handleGenerate = async () => {
     if (!creditLoading && balance < 1) {
-      toast.error('Credit habis - topup dulu sebelum generate.');
+      toast.add({ title: 'Credit habis - topup dulu sebelum generate.', type: 'error' });
       return;
     }
 
@@ -79,14 +79,14 @@ const CvDetailPage = () => {
       const result = await generateCv(cv.id);
 
       if (!result.success) {
-        toast.error(result.error);
+        toast.add({ title: result.error, type: 'error' });
         return;
       }
 
-      toast.success('Berhasil generate', { dismissible: true, duration: 5000 });
+      toast.add({ title: 'Berhasil generate', type: 'success', timeout: 5000 });
       await mutate();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal generate CV');
+      toast.add({ title: err instanceof Error ? err.message : 'Gagal generate CV', type: 'error' });
     } finally {
       setIsGenerating(false);
     }
@@ -99,15 +99,15 @@ const CvDetailPage = () => {
       const result = await saveCvContent(cv.id, content);
 
       if (!result.success) {
-        toast.error(result.error);
+        toast.add({ title: result.error, type: 'error' });
 
         return;
       }
 
-      toast.success('Perubahan tersimpan');
+      toast.add({ title: 'Perubahan tersimpan', type: 'success' });
       await mutate();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan CV');
+      toast.add({ title: err instanceof Error ? err.message : 'Gagal menyimpan CV', type: 'error' });
     } finally {
       setIsSaving(false);
     }
