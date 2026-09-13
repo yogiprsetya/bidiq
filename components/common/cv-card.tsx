@@ -8,7 +8,9 @@ import type { Cv } from '~/db/schema';
 import { cvStatusEnum, type CvStatus } from '~/schema';
 import { buttonVariants } from '../ui/button';
 
-export const STATUS_OPTIONS: CvStatus[] = cvStatusEnum.options.filter((status) => status !== 'generated');
+export const STATUS_OPTIONS: CvStatus[] = cvStatusEnum.options.filter(
+  (status) => status !== 'generated' && status !== 'draft'
+);
 
 export const STATUS_BADGE_VARIANT: Record<CvStatus, 'secondary' | 'info' | 'default' | 'destructive' | 'outline'> =
   {
@@ -80,11 +82,11 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
         ) : null}
 
         {isDraft ? (
-          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ size: 'sm' })}>
+          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
             Generate
           </Link>
         ) : (
-          <Link href={`/api/cv/${cv.id}/pdf`} className={buttonVariants({ size: 'sm' })}>
+          <Link href={`/api/cv/${cv.id}/pdf`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
             Download PDF
           </Link>
         )}

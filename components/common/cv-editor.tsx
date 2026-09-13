@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CircleAlert, Save } from 'lucide-react';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Input } from '~/components/ui/input';
@@ -51,14 +52,17 @@ export const CvEditor = ({ value, onSave, isSaving = false }: CvEditorProps) => 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Hasil Generate</CardTitle>
+        <CardTitle>Hasil generate</CardTitle>
 
-        <CardDescription>Edit ringkasan dan skills sebelum simpan.</CardDescription>
+        <CardDescription>
+          Edit ringkasan dan skills sebelum simpan. Pengalaman diambil dari profil kamu.
+        </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <div>
+      <CardContent className="space-y-6">
+        <div className="space-y-2">
           <Label htmlFor="cv-summary">Ringkasan</Label>
+
           <Textarea
             id="cv-summary"
             rows={5}
@@ -67,14 +71,17 @@ export const CvEditor = ({ value, onSave, isSaving = false }: CvEditorProps) => 
           />
         </div>
 
-        <div>
+        <div className="space-y-2">
           <Label htmlFor="cv-skills">Skills</Label>
+
           <Input
             id="cv-skills"
             value={skills}
             placeholder="React, TypeScript"
             onChange={(event) => setSkills(event.target.value)}
           />
+
+          <p className="text-muted-foreground text-xs">Pisahkan tiap skill dengan koma.</p>
         </div>
 
         <div className="space-y-3">
@@ -84,7 +91,7 @@ export const CvEditor = ({ value, onSave, isSaving = false }: CvEditorProps) => 
             <p className="text-muted-foreground text-sm">Belum ada pengalaman hasil generate.</p>
           ) : (
             (value.experience ?? []).map((exp, index) => (
-              <div key={`${exp.company}-${exp.title}-${index}`} className="rounded-lg border p-4">
+              <div key={`${exp.company}-${exp.title}-${index}`} className="bg-secondary/50 rounded-2xl p-4">
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Input aria-label="Perusahaan" value={exp.company} readOnly />
                   <Input aria-label="Jabatan" value={exp.title} readOnly />
@@ -103,13 +110,18 @@ export const CvEditor = ({ value, onSave, isSaving = false }: CvEditorProps) => 
         </div>
 
         {error ? (
-          <p role="alert" className="text-destructive text-sm">
+          <p
+            role="alert"
+            className="bg-destructive/10 text-destructive flex items-start gap-2 rounded-2xl px-4 py-3 text-sm"
+          >
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {error}
           </p>
         ) : null}
 
-        <Button type="button" disabled={isSaving} onClick={handleSave}>
-          {isSaving ? 'Menyimpan...' : 'Simpan'}
+        <Button type="button" disabled={isSaving} onClick={handleSave} className="min-h-11">
+          <Save aria-hidden="true" />
+          {isSaving ? 'Menyimpan...' : 'Simpan perubahan'}
         </Button>
       </CardContent>
     </Card>

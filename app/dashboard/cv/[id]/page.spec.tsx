@@ -149,7 +149,7 @@ describe('CvDetailPage', () => {
     const summary = screen.getByLabelText(/ringkasan/i);
     await user.clear(summary);
     await user.type(summary, 'Updated summary');
-    await user.click(screen.getByRole('button', { name: /^simpan$/i }));
+    await user.click(screen.getByRole('button', { name: /simpan perubahan/i }));
 
     await waitFor(() => expect(saveCvContentMock).toHaveBeenCalled());
     expect(mutate).toHaveBeenCalled();
