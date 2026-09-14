@@ -49,7 +49,7 @@ export const buildGenerateCvPrompt: GenerateCvPromptBuilder = ({ profile, cv, sc
     - Write a resume using ONLY factual information from my profile — do not invent numbers, titles, or achievements.
     - Use strong action verbs and quantify results wherever the profile provides data (%, $, time saved, scale, etc.).
     - Prioritize bullet points that align with Step 1's priorities; reorder/emphasize accordingly.
-    - Include: professional summary (3-4 lines tailored to this role), skills section (mirroring job description keywords), work experience (reverse chronological, 3-5 bullets per role), education, and relevant certifications.
+    - Include: professional summary (MAX 55 words tailored to this role), skills section (mirroring job description keywords), work experience (reverse chronological, 3-5 bullets per role), education, and relevant certifications.
     - Keep it to 1 page for <10 years experience, max 2 pages otherwise.
     - Write in [ENGLISH — sesuaikan].
 

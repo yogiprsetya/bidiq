@@ -40,8 +40,13 @@ const getLlmConfig = (): { apiKey: string; baseUrl: string; model: string } => {
   return { apiKey, baseUrl, model };
 };
 
-const schemaLlmResponse =
-  '{ summary: string, experience: [{ company, title, start, end?, bullets: string[] }], education: {campus: string, city: string, jurusan: string, date: string }, skills: string[] }';
+const schemaLlmResponse = `
+  {
+    summary: string (MAX 55 words),
+    experience: [{ company, title, start, end?, bullets: string[] (max 3 point 500 character per point) }],
+    education: {campus: string, city: string, jurusan: string, date: string }, skills: string[]
+  }
+`;
 
 const unwrapGeneratedJson = (json: unknown): unknown => {
   if (json == null || typeof json !== 'object' || Array.isArray(json)) return json;
@@ -133,6 +138,7 @@ const parseLlmContent = (content: string | undefined): CvGeneratedContent => {
 
   const sanitized = sanitizeGeneratedJson(json);
   const parsed = cvGeneratedContentSchema.safeParse(sanitized);
+  console.log(sanitized);
 
   if (!parsed.success) throw new Error('Gagal generate CV: hasil LLM tidak sesuai skema');
 
