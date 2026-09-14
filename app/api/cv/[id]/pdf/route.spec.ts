@@ -13,7 +13,7 @@ vi.mock('~/config/db', () => ({
   db: dbMock,
 }));
 
-const { GET } = await import('./route');
+const { GET, buildCvPdf } = await import('./route');
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const OTHER_USER_ID = '22222222-2222-4222-8222-222222222222';
@@ -121,5 +121,102 @@ describe('GET /api/cv/:id/pdf', () => {
 
     expect(text.startsWith('%PDF')).toBe(true);
     expect(text).toContain('Frontend Engineer');
+  });
+});
+
+describe('buildCvPdf', () => {
+  const longSummary =
+    'Frontend engineer with 3y React experience building scalable design systems, ' +
+    'accessible components, and performance-tuned dashboards for high-traffic products.';
+
+  const longBullet =
+    'Led migration of a legacy jQuery codebase to React 19 with TypeScript, ' +
+    'reducing bundle size by 42% and improving Lighthouse scores across the board.';
+
+  const content = {
+    summary: longSummary,
+    experience: [
+      {
+        company: 'Acme',
+        title: 'Frontend Engineer',
+        start: '2022-01',
+        end: 'Present',
+        bullets: [longBullet, 'Built X'],
+      },
+    ],
+    skills: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'Vitest', 'Node.js'],
+  };
+
+  const decodeStream = (pdf: Uint8Array): string => {
+    const raw = new TextDecoder('latin1').decode(pdf);
+    const match = raw.match(/stream\n([\s\S]*?)\nendstream/);
+
+    return match ? match[1] : '';
+  };
+
+  it('renders summary, experience, and skills sections', () => {
+    const pdf = buildCvPdf({ jobTitle: 'Frontend Engineer', company: 'Acme', content });
+    const stream = decodeStream(pdf);
+
+    expect(stream).toContain('SUMMARY');
+    expect(stream).toContain('EXPERIENCE');
+    expect(stream).toContain('SKILLS');
+    expect(stream).toContain('Frontend Engineer');
+    expect(stream).toContain('Acme');
+    expect(stream).toContain('2022-01 \\226 Present');
+  });
+
+  it('draws a bullet circle for each experience bullet', () => {
+    const pdf = buildCvPdf({ jobTitle: 'Frontend Engineer', company: 'Acme', content });
+    const stream = decodeStream(pdf);
+
+    const bulletOps = stream.split('\n').filter((line) => line.includes(' c ') && line.includes('f 0 G'));
+
+    expect(bulletOps.length).toBe(2);
+  });
+
+  it('wraps long text within the right margin', () => {
+    const pdf = buildCvPdf({ jobTitle: 'Frontend Engineer', company: 'Acme', content });
+    const stream = decodeStream(pdf);
+
+    const textOps = stream.match(/\((.*?)\) Tj/g) ?? [];
+    const wideLines = textOps.filter((op) => op.length > 115);
+
+    expect(wideLines.length).toBe(0);
+  });
+
+  it('renders profile name, headline, contact, and education when provided', () => {
+    const pdf = buildCvPdf({
+      jobTitle: 'Frontend Engineer',
+      company: 'Acme',
+      content,
+      profile: {
+        fullName: 'Budi Santoso',
+        headline: 'Frontend Engineer',
+        contact: {
+          email: 'budi@example.com',
+          phone: '+62 812-3456-7890',
+          location: 'Jakarta',
+          links: ['https://github.com/budi'],
+        },
+        education: [{ school: 'Universitas Indonesia', degree: 'BSc Computer Science', start: '2015' }],
+      },
+    });
+
+    const stream = decodeStream(pdf);
+
+    expect(stream).toContain('Budi Santoso');
+    expect(stream).toContain('budi@example.com \\267 +62 812-3456-7890 \\267 Jakarta \\267 github.com/budi');
+    expect(stream).toContain('EDUCATION');
+    expect(stream).toContain('BSc Computer Science');
+    expect(stream).toContain('Universitas Indonesia');
+  });
+
+  it('falls back to Curriculum Vitae when profile name is empty', () => {
+    const pdf = buildCvPdf({ jobTitle: 'Frontend Engineer', company: 'Acme', content });
+
+    const stream = decodeStream(pdf);
+
+    expect(stream).toContain('Curriculum Vitae');
   });
 });
