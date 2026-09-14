@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import { Badge } from '~/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select';
@@ -38,9 +39,12 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
   };
 
   return (
-    <Card data-testid={`recent-cv-${cv.id}`} className="grid grid-cols-2 justify-between">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-3">
+    <Card
+      data-testid={`recent-cv-${cv.id}`}
+      className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <CardHeader className="flex-1">
+        <CardTitle className="flex flex-wrap items-center gap-2">
           {cv.jobTitle}
 
           <Badge
@@ -52,22 +56,28 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
           </Badge>
         </CardTitle>
 
-        <CardDescription>
-          {cv.company}{' '}
+        <CardDescription className="flex items-center gap-1.5">
+          <span>{cv.company}</span>
+
           {cv.jobLink && (
-            <>
-              <Link href={cv.jobLink} target="_blank" className={buttonVariants({ variant: 'link', size: 'sm' })}>
-                Link
-              </Link>
-            </>
+            <Link
+              href={cv.jobLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Lihat lowongan ${cv.jobTitle}`}
+              title={`Lihat lowongan ${cv.jobTitle}`}
+              className={buttonVariants({ variant: 'link', size: 'icon-xs', className: 'px-1' })}
+            >
+              <ExternalLink aria-hidden="true" />
+            </Link>
           )}
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="flex items-center justify-end gap-3">
+      <CardContent className="flex flex-wrap items-end gap-2 sm:justify-end">
         {showStatusSelect ? (
           <Select value={cv.status} onValueChange={handleStatusChange} disabled={isDraft}>
-            <SelectTrigger size="sm" aria-label={`Ubah status ${cv.jobTitle}`} className="w-36">
+            <SelectTrigger size="xs" aria-label={`Ubah status ${cv.jobTitle}`} className="w-36">
               <SelectValue className="capitalize" />
             </SelectTrigger>
 
@@ -82,13 +92,19 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
         ) : null}
 
         {isDraft ? (
-          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ size: 'sm' })}>
             Generate
           </Link>
         ) : (
-          <Link href={`/api/cv/${cv.id}/pdf`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
-            Download PDF
-          </Link>
+          <>
+            <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ variant: 'outline', size: 'xs' })}>
+              Detail
+            </Link>
+
+            <Link href={`/api/cv/${cv.id}/pdf`} className={buttonVariants({ variant: 'secondary', size: 'xs' })}>
+              Download PDF
+            </Link>
+          </>
         )}
       </CardContent>
     </Card>
