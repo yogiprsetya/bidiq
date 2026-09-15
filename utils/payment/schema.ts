@@ -15,19 +15,94 @@ export const TOPUP_PACKAGES = {
   senior: { credits: 30, amountIdr: 90000, label: 'Senior' },
 } as const;
 
-export const webhookEventSchema = z.object({
-  event_type: z.enum(['payment.completed', 'payment.failed', 'payment.expired', 'payment.test']),
-  data: z.object({
-    payment_id: z.string().min(1),
+// Pinned to `.docs/knowledge/payment-gateway.md` §4: the gateway only sends
+// `payment.completed` for successful payments, with `data.status: "completed"`.
+// Do not add aliases without a documented source — every entry here widens the
+// set of payloads that trigger crediting.
+const COMPLETED_EVENTS = ['payment.completed'];
+
+const COMPLETED_STATUSES = ['completed'];
+
+const TEST_EVENTS = ['payment.test', 'test', 'ping'];
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const pickFirst = (...values: unknown[]): unknown => values.find((v) => v !== undefined && v !== null && v !== '');
+
+const findEventType = (body: Record<string, unknown>): unknown => {
+  const rawData = isRecord(body.data) ? body.data : null;
+
+  return pickFirst(body.event_type, body.type, body.event, rawData?.event_type);
+};
+
+const toCanonicalWebhook = (body: unknown): unknown => {
+  if (!isRecord(body)) return body;
+
+  const rawData = isRecord(body.data) ? body.data : body;
+
+  const eventType = findEventType(body) ?? 'payment.unknown';
+
+  const data = {
+    ...rawData,
+    payment_id: pickFirst(rawData.payment_id, rawData.paymentId, rawData.paymentID, rawData.id),
+    order_id: pickFirst(
+      rawData.order_id,
+      rawData.orderId,
+      rawData.orderID,
+      rawData.invoice_id,
+      rawData.invoiceId,
+      body.order_id,
+      body.orderId
+    ),
+    amount: pickFirst(rawData.amount, rawData.total, rawData.gross_amount),
+    status: pickFirst(rawData.status, rawData.payment_status, rawData.transaction_status, body.status),
+    payment_method: pickFirst(rawData.payment_method, rawData.paymentMethod, rawData.method),
+    completed_at: pickFirst(rawData.completed_at, rawData.completedAt, rawData.paid_at, rawData.paidAt),
+  };
+
+  return { ...body, event_type: eventType, data };
+};
+
+export const webhookDataSchema = z
+  .object({
+    payment_id: z.string().min(1).optional(),
     order_id: z.string().min(1),
-    amount: z.number().int().positive(),
-    fee: z.number().int().nonnegative().optional(),
-    net_amount: z.number().int().nonnegative().optional(),
+    amount: z.coerce.number().int().positive().optional(),
+    fee: z.coerce.number().int().nonnegative().optional(),
+    net_amount: z.coerce.number().int().nonnegative().optional(),
     status: z.string().min(1),
     payment_method: z.string().min(1).optional(),
-    completed_at: z.string().datetime().optional(),
-  }),
-});
+    completed_at: z.string().optional(),
+  })
+  .passthrough();
+
+export const extractEventType = (body: unknown): string | null => {
+  if (!isRecord(body)) return null;
+
+  const candidate = findEventType(body);
+
+  return typeof candidate === 'string' && candidate.length > 0 ? candidate : null;
+};
+
+export const webhookEventSchema = z.preprocess(
+  toCanonicalWebhook,
+  z
+    .object({
+      event_type: z.string().min(1),
+      data: webhookDataSchema,
+    })
+    .passthrough()
+);
+
+export const isTestEvent = (eventType: string | null | undefined): boolean =>
+  typeof eventType === 'string' && TEST_EVENTS.includes(eventType.toLowerCase());
+
+export const isCompletedEvent = (eventType: string, status: string): boolean => {
+  if (!COMPLETED_EVENTS.includes(eventType.toLowerCase())) return false;
+
+  return COMPLETED_STATUSES.includes(status.toLowerCase());
+};
 
 export type TopupMethod = z.infer<typeof topupMethodEnum>;
 export type TopupPackageId = z.infer<typeof topupPackageEnum>;

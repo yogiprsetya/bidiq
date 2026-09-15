@@ -1,10 +1,25 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
+// Svix signs a timestamp alongside the body, so an old signature stays valid forever
+// unless the receiver rejects it. Bounding the age is what stops a captured request
+// from being replayed later.
+const SIGNATURE_TOLERANCE_SECONDS = 5 * 60;
+
 export type WebhookHeaders = {
   svixId?: string | null;
   svixTimestamp?: string | null;
   svixSignature?: string | null;
   webhookToken?: string | null;
+};
+
+export const isFreshTimestamp = (timestamp: string | null | undefined, now = Date.now()): boolean => {
+  if (!timestamp) return false;
+
+  const seconds = Number(timestamp);
+
+  if (!Number.isFinite(seconds)) return false;
+
+  return Math.abs(now / 1000 - seconds) <= SIGNATURE_TOLERANCE_SECONDS;
 };
 
 export const verifyWebhookToken = (expected: string | undefined, received: string | null | undefined): boolean => {
@@ -62,9 +77,11 @@ export const verifyWebhookRequest = (
     token: process.env.SUMOPOD_WEBHOOK_TOKEN,
   }
 ): boolean => {
-  if (verifySvixSignature(env.secret, headers.svixId, headers.svixTimestamp, headers.svixSignature, rawBody)) {
-    return true;
-  }
+  const svixVerified =
+    isFreshTimestamp(headers.svixTimestamp) &&
+    verifySvixSignature(env.secret, headers.svixId, headers.svixTimestamp, headers.svixSignature, rawBody);
+
+  if (svixVerified) return true;
 
   return verifyWebhookToken(env.token, headers.webhookToken);
 };
