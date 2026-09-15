@@ -60,6 +60,10 @@ export const useProfile = () => {
 # Project Structure
 
 ```
+.docs/                  → Document related to product
+  knowledge/            → 3rd-party knowledge-base
+  plan.md
+  todo.md
 app/                    → Next.js App Router (routes, layouts)
   signin/               → Auth callback & signin
   dashboard/            → Area setelah login
