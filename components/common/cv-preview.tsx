@@ -1,9 +1,12 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Plus, X } from 'lucide-react';
 import type { Profile } from '~/db/schema';
 import type { CvGeneratedContentParsed } from '~/schema';
+import { cn } from '~/utils/css';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 
 type ExperienceItem = CvGeneratedContentParsed['experience'][number];
 type EducationItem = Profile['education'][number];
@@ -28,15 +31,75 @@ const EMPTY_PROFILE: Profile = {
 };
 
 const fieldClass =
-  'w-full bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-[#1868db]/30 rounded-sm';
+  'w-full bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-sm';
 
-const sectionTitleClass = 'text-[11px] font-bold tracking-[0.12em] text-[#292a2e] uppercase';
+const contactFieldClass =
+  'field-sizing-content w-auto max-w-full bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-sm';
 
-const addButtonClass =
-  'cv-no-print inline-flex min-h-9 items-center gap-1.5 rounded-full border border-dashed border-[#9ca3af] px-3 py-1.5 text-xs font-medium text-[#6c6f77] hover:border-[#1868db] hover:text-[#1868db]';
+const replaceAt = <T,>(list: T[], index: number, item: T): T[] => {
+  const next = [...list];
 
-const removeButtonClass =
-  'cv-no-print inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[#9ca3af] hover:bg-[#e9f2fe] hover:text-[#1868db]';
+  next[index] = item;
+
+  return next;
+};
+
+const removeAt = <T,>(list: T[], index: number): T[] => list.filter((_, i) => i !== index);
+
+const formatPeriod = (start?: string | null, end?: string | null): string =>
+  [start, end].filter(Boolean).join(' - ');
+
+const parsePeriod = (raw: string): { start: string; end?: string } => {
+  const [start = '', end] = raw.split('-').map((part) => part.trim());
+
+  return { start, end: end || undefined };
+};
+
+const autoSize = (value: string | null | undefined, min: number): number =>
+  Math.max((value?.length ?? 0) + 1, min);
+
+const SectionHeading = ({ title }: { title: string }) => (
+  <>
+    <h3 className="text-foreground text-xs font-bold tracking-widest uppercase">{title}</h3>
+    <div className="border-muted-foreground border-t" />
+  </>
+);
+
+const ContactSeparator = () => (
+  <span aria-hidden="true" className="text-muted-foreground font-bold select-none">
+    ·
+  </span>
+);
+
+const AddButton = ({
+  onClick,
+  className,
+  children,
+}: {
+  onClick: () => void;
+  className?: string;
+  children: ReactNode;
+}) => (
+  <Button variant="cv-add" className={cn('cv-no-print', className)} onClick={onClick}>
+    {children}
+  </Button>
+);
+
+const RemoveButton = ({
+  label,
+  onClick,
+  className,
+  iconClassName = 'size-3',
+}: {
+  label: string;
+  onClick: () => void;
+  className?: string;
+  iconClassName?: string;
+}) => (
+  <Button variant="cv-remove" className={cn('cv-no-print', className)} aria-label={label} onClick={onClick}>
+    <X className={iconClassName} aria-hidden="true" />
+  </Button>
+);
 
 export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPreviewProps) => {
   const prof = profile ?? EMPTY_PROFILE;
@@ -54,10 +117,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   const updateExperience = (index: number, experience: ExperienceItem) => {
-    const next = [...value.experience];
-
-    next[index] = experience;
-    onChange({ ...value, experience: next });
+    onChange({ ...value, experience: replaceAt(value.experience, index, experience) });
   };
 
   const addExperience = () => {
@@ -68,7 +128,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   const removeExperience = (index: number) => {
-    onChange({ ...value, experience: value.experience.filter((_, i) => i !== index) });
+    onChange({ ...value, experience: removeAt(value.experience, index) });
   };
 
   const updateBullet = (expIndex: number, bulletIndex: number, bullet: string) => {
@@ -76,10 +136,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
 
     if (!exp) return;
 
-    const bullets = [...(exp.bullets ?? [])];
-
-    bullets[bulletIndex] = bullet;
-    updateExperience(expIndex, { ...exp, bullets });
+    updateExperience(expIndex, { ...exp, bullets: replaceAt(exp.bullets ?? [], bulletIndex, bullet) });
   };
 
   const addBullet = (expIndex: number) => {
@@ -95,17 +152,11 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
 
     if (!exp) return;
 
-    updateExperience(expIndex, {
-      ...exp,
-      bullets: (exp.bullets ?? []).filter((_, i) => i !== bulletIndex),
-    });
+    updateExperience(expIndex, { ...exp, bullets: removeAt(exp.bullets ?? [], bulletIndex) });
   };
 
   const updateSkill = (index: number, skill: string) => {
-    const next = [...(value.skills ?? [])];
-
-    next[index] = skill;
-    onChange({ ...value, skills: next });
+    onChange({ ...value, skills: replaceAt(value.skills ?? [], index, skill) });
   };
 
   const addSkill = () => {
@@ -113,14 +164,11 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   const removeSkill = (index: number) => {
-    onChange({ ...value, skills: (value.skills ?? []).filter((_, i) => i !== index) });
+    onChange({ ...value, skills: removeAt(value.skills ?? [], index) });
   };
 
   const updateEducation = (index: number, education: EducationItem) => {
-    const next = [...prof.education];
-
-    next[index] = education;
-    updateProfile({ education: next });
+    updateProfile({ education: replaceAt(prof.education, index, education) });
   };
 
   const addEducation = () => {
@@ -128,14 +176,11 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   const removeEducation = (index: number) => {
-    updateProfile({ education: prof.education.filter((_, i) => i !== index) });
+    updateProfile({ education: removeAt(prof.education, index) });
   };
 
   const updateLink = (index: number, link: string) => {
-    const links = [...(prof.contact.links ?? [])];
-
-    links[index] = link;
-    updateContact({ links });
+    updateContact({ links: replaceAt(prof.contact.links ?? [], index, link) });
   };
 
   const addLink = () => {
@@ -143,20 +188,20 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   const removeLink = (index: number) => {
-    updateContact({ links: (prof.contact.links ?? []).filter((_, i) => i !== index) });
+    updateContact({ links: removeAt(prof.contact.links ?? [], index) });
   };
 
   return (
-    <div data-testid="cv-preview" className="cv-preview mx-auto w-full">
-      <div className="space-y-5 p-8">
-        <section className="space-y-1">
+    <div data-testid="cv-preview" className="cv-preview mx-auto w-full max-w-full min-w-0">
+      <div className="space-y-4 p-6">
+        <section>
           <input
             aria-label="Nama lengkap"
             data-cv-field="full-name"
             placeholder="Your Name"
             value={prof.fullName ?? ''}
             onChange={(event) => updateProfile({ fullName: event.target.value })}
-            className={`${fieldClass} text-center text-[26px] leading-tight font-bold`}
+            className={cn(fieldClass, 'text-xl font-bold')}
           />
 
           <input
@@ -165,115 +210,121 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
             placeholder="Your professional title"
             value={prof.headline ?? ''}
             onChange={(event) => updateProfile({ headline: event.target.value })}
-            className={`${fieldClass} text-center text-sm text-[#6c6f77]`}
+            className={cn(fieldClass, 'text-muted-foreground text-sm')}
           />
 
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-1 text-xs">
+          <p data-testid="cv-contact-print" className="hidden text-xs print:block">
+            {[prof.contact.email, prof.contact.phone, prof.contact.location, ...(prof.contact.links ?? [])]
+              .map((part) => part?.trim())
+              .filter(Boolean)
+              .join('   ·   ')}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs print:hidden">
             <input
               aria-label="Email"
               data-cv-field="contact-email"
               placeholder="email@example.com"
               value={prof.contact.email ?? ''}
+              size={autoSize(prof.contact.email, 17)}
               onChange={(event) => updateContact({ email: event.target.value })}
-              className="w-44 bg-transparent text-center outline-none focus-visible:ring-2 focus-visible:ring-[#1868db]/30"
+              className={contactFieldClass}
             />
+
+            <ContactSeparator />
 
             <input
               aria-label="Telepon"
               data-cv-field="contact-phone"
               placeholder="(555) 555-5555"
               value={prof.contact.phone ?? ''}
+              size={autoSize(prof.contact.phone, 14)}
               onChange={(event) => updateContact({ phone: event.target.value })}
-              className="w-32 bg-transparent text-center outline-none focus-visible:ring-2 focus-visible:ring-[#1868db]/30"
+              className={contactFieldClass}
             />
+
+            <ContactSeparator />
 
             <input
               aria-label="Lokasi"
               data-cv-field="contact-location"
               placeholder="City, State"
               value={prof.contact.location ?? ''}
+              size={autoSize(prof.contact.location, 11)}
               onChange={(event) => updateContact({ location: event.target.value })}
-              className="w-32 bg-transparent text-center outline-none focus-visible:ring-2 focus-visible:ring-[#1868db]/30"
+              className={contactFieldClass}
             />
 
             {(prof.contact.links ?? []).map((link, index) => (
-              <span key={index} className="inline-flex items-center gap-1">
+              <span key={index} className="inline-flex max-w-full items-center gap-1">
+                <ContactSeparator />
+
                 <input
                   aria-label={`Tautan ${index + 1}`}
                   data-cv-field={`contact-link-${index}`}
                   placeholder={index === 0 ? 'yoursite.com' : 'linkedin.com/in/you'}
                   value={link}
+                  size={autoSize(link, index === 0 ? 12 : 19)}
                   onChange={(event) => updateLink(index, event.target.value)}
-                  className="w-36 bg-transparent text-center outline-none focus-visible:ring-2 focus-visible:ring-[#1868db]/30"
+                  className={contactFieldClass}
                 />
 
-                <button
-                  type="button"
-                  aria-label={`Hapus tautan ${index + 1}`}
-                  onClick={() => removeLink(index)}
-                  className={removeButtonClass}
-                >
-                  <X className="size-3" aria-hidden="true" />
-                </button>
+                <RemoveButton label={`Hapus tautan ${index + 1}`} onClick={() => removeLink(index)} />
               </span>
             ))}
 
-            <button type="button" onClick={addLink} className={`${addButtonClass} !min-h-7 !px-2 !py-0.5`}>
+            <AddButton onClick={addLink} className="min-h-6 px-2 py-0.5">
               <Plus className="size-3" aria-hidden="true" />
               Link
-            </button>
+            </AddButton>
           </div>
         </section>
 
-        <section className="space-y-2">
-          <h3 className={sectionTitleClass}>Summary</h3>
-
-          <div className="h-px bg-[#9ca3af]" />
+        <section className="space-y-1">
+          <SectionHeading title="Summary" />
 
           <textarea
             aria-label="Ringkasan"
             data-cv-field="summary"
-            placeholder="A 2–3 sentence professional summary highlighting your experience and strengths."
+            placeholder="A 2-3 sentence professional summary highlighting your experience and strengths."
             rows={3}
             value={value.summary}
             onChange={(event) => updateSummary(event.target.value)}
-            className={`${fieldClass} resize-none text-sm leading-relaxed`}
+            className={cn(fieldClass, 'resize-none text-sm')}
           />
         </section>
 
-        <section className="space-y-2">
-          <h3 className={sectionTitleClass}>Experience</h3>
-
-          <div className="h-px bg-[#9ca3af]" />
+        <section className="space-y-1">
+          <SectionHeading title="Experience" />
 
           {value.experience.length === 0 ? (
             <p className="text-muted-foreground text-sm">Belum ada pengalaman.</p>
           ) : (
             <div className="space-y-4">
               {value.experience.map((exp, index) => (
-                <div key={`${exp.company}-${exp.title}-${index}`} className="space-y-1.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="grid grow grid-cols-2 gap-2">
+                <div key={`${exp.company}-${exp.title}-${index}`} className="min-w-0 space-y-1.5">
+                  <div className="flex min-w-0 items-start justify-between gap-2">
+                    <div className="grid min-w-0 grow grid-cols-2 gap-1">
                       <input
                         aria-label={`Jabatan ${index + 1}`}
                         data-cv-field={`exp-title-${index}`}
                         placeholder="Job title"
                         value={exp.title}
                         onChange={(event) => updateExperience(index, { ...exp, title: event.target.value })}
-                        className={`${fieldClass} text-sm font-bold`}
+                        className={cn(fieldClass, 'text-sm font-bold')}
                       />
 
                       <input
                         aria-label={`Periode ${index + 1}`}
                         data-cv-field={`exp-period-${index}`}
-                        placeholder="2020 – Present"
-                        value={[exp.start, exp.end].filter(Boolean).join(' – ')}
+                        placeholder="2020 - Present"
+                        value={formatPeriod(exp.start, exp.end)}
                         onChange={(event) => {
-                          const [start, end] = event.target.value.split('–').map((part) => part.trim());
+                          const { start, end } = parsePeriod(event.target.value);
 
                           updateExperience(index, { ...exp, start: start || exp.start, end });
                         }}
-                        className={`${fieldClass} text-right text-xs text-[#6c6f77]`}
+                        className={cn(fieldClass, 'text-muted-foreground text-right text-xs')}
                       />
 
                       <input
@@ -282,7 +333,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                         placeholder="Company"
                         value={exp.company}
                         onChange={(event) => updateExperience(index, { ...exp, company: event.target.value })}
-                        className={`${fieldClass} text-sm font-semibold`}
+                        className={cn(fieldClass, 'text-muted-foreground text-sm')}
                       />
 
                       <input
@@ -290,68 +341,58 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                         data-cv-field={`exp-location-${index}`}
                         placeholder="City, State"
                         defaultValue=""
-                        className={`${fieldClass} text-right text-xs text-[#6c6f77]`}
+                        className={cn(fieldClass, 'text-muted-foreground text-right text-xs')}
                       />
                     </div>
 
-                    <button
-                      type="button"
-                      aria-label={`Hapus pengalaman ${index + 1}`}
+                    <RemoveButton
+                      label={`Hapus pengalaman ${index + 1}`}
                       onClick={() => removeExperience(index)}
-                      className={removeButtonClass}
-                    >
-                      <X className="size-3.5" aria-hidden="true" />
-                    </button>
+                      iconClassName="size-3.5"
+                    />
                   </div>
 
-                  <ul className="space-y-1.5">
+                  <ul className="list-disc space-y-1 pl-4 print:space-y-0">
                     {(exp.bullets ?? []).map((bullet, bulletIndex) => (
-                      <li key={bulletIndex} className="flex items-start gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#292a2e]"
-                        />
+                      <li key={bulletIndex} className="min-w-0 text-sm">
+                        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-1">
+                          <textarea
+                            aria-label={`Poin ${bulletIndex + 1} pengalaman ${index + 1}`}
+                            data-cv-field={`exp-bullet-${index}-${bulletIndex}`}
+                            placeholder="Accomplishment or responsibility — lead with a verb, add a result."
+                            rows={1}
+                            value={bullet}
+                            onChange={(event) => updateBullet(index, bulletIndex, event.target.value)}
+                            className="focus-visible:ring-primary/30 max-w-full min-w-0 resize-none overflow-hidden rounded-sm bg-transparent text-sm wrap-break-word whitespace-pre-wrap outline-none focus-visible:ring-2"
+                          />
 
-                        <input
-                          aria-label={`Poin ${bulletIndex + 1} pengalaman ${index + 1}`}
-                          data-cv-field={`exp-bullet-${index}-${bulletIndex}`}
-                          placeholder="Accomplishment or responsibility — lead with a verb, add a result."
-                          value={bullet}
-                          onChange={(event) => updateBullet(index, bulletIndex, event.target.value)}
-                          className={`${fieldClass} grow text-sm leading-relaxed`}
-                        />
-
-                        <button
-                          type="button"
-                          aria-label={`Hapus poin ${bulletIndex + 1}`}
-                          onClick={() => removeBullet(index, bulletIndex)}
-                          className={removeButtonClass}
-                        >
-                          <X className="size-3" aria-hidden="true" />
-                        </button>
+                          <RemoveButton
+                            label={`Hapus poin ${bulletIndex + 1}`}
+                            onClick={() => removeBullet(index, bulletIndex)}
+                            className="mt-0.5 shrink-0"
+                          />
+                        </div>
                       </li>
                     ))}
                   </ul>
 
-                  <button type="button" onClick={() => addBullet(index)} className={addButtonClass}>
+                  <AddButton onClick={() => addBullet(index)}>
                     <Plus className="size-3.5" aria-hidden="true" />
                     Add bullet
-                  </button>
+                  </AddButton>
                 </div>
               ))}
             </div>
           )}
 
-          <button type="button" onClick={addExperience} className={addButtonClass}>
+          <AddButton onClick={addExperience}>
             <Plus className="size-3.5" aria-hidden="true" />
             Add experience
-          </button>
+          </AddButton>
         </section>
 
-        <section className="space-y-2">
-          <h3 className={sectionTitleClass}>Education</h3>
-
-          <div className="h-px bg-[#9ca3af]" />
+        <section className="space-y-1">
+          <SectionHeading title="Education" />
 
           {prof.education.length === 0 ? (
             <p className="text-muted-foreground text-sm">Belum ada pendidikan.</p>
@@ -369,20 +410,20 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                       placeholder="Degree or program"
                       value={edu.degree}
                       onChange={(event) => updateEducation(index, { ...edu, degree: event.target.value })}
-                      className={`${fieldClass} text-sm font-bold`}
+                      className={cn(fieldClass, 'text-sm font-bold')}
                     />
 
                     <input
                       aria-label={`Periode pendidikan ${index + 1}`}
                       data-cv-field={`edu-period-${index}`}
-                      placeholder="2014 – 2018"
-                      value={[edu.start, edu.end].filter(Boolean).join(' – ')}
+                      placeholder="2014 - 2018"
+                      value={formatPeriod(edu.start, edu.end)}
                       onChange={(event) => {
-                        const [start, end] = event.target.value.split('–').map((part) => part.trim());
+                        const { start, end } = parsePeriod(event.target.value);
 
                         updateEducation(index, { ...edu, start: start || edu.start, end });
                       }}
-                      className={`${fieldClass} text-right text-xs text-[#6c6f77]`}
+                      className={cn(fieldClass, 'text-muted-foreground text-right text-xs')}
                     />
 
                     <input
@@ -391,7 +432,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                       placeholder="School or institution"
                       value={edu.school}
                       onChange={(event) => updateEducation(index, { ...edu, school: event.target.value })}
-                      className={`${fieldClass} text-sm`}
+                      className={cn(fieldClass, 'text-sm')}
                     />
 
                     <input
@@ -399,61 +440,54 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                       data-cv-field={`edu-location-${index}`}
                       placeholder="City, State"
                       defaultValue=""
-                      className={`${fieldClass} text-right text-xs text-[#6c6f77]`}
+                      className={cn(fieldClass, 'text-muted-foreground text-right text-xs')}
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    aria-label={`Hapus pendidikan ${index + 1}`}
+                  <RemoveButton
+                    label={`Hapus pendidikan ${index + 1}`}
                     onClick={() => removeEducation(index)}
-                    className={removeButtonClass}
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
+                    iconClassName="size-3.5"
+                  />
                 </div>
               ))}
             </div>
           )}
 
-          <button type="button" onClick={addEducation} className={addButtonClass}>
+          <AddButton onClick={addEducation}>
             <Plus className="size-3.5" aria-hidden="true" />
             Add education
-          </button>
+          </AddButton>
         </section>
 
-        <section className="space-y-2">
-          <h3 className={sectionTitleClass}>Skills</h3>
+        <section className="space-y-1">
+          <SectionHeading title="Skills" />
 
-          <div className="h-px bg-[#9ca3af]" />
+          <p data-testid="cv-skills-print" className="hidden text-sm print:block">
+            {(value.skills ?? []).filter((skill) => skill.trim() !== '').join(', ')}
+          </p>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 print:hidden">
             {(value.skills ?? []).map((skill, index) => (
-              <Badge key={index} variant="ghost">
+              <Badge key={index} variant="ghost" className="px-1 py-0">
                 <input
                   aria-label={`Skill ${index + 1}`}
                   data-cv-field={`skill-${index}`}
                   placeholder="Skill"
                   value={skill}
                   onChange={(event) => updateSkill(index, event.target.value)}
-                  className="w-24 bg-transparent text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1868db]/30"
+                  size={autoSize(skill, 5)}
+                  className="focus-visible:ring-primary/30 field-sizing-content w-auto max-w-min bg-transparent text-sm font-normal outline-none focus-visible:ring-2"
                 />
 
-                <button
-                  type="button"
-                  aria-label={`Hapus skill ${index + 1}`}
-                  onClick={() => removeSkill(index)}
-                  className={removeButtonClass}
-                >
-                  <X className="size-3" aria-hidden="true" />
-                </button>
+                <RemoveButton label={`Hapus skill ${index + 1}`} onClick={() => removeSkill(index)} />
               </Badge>
             ))}
 
-            <button type="button" onClick={addSkill} className={addButtonClass}>
+            <AddButton onClick={addSkill}>
               <Plus className="size-3.5" aria-hidden="true" />
               Add skill
-            </button>
+            </AddButton>
           </div>
         </section>
       </div>

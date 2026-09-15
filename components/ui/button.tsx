@@ -17,6 +17,10 @@ const buttonVariants = cva(
         destructive:
           'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
         link: 'text-primary underline-offset-4 hover:underline',
+        'cv-add':
+          'min-h-9 gap-1.5 border-dashed border-input bg-transparent px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary hover:text-primary',
+        'cv-remove':
+          'size-6 border-transparent bg-transparent text-muted-foreground hover:bg-secondary hover:text-primary',
       },
       size: {
         default: 'h-10 gap-2 px-4 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4',
@@ -50,8 +54,14 @@ function Button({
   size = 'default',
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  const isEditorVariant = variant === 'cv-add' || variant === 'cv-remove';
+
   return (
-    <ButtonPrimitive data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
+    <ButtonPrimitive
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size: isEditorVariant ? null : size, className }))}
+      {...props}
+    />
   );
 }
 

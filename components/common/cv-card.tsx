@@ -97,7 +97,7 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
           </Link>
         ) : (
           <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ variant: 'secondary', size: 'xs' })}>
-            Edit & Download PDF
+            Edit & Download
           </Link>
         )}
       </CardContent>

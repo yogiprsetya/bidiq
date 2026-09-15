@@ -149,6 +149,31 @@ describe('CvDetailPage', () => {
     expect(screen.getByRole('button', { name: /download pdf/i })).toBeDefined();
   });
 
+  it('collapses job card when generatedContent exists and toggles open', async () => {
+    const user = userEvent.setup();
+    useCvMock.mockReturnValue({
+      cv: { ...baseCv, status: 'generated', generatedContent },
+      isLoading: false,
+      error: undefined,
+      mutate: vi.fn(),
+    });
+
+    render(<DetailPage />);
+
+    expect(screen.getByTestId('job-card')).toBeDefined();
+    expect(screen.queryByText(/react, typescript, 3y exp/i)).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /buka lowongan/i }));
+
+    expect(screen.getByText(/react, typescript, 3y exp/i)).toBeDefined();
+  });
+
+  it('keeps job card open when no generatedContent', () => {
+    render(<DetailPage />);
+
+    expect(screen.getByText(/react, typescript, 3y exp/i)).toBeDefined();
+  });
+
   it('saves edited content via saveCvContent', async () => {
     const user = userEvent.setup();
     const mutate = vi.fn();

@@ -3,7 +3,16 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowLeft, Briefcase, Building2, Coins, ExternalLink, FileText, RefreshCw, Save } from 'lucide-react';
+import {
+  ArrowLeft,
+  Briefcase,
+  Building2,
+  ChevronDown,
+  ExternalLink,
+  FileText,
+  RefreshCw,
+  Save,
+} from 'lucide-react';
 import { generateCv, saveCvContent, useCv } from '~/hooks/use-cv';
 import { useCredit } from '~/hooks/use-credit';
 import { upsertProfile, useProfile } from '~/hooks/use-profile';
@@ -12,25 +21,61 @@ import { DownloadPdfButton } from '~/components/common/download-pdf-button';
 import { STATUS_BADGE_VARIANT } from '~/components/common/cv-card';
 import { Badge } from '~/components/ui/badge';
 import { Button, buttonVariants } from '~/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import type { Profile } from '~/db/schema';
-import type { CvGeneratedContentParsed, CvStatus } from '~/schema';
+import type { CvGeneratedContentParsed, CvStatus, ProfileInput } from '~/schema';
 import { toast } from '~/components/ui/toast';
 import { cn } from '~/utils/css';
+
+const getErrorMessage = (error: unknown, fallback: string): string =>
+  error instanceof Error ? error.message : fallback;
+
+const toProfileInput = (profile: Profile): ProfileInput => ({
+  fullName: profile.fullName ?? undefined,
+  headline: profile.headline ?? undefined,
+  summary: profile.summary ?? undefined,
+  experience: profile.experience ?? [],
+  education: profile.education ?? [],
+  skills: profile.skills ?? [],
+  contact: {
+    email: profile.contact.email ?? undefined,
+    phone: profile.contact.phone ?? undefined,
+    location: profile.contact.location ?? undefined,
+    links: profile.contact.links ?? [],
+  },
+});
+
+const BackToListLink = () => (
+  <Link href="/dashboard/cv" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit' })}>
+    <ArrowLeft aria-hidden="true" />
+    Kembali ke daftar
+  </Link>
+);
 
 const CvDetailPage = () => {
   const params = useParams<{ id: string }>();
   const id = typeof params?.id === 'string' ? params.id : '';
-  const { cv, error, isLoading, mutate } = useCv(id);
-  const { balance, isLoading: creditLoading } = useCredit();
+
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [draft, setDraft] = useState<CvGeneratedContentParsed | null>(null);
   const [profileDraft, setProfileDraft] = useState<Profile | null>(null);
-  const [lastServerContent, setLastServerContent] = useState<unknown>(undefined);
-  const [profileSyncedId, setProfileSyncedId] = useState<string | null>(null);
+  const [jobCardOverride, setJobCardOverride] = useState<boolean | null>(null);
+
+  const { cv, error, isLoading, mutate } = useCv(id);
+  const { balance, isLoading: creditLoading } = useCredit();
   const { profile, mutate: mutateProfile } = useProfile();
+
+  const serverContent = cv?.generatedContent as CvGeneratedContentParsed | null | undefined;
+  const hasResult = Boolean(serverContent);
+  const isJobCardOpen = jobCardOverride ?? !hasResult;
+  const generateLabel = isGenerating ? 'Menyusun CV...' : hasResult ? 'Generate ulang' : 'Generate CV';
+
+  // Local edits only — null means "no edits, show server data".
+  // This avoids syncing server data into state via effects.
+  const editorValue = draft ?? serverContent ?? null;
+  const editorProfile = profileDraft ?? profile ?? null;
 
   if (isLoading) {
     return (
@@ -51,13 +96,7 @@ const CvDetailPage = () => {
   if (error || !cv) {
     return (
       <div className="mx-auto w-full max-w-4xl space-y-6">
-        <Link
-          href="/dashboard/cv"
-          className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit' })}
-        >
-          <ArrowLeft aria-hidden="true" />
-          Kembali ke daftar
-        </Link>
+        <BackToListLink />
 
         <h1 className="text-3xl font-bold tracking-tight">Detail CV</h1>
 
@@ -94,16 +133,16 @@ const CvDetailPage = () => {
       toast.add({ title: 'Berhasil generate', type: 'success', timeout: 5000 });
       await mutate();
     } catch (err) {
-      toast.add({ title: err instanceof Error ? err.message : 'Gagal generate CV', type: 'error' });
+      toast.add({ title: getErrorMessage(err, 'Gagal generate CV'), type: 'error' });
     } finally {
       setIsGenerating(false);
     }
   };
 
   const handleSave = async () => {
-    if (!draft) return;
+    if (!editorValue) return;
 
-    if (!draft.summary.trim()) {
+    if (!editorValue.summary.trim()) {
       toast.add({ title: 'Ringkasan wajib diisi', type: 'error' });
       return;
     }
@@ -111,7 +150,7 @@ const CvDetailPage = () => {
     setIsSaving(true);
 
     try {
-      const result = await saveCvContent(cv.id, { ...draft, summary: draft.summary.trim() });
+      const result = await saveCvContent(cv.id, { ...editorValue, summary: editorValue.summary.trim() });
 
       if (!result.success) {
         toast.add({ title: result.error, type: 'error' });
@@ -120,20 +159,7 @@ const CvDetailPage = () => {
       }
 
       if (profileDraft) {
-        const profileResult = await upsertProfile({
-          fullName: profileDraft.fullName ?? undefined,
-          headline: profileDraft.headline ?? undefined,
-          summary: profileDraft.summary ?? undefined,
-          experience: profileDraft.experience ?? [],
-          education: profileDraft.education ?? [],
-          skills: profileDraft.skills ?? [],
-          contact: {
-            email: profileDraft.contact.email ?? undefined,
-            phone: profileDraft.contact.phone ?? undefined,
-            location: profileDraft.contact.location ?? undefined,
-            links: profileDraft.contact.links ?? [],
-          },
-        });
+        const profileResult = await upsertProfile(toProfileInput(profileDraft));
 
         if (!profileResult.success) {
           toast.add({ title: profileResult.error, type: 'error' });
@@ -146,34 +172,17 @@ const CvDetailPage = () => {
       await mutate();
       await mutateProfile();
     } catch (err) {
-      toast.add({ title: err instanceof Error ? err.message : 'Gagal menyimpan CV', type: 'error' });
+      toast.add({ title: getErrorMessage(err, 'Gagal menyimpan CV'), type: 'error' });
     } finally {
       setIsSaving(false);
     }
   };
 
-  const hasResult = Boolean(cv.generatedContent);
   const statusVariant = STATUS_BADGE_VARIANT[cv.status as CvStatus] ?? 'secondary';
-
-  if (hasResult && lastServerContent !== cv.generatedContent) {
-    setLastServerContent(cv.generatedContent);
-    setDraft(cv.generatedContent as CvGeneratedContentParsed);
-  }
-
-  if (profile && profileSyncedId !== profile.userId) {
-    setProfileSyncedId(profile.userId);
-    setProfileDraft(profile);
-  }
-
-  const editorValue = draft ?? (cv.generatedContent as CvGeneratedContentParsed | null);
-  const editorProfile = profileDraft ?? profile;
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
-      <Link href="/dashboard/cv" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit' })}>
-        <ArrowLeft aria-hidden="true" />
-        Kembali ke daftar
-      </Link>
+      <BackToListLink />
 
       <div className="flex justify-between">
         <div className="grow-0">
@@ -181,14 +190,6 @@ const CvDetailPage = () => {
             <Badge variant={statusVariant} className="capitalize">
               {cv.status}
             </Badge>
-
-            <span
-              data-testid="credit-balance"
-              className="bg-secondary text-secondary-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-            >
-              <Coins className="size-3" aria-hidden="true" />
-              {creditLoading ? 'Memuat credit...' : `${balance} credit tersisa`}
-            </span>
           </div>
 
           <h1 className="text-3xl font-bold tracking-tight text-balance">{cv.jobTitle}</h1>
@@ -199,25 +200,23 @@ const CvDetailPage = () => {
           </p>
         </div>
 
-        <div className="">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button
-              type="button"
-              disabled={isGenerating}
-              onClick={handleGenerate}
-              aria-busy={isGenerating}
-              className="min-h-11 w-full sm:w-auto"
-            >
-              <RefreshCw className={cn('size-4', isGenerating && 'animate-spin')} aria-hidden="true" />
-              {isGenerating ? 'Menyusun CV...' : hasResult ? 'Generate ulang' : 'Generate CV'}
-            </Button>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Button
+            type="button"
+            disabled={isGenerating}
+            onClick={handleGenerate}
+            aria-busy={isGenerating}
+            className="min-h-11 w-full sm:w-auto"
+          >
+            <RefreshCw className={cn('size-4', isGenerating && 'animate-spin')} aria-hidden="true" />
+            {generateLabel}
+          </Button>
 
-            {hasResult ? <DownloadPdfButton filename={`cv-${cv.jobTitle}-${cv.company}.pdf`} /> : null}
-          </div>
+          {hasResult && <DownloadPdfButton filename={`cv-${cv.jobTitle}-${cv.company}.pdf`} />}
         </div>
       </div>
 
-      <Card>
+      <Card data-testid="job-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Briefcase className="size-5 shrink-0" aria-hidden="true" />
@@ -225,33 +224,59 @@ const CvDetailPage = () => {
           </CardTitle>
 
           <CardDescription>Generate memakai 1 credit. Generate ulang memakai 1 credit lagi.</CardDescription>
+
+          <CardAction>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setJobCardOverride(!isJobCardOpen)}
+              aria-expanded={isJobCardOpen}
+              aria-controls="job-card-content"
+              aria-label={isJobCardOpen ? 'Ciutkan lowongan' : 'Buka lowongan'}
+            >
+              <ChevronDown
+                className={cn('size-4 transition-transform', !isJobCardOpen && '-rotate-90')}
+                aria-hidden="true"
+              />
+            </Button>
+          </CardAction>
         </CardHeader>
 
-        <CardContent className="space-y-4">
-          <p className="text-sm leading-relaxed whitespace-pre-line">{cv.jobRequirement}</p>
+        {isJobCardOpen && (
+          <CardContent id="job-card-content" className="space-y-4">
+            <p className="text-sm leading-relaxed whitespace-pre-line">{cv.jobRequirement}</p>
 
-          {cv.jobLink ? (
-            <Link
-              href={cv.jobLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-fit' })}
-            >
-              <ExternalLink aria-hidden="true" />
-              Lihat lowongan
-            </Link>
-          ) : null}
-        </CardContent>
+            {cv.jobLink && (
+              <Link
+                href={cv.jobLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-fit' })}
+              >
+                <ExternalLink aria-hidden="true" />
+                Lihat lowongan
+              </Link>
+            )}
+          </CardContent>
+        )}
       </Card>
 
       {hasResult && editorValue ? (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-xs">
               Klik kolom mana pun untuk mengedit. Perubahan tersimpan otomatis ke server saat kamu klik Simpan.
             </p>
 
-            <Button type="button" disabled={isSaving} onClick={handleSave} className="min-h-11">
+            <Button
+              type="button"
+              disabled={isSaving || isGenerating}
+              size="xs"
+              variant="secondary"
+              onClick={handleSave}
+              className="min-h-11"
+            >
               <Save aria-hidden="true" />
               {isSaving ? 'Menyimpan...' : 'Simpan perubahan'}
             </Button>
@@ -274,7 +299,7 @@ const CvDetailPage = () => {
             <p className="font-semibold">Belum ada hasil generate</p>
 
             <p className="text-muted-foreground max-w-md text-sm">
-              Klik Generate CV pada kartu lowongan di atas untuk mulai. Hasilnya bisa disunting sebelum diunduh.
+              Klik Generate CV pada lowongan di atas untuk mulai. Hasilnya bisa disunting sebelum diunduh.
             </p>
           </CardContent>
         </Card>

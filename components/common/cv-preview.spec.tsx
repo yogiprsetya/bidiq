@@ -56,6 +56,7 @@ describe('CvPreview', () => {
     expect(screen.getByLabelText(/ringkasan/i)).toHaveValue(baseContent.summary);
     expect(screen.getByLabelText(/jabatan 1/i)).toHaveValue('Frontend Engineer');
     expect(screen.getByLabelText(/poin 1 pengalaman 1/i)).toHaveValue('Built X');
+    expect(screen.getByLabelText(/poin 1 pengalaman 1/i).tagName).toBe('TEXTAREA');
     expect(screen.getByLabelText(/gelar 1/i)).toHaveValue('BSc Computer Science');
     expect(screen.getByLabelText('Skill 1')).toHaveValue('React');
   });
