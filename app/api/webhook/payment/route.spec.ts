@@ -176,4 +176,66 @@ describe('POST /api/webhook/payment', () => {
     expect(dbMock.transaction).not.toHaveBeenCalled();
     expect(dbMock.insert).not.toHaveBeenCalled();
   });
+
+  it('returns 400 when webhook amount does not match topup', async () => {
+    mockSelectReturning([topupRow]);
+
+    const response = await POST(
+      webhookRequest({
+        ...completedPayload,
+        data: { ...completedPayload.data, amount: 1000 },
+      })
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(dbMock.transaction).not.toHaveBeenCalled();
+    expect(dbMock.insert).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 and skips the db when a completed event omits the amount', async () => {
+    const response = await POST(
+      webhookRequest({
+        event_type: 'payment.completed',
+        data: {
+          payment_id: 'pay-uuid-1',
+          order_id: 'BIDIQ-FRESHGRAD-11111111-123',
+          status: 'completed',
+        },
+      })
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(dbMock.select).not.toHaveBeenCalled();
+    expect(dbMock.transaction).not.toHaveBeenCalled();
+    expect(dbMock.insert).not.toHaveBeenCalled();
+  });
+
+  it('acks a non-completed event that omits the amount', async () => {
+    const response = await POST(
+      webhookRequest({
+        event_type: 'payment.expired',
+        data: { order_id: 'BIDIQ-FRESHGRAD-11111111-123', status: 'expired' },
+      })
+    );
+
+    expect(response.status).toBe(200);
+    expect(dbMock.select).not.toHaveBeenCalled();
+  });
+
+  it('skips crediting when a concurrent request already claimed the topup', async () => {
+    mockSelectReturning([topupRow]);
+    mockTransactionPassthrough();
+    mockUpdateReturning([]);
+
+    const response = await POST(webhookRequest(completedPayload));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.data.topup.status).toBe('paid');
+    expect(dbMock.insert).not.toHaveBeenCalled();
+  });
 });

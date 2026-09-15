@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { computeSvixSignature, verifySvixSignature, verifyWebhookRequest, verifyWebhookToken } from './verify';
+import {
+  computeSvixSignature,
+  isFreshTimestamp,
+  verifySvixSignature,
+  verifyWebhookRequest,
+  verifyWebhookToken,
+} from './verify';
 
 const SECRET = Buffer.from('test-secret-key-1234567890').toString('base64');
 const WHSEC = `whsec_${SECRET}`;
+
+const freshTimestamp = () => String(Math.floor(Date.now() / 1000));
 
 describe('verifyWebhookToken', () => {
   it('accepts matching token', () => {
@@ -58,7 +66,7 @@ describe('verifySvixSignature', () => {
 describe('verifyWebhookRequest', () => {
   it('prefers svix signature when valid', () => {
     const svixId = 'msg_1';
-    const svixTimestamp = '1718712000';
+    const svixTimestamp = freshTimestamp();
     const rawBody = '{"event_type":"payment.test"}';
     const sig = computeSvixSignature(WHSEC, svixId, svixTimestamp, rawBody);
 
@@ -69,6 +77,20 @@ describe('verifyWebhookRequest', () => {
     );
 
     expect(ok).toBe(true);
+  });
+
+  it('rejects a valid signature carrying a stale timestamp', () => {
+    const svixId = 'msg_1';
+    const svixTimestamp = '1718712000';
+    const rawBody = '{"event_type":"payment.test"}';
+    const sig = computeSvixSignature(WHSEC, svixId, svixTimestamp, rawBody);
+
+    const ok = verifyWebhookRequest({ svixId, svixTimestamp, svixSignature: `v1,${sig}` }, rawBody, {
+      secret: WHSEC,
+      token: undefined,
+    });
+
+    expect(ok).toBe(false);
   });
 
   it('falls back to webhook token', () => {
@@ -87,5 +109,27 @@ describe('verifyWebhookRequest', () => {
     });
 
     expect(ok).toBe(false);
+  });
+});
+
+describe('isFreshTimestamp', () => {
+  const now = Date.UTC(2026, 5, 18, 12, 0, 0);
+
+  it('accepts timestamps inside the tolerance window', () => {
+    expect(isFreshTimestamp(String(now / 1000), now)).toBe(true);
+    expect(isFreshTimestamp(String(now / 1000 - 299), now)).toBe(true);
+    expect(isFreshTimestamp(String(now / 1000 + 299), now)).toBe(true);
+  });
+
+  it('rejects timestamps outside the tolerance window', () => {
+    expect(isFreshTimestamp(String(now / 1000 - 301), now)).toBe(false);
+    expect(isFreshTimestamp(String(now / 1000 + 301), now)).toBe(false);
+  });
+
+  it('rejects missing or non-numeric timestamps', () => {
+    expect(isFreshTimestamp(null, now)).toBe(false);
+    expect(isFreshTimestamp(undefined, now)).toBe(false);
+    expect(isFreshTimestamp('', now)).toBe(false);
+    expect(isFreshTimestamp('not-a-number', now)).toBe(false);
   });
 });
