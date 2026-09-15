@@ -17,16 +17,16 @@ describe('CvCard', () => {
     vi.resetAllMocks();
   });
 
-  it('renders jobTitle, company, status badge, and download link', () => {
+  it('renders jobTitle, company, status badge, and editor link', () => {
     render(<CvCard cv={{ ...baseCv, status: 'generated' }} />);
 
     expect(screen.getByText('Frontend Engineer')).toBeDefined();
     expect(screen.getByText('Acme')).toBeDefined();
     expect(screen.getByTestId(`cv-status-badge-${baseCv.id}`)).toHaveTextContent('generated');
 
-    const link = screen.getByRole('link', { name: /download/i });
+    const link = screen.getByRole('link', { name: /edit.*download|download/i });
 
-    expect(link.getAttribute('href')).toBe(`/api/cv/${baseCv.id}/pdf`);
+    expect(link.getAttribute('href')).toBe(`/dashboard/cv/${baseCv.id}`);
   });
 
   it('shows only Generate action for draft cv', () => {
@@ -50,14 +50,14 @@ describe('CvCard', () => {
     expect(screen.getByRole('combobox')).toBeDisabled();
   });
 
-  it('renders status select with 5 options when enabled', async () => {
+  it('renders status select with 4 options when enabled', async () => {
     const user = userEvent.setup();
 
     render(<CvCard cv={{ ...baseCv, status: 'applied' }} showStatusSelect onStatusChange={vi.fn()} />);
 
     await user.click(screen.getByRole('combobox'));
 
-    for (const status of ['draft', 'applied', 'interview', 'reject', 'ghosting']) {
+    for (const status of ['applied', 'interview', 'reject', 'ghosting']) {
       expect(await screen.findByRole('option', { name: status })).toBeDefined();
     }
   });

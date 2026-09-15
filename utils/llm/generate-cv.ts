@@ -44,9 +44,49 @@ const schemaLlmResponse = `
   {
     summary: string (MAX 55 words),
     experience: [{ company, title, start, end?, bullets: string[] (max 3 point 500 character per point) }],
-    education: {campus: string, city: string, jurusan: string, date: string }, skills: string[]
+    education: {campus: string, city: string, jurusan: string, date: string },
+    skills: string[] (entry-level: 5 to 8, mid-career: 8 to 12, senior/leadership: 10 to 15 of most relevant skills)
   }
 `;
+
+const toTrimmed = (value: unknown): string => String(value ?? '').trim();
+
+const cleanStrings = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+
+  return (value as unknown[])
+    .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+    .map((item) => item.trim());
+};
+
+const hasUsableSummary = (candidate: unknown): candidate is Record<string, unknown> => {
+  if (candidate == null || typeof candidate !== 'object' || Array.isArray(candidate)) return false;
+
+  const summary = (candidate as Record<string, unknown>).summary;
+
+  return typeof summary === 'string' && summary.trim() !== '';
+};
+
+const sanitizeExperienceItem = (item: unknown): Record<string, unknown> | null => {
+  if (typeof item !== 'object' || item === null) return null;
+
+  const exp = { ...(item as Record<string, unknown>) };
+
+  exp.company = toTrimmed(exp.company);
+  exp.title = toTrimmed(exp.title);
+  exp.start = toTrimmed(exp.start);
+
+  const end = toTrimmed(exp.end);
+
+  if (!end) delete exp.end;
+  else exp.end = end;
+
+  exp.bullets = cleanStrings(exp.bullets);
+
+  if (!exp.company || !exp.title || !exp.start) return null;
+
+  return exp;
+};
 
 const unwrapGeneratedJson = (json: unknown): unknown => {
   if (json == null || typeof json !== 'object' || Array.isArray(json)) return json;
@@ -55,11 +95,7 @@ const unwrapGeneratedJson = (json: unknown): unknown => {
   const candidates = [obj.resume, obj.data, obj.result, obj.cv, obj.content];
 
   for (const candidate of candidates) {
-    if (candidate != null && typeof candidate === 'object' && !Array.isArray(candidate)) {
-      const inner = candidate as Record<string, unknown>;
-
-      if (typeof inner.summary === 'string' && inner.summary.trim() !== '') return candidate;
-    }
+    if (hasUsableSummary(candidate)) return candidate;
   }
 
   return json;
@@ -72,53 +108,13 @@ const sanitizeGeneratedJson = (json: unknown): unknown => {
 
   const obj = unwrapped as Record<string, unknown>;
 
-  if (typeof obj.summary !== 'string') obj.summary = String(obj.summary ?? '').trim();
-  else obj.summary = obj.summary.trim();
+  obj.summary = toTrimmed(obj.summary);
 
-  if (!Array.isArray(obj.experience)) obj.experience = [];
-  else {
-    obj.experience = (obj.experience as unknown[])
-      .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
-      .map((item) => {
-        const exp = { ...(item as Record<string, unknown>) };
+  obj.experience = Array.isArray(obj.experience)
+    ? (obj.experience as unknown[]).map(sanitizeExperienceItem).filter((item) => item !== null)
+    : [];
 
-        for (const k of ['company', 'title', 'start'] as const) {
-          const v = exp[k];
-
-          if (typeof v !== 'string') exp[k] = String(v ?? '').trim();
-          else exp[k] = v.trim();
-        }
-
-        const end = exp.end;
-
-        if (end == null || (typeof end === 'string' && end.trim() === '')) delete exp.end;
-        else if (typeof end !== 'string') exp.end = String(end).trim();
-        else exp.end = end.trim();
-
-        if (!Array.isArray(exp.bullets)) exp.bullets = [];
-        else
-          exp.bullets = (exp.bullets as unknown[])
-            .filter((b) => typeof b === 'string' && b.trim().length > 0)
-            .map((b) => (b as string).trim());
-
-        return exp;
-      })
-      .filter(
-        (item) =>
-          typeof (item as Record<string, unknown>).company === 'string' &&
-          ((item as Record<string, unknown>).company as string).trim() !== '' &&
-          typeof (item as Record<string, unknown>).title === 'string' &&
-          ((item as Record<string, unknown>).title as string).trim() !== '' &&
-          typeof (item as Record<string, unknown>).start === 'string' &&
-          ((item as Record<string, unknown>).start as string).trim() !== ''
-      );
-  }
-
-  if (!Array.isArray(obj.skills)) obj.skills = [];
-  else
-    obj.skills = (obj.skills as unknown[])
-      .filter((v) => typeof v === 'string' && v.trim().length > 0)
-      .map((v) => (v as string).trim());
+  obj.skills = cleanStrings(obj.skills);
 
   return obj;
 };
@@ -138,7 +134,6 @@ const parseLlmContent = (content: string | undefined): CvGeneratedContent => {
 
   const sanitized = sanitizeGeneratedJson(json);
   const parsed = cvGeneratedContentSchema.safeParse(sanitized);
-  console.log(sanitized);
 
   if (!parsed.success) throw new Error('Gagal generate CV: hasil LLM tidak sesuai skema');
 
