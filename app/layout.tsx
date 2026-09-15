@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { cn } from '~/utils/css';
@@ -27,6 +27,10 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     images: ['/brand/bidiq-og-1200x630.png'],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#1868DB',
 };
 
 const RootLayout = ({ children }: LayoutProps<'/'>) => {

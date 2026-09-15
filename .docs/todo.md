@@ -266,7 +266,7 @@
   - Files: `app/layout.tsx`, `app/icon.png`, `app/apple-icon.png`
   - Scope: S. Dependencies: none.
 
-- [ ] **Task 35**: PWA manifest + themeColor
+- [x] **Task 35**: PWA manifest + themeColor
   - Acceptance: `app/manifest.ts` referensi `bidiq-pwa-192.png`, `bidiq-pwa-512.png`, `bidiq-pwa-maskable-512.png`; `theme_color: #1868DB`, `background_color: #FFFFFF`, `display: standalone`, `lang: id`; `viewport themeColor` export di `layout.tsx`
   - Verify: `/manifest.webmanifest` 200; installable; home-screen icon benar di Android/iOS
   - Files: `app/manifest.ts`, `app/layout.tsx`

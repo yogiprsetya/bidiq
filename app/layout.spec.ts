@@ -70,4 +70,12 @@ describe('RootLayout metadata', () => {
     expect(existsSync(path.join(appDir, 'apple-icon.png'))).toBe(true);
     expect(existsSync(path.join(appDir, 'favicon.ico'))).toBe(false);
   });
+
+  it('exposes the brand theme color to the browser chrome', async () => {
+    vi.resetModules();
+
+    const { viewport } = await import('./layout');
+
+    expect(viewport.themeColor).toBe('#1868DB');
+  });
 });
