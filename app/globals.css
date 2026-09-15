@@ -166,3 +166,47 @@
     0 2px 8px rgb(0 0 0 / 0.05),
     0 12px 32px rgb(0 0 0 / 0.1);
 }
+
+.cv-preview textarea {
+  field-sizing: content;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .cv-preview,
+  .cv-preview * {
+    visibility: visible;
+  }
+
+  .cv-preview {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    max-width: none;
+    box-shadow: none;
+  }
+
+  .cv-preview textarea,
+  .cv-preview input {
+    border: none;
+    background: transparent;
+  }
+
+  .cv-preview [contenteditable]:focus,
+  .cv-preview textarea:focus,
+  .cv-preview input:focus {
+    outline: none;
+  }
+
+  .cv-preview .cv-no-print {
+    display: none;
+  }
+
+  @page {
+    size: letter;
+    margin: 0;
+  }
+}

@@ -278,7 +278,7 @@ describe('DashboardPage', () => {
 
     const download = screen.getByRole('link', { name: /download/i });
 
-    expect(download.getAttribute('href')).toBe('/api/cv/33333333-3333-4333-8333-333333333333/pdf');
+    expect(download.getAttribute('href')).toBe('/dashboard/cv/33333333-3333-4333-8333-333333333333');
   });
 
   it('shows cv section skeleton while cv list is loading, CTA stays visible', () => {

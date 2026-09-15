@@ -96,15 +96,9 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
             Generate
           </Link>
         ) : (
-          <>
-            <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ variant: 'outline', size: 'xs' })}>
-              Detail
-            </Link>
-
-            <Link href={`/api/cv/${cv.id}/pdf`} className={buttonVariants({ variant: 'secondary', size: 'xs' })}>
-              Download PDF
-            </Link>
-          </>
+          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ variant: 'secondary', size: 'xs' })}>
+            Edit & Download PDF
+          </Link>
         )}
       </CardContent>
     </Card>

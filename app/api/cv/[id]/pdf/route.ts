@@ -588,7 +588,7 @@ export const GET = async (_request: Request, context: RouteContext) => {
     status: 200,
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="cv-${existing.jobTitle}-${existing.company}.pdf"`,
+      'Content-Disposition': `attachment; filename="cv-${existing.id}.pdf"`,
       'Content-Length': String(pdf.length),
     },
   });

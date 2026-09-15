@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { useCredit } from '~/hooks/use-credit';
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar';
@@ -20,6 +21,7 @@ import { cn } from '~/utils/css';
 export const Navbar = () => {
   const { data: session } = useSession();
   const { balance, isLoading } = useCredit();
+  const pathname = usePathname();
 
   const user = session?.user as { name?: string; email?: string; image?: string } | undefined;
   const displayName = user?.name ?? user?.email ?? 'Akun';
@@ -34,6 +36,7 @@ export const Navbar = () => {
         <nav aria-label="Navigasi utama" className="flex items-center gap-4">
           <Link
             href="/dashboard/cv"
+            aria-current={pathname === '/dashboard/cv' ? 'page' : undefined}
             className={cn(buttonVariants({ variant: 'link', size: 'sm' }), 'text-foreground font-semibold')}
           >
             Daftar CV
@@ -41,6 +44,7 @@ export const Navbar = () => {
 
           <Link
             href="/dashboard/billing"
+            aria-current={pathname === '/dashboard/billing' ? 'page' : undefined}
             className={cn(buttonVariants({ variant: 'link', size: 'sm' }), 'text-foreground font-semibold')}
           >
             Topup

@@ -19,7 +19,7 @@ const mockList = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const STATUS_OPTIONS = ['draft', 'applied', 'interview', 'reject', 'ghosting'] as const;
+const STATUS_OPTIONS = ['applied', 'interview', 'reject', 'ghosting'] as const;
 
 describe('CvListPage', () => {
   beforeEach(() => {
@@ -98,7 +98,7 @@ describe('CvListPage', () => {
 
     const link = screen.getByRole('link', { name: /download/i });
 
-    expect(link.getAttribute('href')).toBe('/api/cv/33333333-3333-4333-8333-333333333333/pdf');
+    expect(link.getAttribute('href')).toBe('/dashboard/cv/33333333-3333-4333-8333-333333333333');
     expect(screen.getAllByText(/gratis/i).length).toBeGreaterThan(0);
   });
 
@@ -110,7 +110,7 @@ describe('CvListPage', () => {
     expect(screen.getByText(/gagal memuat/i)).toBeDefined();
   });
 
-  it('renders status dropdown per cv with 5 options', async () => {
+  it('renders status dropdown per cv with 4 options', async () => {
     useCvListMock.mockReturnValue(
       mockList({
         cvs: [

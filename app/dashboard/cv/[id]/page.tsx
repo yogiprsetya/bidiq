@@ -3,15 +3,18 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowLeft, Briefcase, Building2, Coins, ExternalLink, FileDown, FileText, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Briefcase, Building2, Coins, ExternalLink, FileText, RefreshCw, Save } from 'lucide-react';
 import { generateCv, saveCvContent, useCv } from '~/hooks/use-cv';
 import { useCredit } from '~/hooks/use-credit';
-import { CvEditor } from '~/components/common/cv-editor';
+import { upsertProfile, useProfile } from '~/hooks/use-profile';
+import { CvPreview } from '~/components/common/cv-preview';
+import { DownloadPdfButton } from '~/components/common/download-pdf-button';
 import { STATUS_BADGE_VARIANT } from '~/components/common/cv-card';
 import { Badge } from '~/components/ui/badge';
 import { Button, buttonVariants } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
+import type { Profile } from '~/db/schema';
 import type { CvGeneratedContentParsed, CvStatus } from '~/schema';
 import { toast } from '~/components/ui/toast';
 import { cn } from '~/utils/css';
@@ -23,6 +26,11 @@ const CvDetailPage = () => {
   const { balance, isLoading: creditLoading } = useCredit();
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [draft, setDraft] = useState<CvGeneratedContentParsed | null>(null);
+  const [profileDraft, setProfileDraft] = useState<Profile | null>(null);
+  const [lastServerContent, setLastServerContent] = useState<unknown>(undefined);
+  const [profileSyncedId, setProfileSyncedId] = useState<string | null>(null);
+  const { profile, mutate: mutateProfile } = useProfile();
 
   if (isLoading) {
     return (
@@ -92,11 +100,18 @@ const CvDetailPage = () => {
     }
   };
 
-  const handleSave = async (content: CvGeneratedContentParsed) => {
+  const handleSave = async () => {
+    if (!draft) return;
+
+    if (!draft.summary.trim()) {
+      toast.add({ title: 'Ringkasan wajib diisi', type: 'error' });
+      return;
+    }
+
     setIsSaving(true);
 
     try {
-      const result = await saveCvContent(cv.id, content);
+      const result = await saveCvContent(cv.id, { ...draft, summary: draft.summary.trim() });
 
       if (!result.success) {
         toast.add({ title: result.error, type: 'error' });
@@ -104,8 +119,32 @@ const CvDetailPage = () => {
         return;
       }
 
+      if (profileDraft) {
+        const profileResult = await upsertProfile({
+          fullName: profileDraft.fullName ?? undefined,
+          headline: profileDraft.headline ?? undefined,
+          summary: profileDraft.summary ?? undefined,
+          experience: profileDraft.experience ?? [],
+          education: profileDraft.education ?? [],
+          skills: profileDraft.skills ?? [],
+          contact: {
+            email: profileDraft.contact.email ?? undefined,
+            phone: profileDraft.contact.phone ?? undefined,
+            location: profileDraft.contact.location ?? undefined,
+            links: profileDraft.contact.links ?? [],
+          },
+        });
+
+        if (!profileResult.success) {
+          toast.add({ title: profileResult.error, type: 'error' });
+
+          return;
+        }
+      }
+
       toast.add({ title: 'Perubahan tersimpan', type: 'success' });
       await mutate();
+      await mutateProfile();
     } catch (err) {
       toast.add({ title: err instanceof Error ? err.message : 'Gagal menyimpan CV', type: 'error' });
     } finally {
@@ -115,6 +154,19 @@ const CvDetailPage = () => {
 
   const hasResult = Boolean(cv.generatedContent);
   const statusVariant = STATUS_BADGE_VARIANT[cv.status as CvStatus] ?? 'secondary';
+
+  if (hasResult && lastServerContent !== cv.generatedContent) {
+    setLastServerContent(cv.generatedContent);
+    setDraft(cv.generatedContent as CvGeneratedContentParsed);
+  }
+
+  if (profile && profileSyncedId !== profile.userId) {
+    setProfileSyncedId(profile.userId);
+    setProfileDraft(profile);
+  }
+
+  const editorValue = draft ?? (cv.generatedContent as CvGeneratedContentParsed | null);
+  const editorProfile = profileDraft ?? profile;
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
@@ -160,15 +212,7 @@ const CvDetailPage = () => {
               {isGenerating ? 'Menyusun CV...' : hasResult ? 'Generate ulang' : 'Generate CV'}
             </Button>
 
-            {hasResult ? (
-              <Link
-                href={`/api/cv/${cv.id}/pdf`}
-                className={buttonVariants({ variant: 'outline', size: 'sm', className: 'min-h-11' })}
-              >
-                <FileDown aria-hidden="true" />
-                Download PDF
-              </Link>
-            ) : null}
+            {hasResult ? <DownloadPdfButton filename={`cv-${cv.jobTitle}-${cv.company}.pdf`} /> : null}
           </div>
         </div>
       </div>
@@ -200,12 +244,26 @@ const CvDetailPage = () => {
         </CardContent>
       </Card>
 
-      {hasResult ? (
-        <CvEditor
-          value={cv.generatedContent as CvGeneratedContentParsed}
-          onSave={handleSave}
-          isSaving={isSaving}
-        />
+      {hasResult && editorValue ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground text-sm">
+              Klik kolom mana pun untuk mengedit. Perubahan tersimpan otomatis ke server saat kamu klik Simpan.
+            </p>
+
+            <Button type="button" disabled={isSaving} onClick={handleSave} className="min-h-11">
+              <Save aria-hidden="true" />
+              {isSaving ? 'Menyimpan...' : 'Simpan perubahan'}
+            </Button>
+          </div>
+
+          <CvPreview
+            profile={editorProfile}
+            value={editorValue}
+            onChange={setDraft}
+            onProfileChange={setProfileDraft}
+          />
+        </div>
       ) : (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
