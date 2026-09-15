@@ -255,3 +255,36 @@
 - [x] Semua CTA primer → `/signin`; `/signin` Google → `/dashboard`
 - [x] Mobile 360px tanpa overflow horizontal
 - [x] `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` hijau
+
+## Phase 10: Branding `public/brand/*` (branch `feat/branding`)
+
+> 28 aset di `public/brand/` belum direferensikan. Tanpa schema/API baru. Urutan: metadata → manifest → source of truth → komponen, agar `Logo` ditulis terhadap konstanta bukan path duplikat.
+
+- [x] **Task 34**: Metadata + favicon + OG di `app/layout.tsx`
+  - Acceptance: `metadataBase` dari `NEXT_PUBLIC_SITE_URL`; `openGraph` + `twitter summary_large_image` pakai `bidiq-og-1200x630.png`; `icons` pakai `bidiq-icon-32.png` + `bidiq-apple-touch-icon-180.png`; hapus/ganti `app/favicon.ico` default Next
+  - Verify: `pnpm test -- app/page.spec.tsx`; share-link preview tampil OG; favicon bukan default
+  - Files: `app/layout.tsx`, `app/icon.png`, `app/apple-icon.png`
+  - Scope: S. Dependencies: none.
+
+- [ ] **Task 35**: PWA manifest + themeColor
+  - Acceptance: `app/manifest.ts` referensi `bidiq-pwa-192.png`, `bidiq-pwa-512.png`, `bidiq-pwa-maskable-512.png`; `theme_color: #1868DB`, `background_color: #FFFFFF`, `display: standalone`, `lang: id`; `viewport themeColor` export di `layout.tsx`
+  - Verify: `/manifest.webmanifest` 200; installable; home-screen icon benar di Android/iOS
+  - Files: `app/manifest.ts`, `app/layout.tsx`
+  - Scope: S. Dependencies: Task 34.
+
+- [ ] **Task 36**: Brand source of truth + docs
+  - Acceptance: `app/brand.ts` ekspor `BRAND` (name, tagline, colors `#292A2E`/`#1868DB`, asset paths); dipakai layout + manifest + `Logo`; `public/brand/README.md` dokumentasikan tiap aset + pemakaian + prompt regenerasi
+  - Verify: `npx tsc --noEmit`; ganti warna/tagline cukup satu file
+  - Files: `app/brand.ts`, `public/brand/README.md`
+  - Scope: S. Dependencies: Task 34, 35.
+
+- [ ] **Task 37**: Component wiring — `Logo` + navbar + CTA
+  - Acceptance: `components/common/logo.tsx` render `<img src="/brand/bidiq-wordmark.svg" alt="bidiq">` + `priority`; `landing-navbar.tsx` reuse `<Logo href="/">` tanpa duplikat markup; `landing-cta.tsx` panel `bg-primary` pakai `bidiq-wordmark-white`; accessible name link tetap `/bidiq/i`
+  - Verify: `pnpm test -- components/common/landing-navbar.spec.tsx components/layout/navbar.spec.tsx app/page.spec.tsx`; `pnpm lint`; `pnpm format:check`
+  - Files: `components/common/logo.tsx`, `components/common/landing-navbar.tsx`, `components/common/landing-cta.tsx`
+  - Scope: M. Dependencies: Task 36.
+
+### Checkpoint G: Branding
+
+- [ ] Favicon + OG + manifest hijau; `Logo` satu sumber; white wordmark dipakai di panel biru
+- [ ] `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` hijau

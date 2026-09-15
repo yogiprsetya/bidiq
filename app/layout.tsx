@@ -10,10 +10,23 @@ const inter = Inter({
   display: 'swap',
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'bidiq - Bikin CV yang cocok sama lowongan',
   description:
     'Isi profil sekali, generate CV tailored per lowongan, download PDF gratis. Bayar cuma pas generate via QRIS.',
+  openGraph: {
+    type: 'website',
+    locale: 'id_ID',
+    siteName: 'bidiq',
+    images: ['/brand/bidiq-og-1200x630.png'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/brand/bidiq-og-1200x630.png'],
+  },
 };
 
 const RootLayout = ({ children }: LayoutProps<'/'>) => {
