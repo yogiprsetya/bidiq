@@ -14,130 +14,19 @@ Membangun MVP `bidiq` — aplikasi web personalisasi CV untuk pencari kerja. Use
 - Sebagai pencari kerja, saya ingin topup credit dengan QRIS dan langsung dapat credit setelah bayar.
 - Sebagai pencari kerja, saya ingin track status lamaran per CV (applied, interview, reject, ghosting) langsung dari daftar CV.
 
-**Success criteria:**
+> Nota: aturan teknik (stack, commands, struktur folder, code style, testing) ada di `CLAUDE.md` — tidak diduplikasi di sini.
 
-- Generate teks mendebit 1 credit (regen kena 1 credit lagi).
-- PDF ter-download on-the-fly tanpa file tersimpan.
-- Credit bertambah setelah callback pembayaran sukses.
-- Daftar CV dapat di-download ulang gratis kapanpun.
-- Auth Google berfungsi, sesi persisten.
-
-## Tech Stack
-
-- Framework: Next.js 16.3.4 (App Router), TypeScript 5
-- UI: React 19.2.8, Tailwind CSS 4 + `@tailwindcss/postcss`
-- Components: shadcn/ui, Base UI primitives (`@base-ui/react`)
-- Icons: `@remixicon/react`
-- Auth: NextAuth.js v4 (Google OAuth)
-- Database: PostgreSQL + Drizzle ORM
-- Validasi: Zod
-- Form: react-hook-form + `@hookform/resolvers/zod`
-- Data fetching: SWR (client-only, hook-based)
-- LLM: OpenAI-compatible (OpenAI / Gemini)
-- Payment: doitpay/sumopod sandbox (QRIS)
-- PDF: render on-the-fly (tanpa simpan file)
-- Deploy: VPS
-- Package manager: pnpm 10.34.1
-- Test DB: mocking json
-
-## Commands
-
-- Dev: `pnpm dev`
-- Build: `pnpm build`
-- Start: `pnpm start`
-- Lint: `pnpm lint`
-- Lint fix: `pnpm lint:fix`
-- Format: `pnpm format`
-- Format check: `pnpm format:check`
-- DB migrate: `pnpm db:migrate`
-- DB generate: `pnpm db:generate`
-- Test: `pnpm test`
-
-## Project Structure
-
-```
-app/                    → Next.js App Router (routes, layouts)
-  signin/               → Auth callback & signin
-  dashboard/            → Area setelah login
-    profile/            → Profil CRUD
-    cv/                 → Create, list, detail CV
-    billing/            → Topup & histori credit
-  api/                  → API routes (tanpa server action)
-    profile/            → GET/PUT /api/profile
-    cv/                 → CRUD & generate CV
-    billing/            → Topup & webhook
-components/             → Komponen UI reusable (shadcn/ui + Base UI)
-  common/               → Group of complex UI
-  ui/                   → Primitive (button, input, dialog, dll)
-  layout/               → Layout level UI's
-utils/                  → Utilitas bersama
-  api-response          → Centralized api response handler
-  error-handler.ts      → Centralized client error handler
-  server-auth.ts        → Centralized server side auth
-  css.ts
-hooks/                  → React hooks (SWR-based fetching, client-only)
-db/
-  schema.ts             → Database schema definition
-  migrations/           → Migration files
-tests/                  → Unit & integration (mocking json)
-.docs/
-  intent/               → Intent yang dikonfirmasi
-  ideas/                → Hasil ideation
-  todo.md
-  plan.md
-SPEC.md               → Dokumen ini
-```
-
-## Code Style
-
-- Named export, arrow body function (kecuali `components/ui/*`).
-- `useState` di atas komponen React.
-- Test file: `.spec.*`.
-- API integration: hook-based dengan SWR, client-only fetching, filename `use-<resource>.tsx`. Tanpa server action — semua mutasi lewat API routes.
-- Spasi kosong antar blok kode atau markup.
-- Validasi input dengan Zod di route handler.
-- Jangan buat commit/push otomatis — sediakan pesan commit saja.
-
-Contoh:
-
-```ts
-export const useProfile = () => {
-  const { data, error, isLoading } = useSWR<Profile>('/api/profile');
-
-  return { profile: data, error, isLoading };
-};
-```
-
-## Testing Strategy
-
-- Framework: Vitest (unit & integration).
-- Test DB: mocking json (tanpa Postgres riil di test).
-- Lokasi: `*.spec.ts(x)` di samping source atau di `tests/`.
-- Coverage: target 80% untuk `utils/`, `hooks/`.
-- Level:
-  - Unit: utilitas, schema Zod, prompt builder.
-  - Integration: mock LLM.
-  - E2E (opsional, pasca-MVP): Playwright untuk flow utama.
-
-## Boundaries
+## Business Rules
 
 - **Always:**
-  - Jalankan `pnpm lint` dan `pnpm format:check` sebelum commit.
-  - Validasi input dengan Zod di route handler.
   - Debit credit dalam transaksi yang sama dengan generate LLM.
   - Render PDF on-the-fly, jangan simpan file.
   - Jangan simpan informasi pembayaran.
 - **Ask first:**
-  - Perubahan schema DB (migration baru).
-  - Menambah dependency baru.
-  - Mengubah konfigurasi CI / Husky.
-  - Mengubah harga paket credit.
+  - Perubahan harga paket credit.
 - **Never:**
-  - Commit secret / API key.
   - Simpan file PDF di storage.
   - Simpan informasi pembayaran (no VA, e-wallet account, dll).
-  - Hapus test yang gagal tanpa approval.
-  - Auto-commit atau auto-push.
 
 ## Success Criteria (testable)
 
@@ -161,40 +50,45 @@ export const useProfile = () => {
 
 Prompt generate CV harus dapat diubah (dioptimasi) dengan mudah tanpa mengubah output yang dikonsumsi sistem. Prompt dipisah dari kontrak output: prompt boleh berubah kapan pun, kontrak output (`CvGeneratedContent`) tidak boleh ikut berubah.
 
-### Struktur
-
-- `utils/llm/generate-cv-prompt.ts` → prompt builder murni (`buildGenerateCvPrompt`), versi prompt (`GENERATE_CV_PROMPT_VERSION`), tanpa import LLM client/schema Zod.
-- `utils/llm/generate-cv.ts` → kontrak output (`cvGeneratedContentSchema` Zod), pemanggilan LLM, sanitasi + unwrap respons. Prompt di-inject via `schemaHint` parameter.
-- `schema/cv.ts` → single source of truth skema output (`cvGeneratedContentSchema`).
-
-### Aturan Optimasi Prompt
+### Business Rules
 
 - **Always:**
-  - Ubah prompt hanya di `generate-cv-prompt.ts`; jangan menyentuh `generate-cv.ts` saat optimasi copy/instruksi.
-  - Naikkan `GENERATE_CV_PROMPT_VERSION` (v1 → v2 → ...) setiap perubahan prompt; gunakan untuk audit perbandingan hasil antar versi.
-  - Jaga signature `buildGenerateCvPrompt({ profile, cv, schemaHint })` tetap stabil.
-  - `schemaHint` di-inject dari `generate-cv.ts` — prompt tidak mendefinisikan skema sendiri.
-  - Jalankan `utils/llm/generate-cv-prompt.spec.ts` + `utils/llm/generate-cv.spec.ts` setelah mengubah prompt.
+  - Prompt boleh diubah kapan pun tanpa mengubah kontrak output (`CvGeneratedContent`).
+  - Setiap perubahan prompt menaikkan versi prompt (v1 → v2 → ...) untuk audit perbandingan hasil antar versi.
+  - Prompt tidak mendefinisikan skema output sendiri — skema di-inject dari luar.
 - **Ask first:**
-  - Perubahan `cvGeneratedContentSchema` (Zod) atau `CvGeneratedContent` (db/schema.ts) — ini kontrak output, bukan bagian optimasi prompt.
-  - Perubahan `schemaLlmResponse` hint yang mengubah key output.
+  - Perubahan kontrak output (`CvGeneratedContent`) — ini bukan bagian optimasi prompt.
+  - Penambahan field output baru (berdampak ke PDF + editor).
 - **Never:**
   - Menyimpan prompt di DB atau config runtime.
-  - Menyimpan informasi pembayaran.
-  - Menambah field output baru tanpa approval (breaks PDF route + cv-editor).
 
 ### Success Criteria (testable)
 
-- Prompt dapat diubah di `generate-cv-prompt.ts` tanpa mengubah `generate-cv.ts` (0 diff di file tersebut).
-- `generate-cv.spec.ts` tetap hijau setelah perubahan prompt (kontrak output terjaga).
-- `GENERATE_CV_PROMPT_VERSION` bertambah setiap perubahan prompt.
-- `buildGenerateCvPrompt` menerima `schemaHint` dari luar, tidak hardcode skema.
+- Perubahan copy/instruksi prompt tidak mengubah bentuk output yang dikonsumsi sistem.
+- Setiap perubahan prompt tercatat dengan versi baru yang bisa dibandingkan hasil generate-nya.
 
 ## Module: cv-list — Daftar CV + Status Lamaran
 
 > Module id: `cv-list` | Depends on: `cv`, `identity` | Build order: setelah `cv`
 
-Menambah daftar CV berbentuk list dengan action area untuk mengubah status lamaran per CV. Default status saat CV dibuat = `draft`. Dropdown per row berisi `applied`, `interview`, `reject`, `ghosting` (spec izinkan semua 5 nilai termasuk `draft`). Ubah status via `PATCH /api/cv/:id` body `{ status }` → 200 + data terupdate; list ter-update optimistically via SWR `mutate` (`optimisticData`, `rollbackOnError: true`, `revalidate: true`). Validasi Zod enum; selain itu 400. Auth: hanya owner (query `where id + userId`); tanpa sesi → 401; bukan owner → 404. Tanpa debit credit; filter by status ditunda. Tanpa migrasi DB (`cvsTable.status` varchar(32) default `draft` cukup); `CHECK constraint` ditunda. UI pakai `components/ui/select.tsx` + `components/ui/badge.tsx` (draft=secondary, applied=info, interview=default, reject=destructive, ghosting=outline). Test: `schema/cv.spec.ts`, `app/api/cv/[id]/route.spec.ts` (200/400/401/404), `hooks/use-cv-list.spec.tsx` (optimistic + rollback + revalidate), `app/dashboard/cv/page.spec.tsx` (dropdown, badge, download link, loading/error). Detail penuh: `SPEC-cv-list.md` (diarsipkan ke section ini).
+Menambah daftar CV berbentuk list dengan action area untuk mengubah status lamaran per CV.
+
+### Business Rules
+
+- Default status saat CV dibuat = `draft`.
+- Nilai status yang diizinkan: `draft | applied | interview | reject | ghosting`.
+- Hanya owner yang dapat mengubah status CV miliknya; tanpa sesi ditolak; bukan owner dianggap tidak ditemukan.
+- Status selain enum ditolak dengan error validasi.
+- Ubah status gratis tanpa debit credit.
+- List ter-update optimistically (langsung berubah, rollback saat gagal, revalidasi ke server).
+- Filter by status ditunda.
+
+### Success Criteria (testable)
+
+- Daftar menampilkan semua CV user dengan badge status per row.
+- Dropdown per row dapat mengubah status dan list ter-update optimistically.
+- Ubah status tidak memotong credit.
+- Download ulang PDF dari daftar gratis kapanpun.
 
 ## Module: landing — Landing Publik + Signin Polish
 
@@ -211,65 +105,12 @@ User stories:
 - Sebagai pencari kerja, saya tahu alur: isi profil → tempel lowongan → download PDF.
 - Sebagai pencari kerja, saya tahu harga Rp25.000/6 credit sebelum signup.
 
-### Tech Stack
+### Business Rules
 
-Existing only. Next.js 16 App Router, React 19, Tailwind 4, shadcn/ui + Base UI, Inter. Tanpa dependency baru. Tanpa perubahan DB/auth. Tanpa analytics script.
-
-### Commands
-
-- Dev: `pnpm dev`
-- Build: `pnpm build`
-- Start: `pnpm start`
-- Lint: `pnpm lint`
-- Lint fix: `pnpm lint:fix`
-- Format: `pnpm format`
-- Format check: `pnpm format:check`
-- Test: `pnpm test` (vitest run)
-
-### Project Structure
-
-```
-app/page.tsx → composes landing sections (server component)
-app/signin/page.tsx → polish only, copy + style alignment
-components/common/landing-hero.tsx → hero + decorative input + CTA
-components/common/landing-steps.tsx → 3-step strip
-components/common/landing-pricing.tsx → single package card
-components/common/landing-cta.tsx → final CTA band
-```
-
-Reuse `components/ui/button.tsx`, `card.tsx`, `badge.tsx`. Tanpa `hooks/` baru, tanpa `app/api/` baru.
-
-### Code Style
-
-Per `CLAUDE.md`: named export, arrow body, `useState` di atas, `.spec.*` test, blank line antar blok.
-
-```tsx
-export const LandingHero = () => {
-  const [jobLink, setJobLink] = useState('');
-
-  if (false) return null;
-
-  return <section>{jobLink}</section>;
-};
-```
-
-`DESIGN.md`: pill buttons (`--r-full`), cards 16px, Sky Blue `#00B2FF` hanya CTA utama, Inter, metadata `lang="id"` di `app/layout.tsx`.
-
-### Testing Strategy
-
-Vitest + Testing Library. Specs di samping source:
-
-- `app/page.spec.tsx`: render 4 section, CTA href → `/signin`, copy harga Rp25.000/6.
-- `components/common/landing-hero.spec.tsx`: input render, CTA navigasi, decorative value diabaikan.
-- `app/signin/page.spec.tsx` (update): tombol Google → callback `/dashboard`, link kembali ke `/`.
-
-Tanpa test API/DB. Tanpa E2E.
-
-### Boundaries
-
-- Always: token `DESIGN.md`; CTA Sky Blue pill; copy ID casual; `pnpm lint` + `format:check` sebelum commit.
-- Ask first: perubahan copy di luar draft; dependency baru; perubahan metadata/SEO.
-- Never: API route baru; LLM call dari landing; analytics/tracker; simpan PDF/info pembayaran; auto-commit/push.
+- **Always:** visual mengikuti token `DESIGN.md`; CTA utama pill Sky Blue; copy ID casual.
+- **Ask first:** perubahan copy di luar draft; perubahan metadata/SEO.
+- **Never:** LLM call dari landing; analytics/tracker; simpan PDF/info pembayaran.
+- Tanpa dependency baru, tanpa perubahan DB/auth.
 
 ### Success Criteria
 
@@ -277,7 +118,6 @@ Tanpa test API/DB. Tanpa E2E.
 - Semua CTA primer → `/signin`; `/signin` Google → `/dashboard`.
 - Harga tertulis Rp25.000/6 credit, regen 1 credit, re-download PDF gratis.
 - Mobile reflow, tanpa overflow horizontal di 360px.
-- `pnpm lint`, `format:check`, `test` lulus untuk spec tersentuh.
 
 ### Open Questions (landing)
 
