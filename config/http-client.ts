@@ -1,6 +1,10 @@
+import type { ApiEnvelope, EnvelopeMeta } from '~/schema/envelope';
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 export type FieldErrors = Record<string, string>;
+
+export type { ApiEnvelope, EnvelopeMeta };
 
 export type HttpError = Error & {
   code: string;
@@ -70,19 +74,36 @@ export const toActionFailure = (error: unknown, fallback = 'Request failed'): Ac
   return { success: false, error: getErrorMessage(error, fallback) };
 };
 
-const parseResponse = async <T>(response: Response): Promise<T> => {
-  const data = await response.json().catch(() => ({}));
+/** Parses the body and throws a normalized `HttpError` for non-2xx responses. */
+const readBody = async (response: Response): Promise<Record<string, unknown>> => {
+  const body = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     throw createHttpError(
-      data.error?.message || 'Request failed',
+      body.error?.message || 'Request failed',
       response.status,
-      data.error?.code || 'UNKNOWN_ERROR',
-      data.error?.details
+      body.error?.code || 'UNKNOWN_ERROR',
+      body.error?.details
     );
   }
 
-  return (data.data ?? data) as T;
+  return body;
+};
+
+const parseResponse = async <T>(response: Response): Promise<T> => {
+  const body = await readBody(response);
+
+  return (body.data ?? body) as T;
+};
+
+/** Same error handling as `parseResponse`, but keeps `meta` (e.g. pagination). */
+const parseEnvelope = async <T>(response: Response): Promise<ApiEnvelope<T>> => {
+  const body = await readBody(response);
+
+  return {
+    data: (body.data ?? body) as T,
+    ...(body.meta ? { meta: body.meta as EnvelopeMeta } : {}),
+  };
 };
 
 const withBaseUrl = (path: string): string => {
@@ -91,14 +112,14 @@ const withBaseUrl = (path: string): string => {
   return `${BASE_URL}${path}`;
 };
 
-const requestJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
+const requestJsonWith = async <T>(
+  path: string,
+  parse: (response: Response) => Promise<T>,
+  init?: RequestInit
+): Promise<T> => {
   const url = withBaseUrl(path);
 
-  if (!init) {
-    const response = await fetch(url);
-
-    return parseResponse<T>(response);
-  }
+  if (!init) return parse(await fetch(url));
 
   const response = await fetch(url, {
     ...init,
@@ -108,8 +129,11 @@ const requestJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
     },
   });
 
-  return parseResponse<T>(response);
+  return parse(response);
 };
+
+const requestJson = <T>(path: string, init?: RequestInit): Promise<T> =>
+  requestJsonWith<T>(path, parseResponse<T>, init);
 
 const requestForm = async <T>(path: string, formData: FormData, init?: RequestInit): Promise<T> => {
   const { headers, ...rest } = init || {};
@@ -146,3 +170,12 @@ export const httpClient = {
 
 // SWR fetcher compatible with the API response format
 export const swrFetcher = <T>(url: string): Promise<T> => httpClient.get<T>(url);
+
+/**
+ * SWR fetcher that preserves `meta` alongside `data`.
+ *
+ * `swrFetcher` flattens the envelope to `data`, which throws away
+ * `meta.pagination`. Paginated hooks need both, so they use this instead.
+ */
+export const swrEnvelopeFetcher = <T>(url: string): Promise<ApiEnvelope<T>> =>
+  requestJsonWith<ApiEnvelope<T>>(url, parseEnvelope<T>);
