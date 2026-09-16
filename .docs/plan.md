@@ -348,26 +348,26 @@ Error tidak berubah: `?limit=0`, `?limit=31`, `?page=0`, `?page=abc` → `400 VA
 
 ### Task List
 
-- [ ] **Task 38**: Kontrak pagination bersama — `schema/pagination.ts` + spec + re-export
+- [x] **Task 38**: Kontrak pagination bersama — `schema/pagination.ts` + spec + re-export
   - Acceptance: `paginationQuerySchema` default `{ page: 1, limit: 10 }`; `?limit=3` → `3`; `limit=0` / `limit=31` / `page=0` / `limit=abc` ditolak; `page` di luar safe integer ditolak; `buildPaginationMeta({ rows, page, limit })` membuang baris ke-`limit+1` dan set `hasNext`; `rows.length <= limit` → `hasNext: false`; `rows.length === 0` → `hasNext: false` dan data kosong
   - Verify: `pnpm test -- schema/pagination.spec.ts`; `npx tsc --noEmit`
   - Files: `schema/pagination.ts`, `schema/pagination.spec.ts`, `schema/index.ts`
   - Catatan: barrel hanya me-re-export schema + builder + tipe; konstanta default tidak masuk namespace `~/schema`. `schema/cv.ts` tidak lagi punya schema query sendiri — `app/api/cv/route.ts` memakai `paginationQuerySchema` langsung.
   - Scope: S. Dependencies: none
 
-- [ ] **Task 39**: Helper respons paginated — `utils/api-response.ts` + spec baru
+- [x] **Task 39**: Helper respons paginated — `utils/api-response.ts` + spec baru
   - Acceptance: `paginatedCollectionResponse('cvs', rows, meta)` menghasilkan `data.cvs` + `meta.pagination` dengan shape Task 38; `collectionResponse` existing tidak berubah perilakunya; `meta.timestamp` tetap ada
   - Verify: `pnpm test -- utils/api-response.spec.ts`
   - Files: `utils/api-response.ts`, `utils/api-response.spec.ts`
   - Scope: S. Dependencies: Task 38
 
-- [ ] **Task 40**: `GET /api/cv` paginated end-to-end (offset + probe + meta)
+- [x] **Task 40**: `GET /api/cv` paginated end-to-end (offset + probe + meta)
   - Acceptance: tanpa param → `limit` 10 default, `page` 1, `meta.pagination.hasNext` akurat; `?limit=3` → maks 3 baris; `?page=2&limit=10` → `offset` 10; urut `createdAt DESC, id DESC`; `limit+1` probe dibuang dari `data.cvs`; tanpa sesi → 401; param invalid → 400 dan `db.select` tidak dipanggil; hanya CV milik user
   - Verify: `pnpm test -- app/api/cv/route.spec.ts`; `curl 'localhost:3000/api/cv?page=2&limit=5'` → 200
   - Files: `app/api/cv/route.ts`, `app/api/cv/route.spec.ts`
   - Scope: M. Dependencies: Task 38, 39
 
-- [ ] **Task 41**: `useCvList` — state halaman + meta (`hasNext`, `goToPage`)
+- [x] **Task 41**: `useCvList` — state halaman + meta (`hasNext`, `goToPage`)
   - Acceptance: `useCvList()` tetap fetch `/api/cv`; `useCvList({ limit: 3 })` tetap fetch `/api/cv?limit=3` (assertion existing lulus); `useCvList({ limit: 10, page: 2 })` → `/api/cv?limit=10&page=2`; expose `page`, `hasNext`, `goToPage`; `hasNext` default `false` saat data belum ada; `updateStatus` optimistic tetap jalan dan tidak menurunkan halaman saat revalidate
   - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`
   - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`

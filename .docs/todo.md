@@ -318,23 +318,26 @@
   - Scope: S. Dependencies: none
   - Catatan: `schema/cv.ts` tidak lagi punya schema query sendiri (duplikat `z.coerce.number()` dihapus) — `GET /api/cv` memakai `paginationQuerySchema` langsung dan selalu mengirim `limit` (default 10), jadi tidak ada query unbounded.
 
-- [ ] **Task 39**: Helper respons paginated — `paginatedCollectionResponse`
+- [x] **Task 39**: Helper respons paginated — `paginatedCollectionResponse`
   - Acceptance: `data.cvs` + `meta.pagination` sesuai shape Task 38; `collectionResponse` existing tidak berubah; `meta.timestamp` tetap ada
   - Verify: `pnpm test -- utils/api-response.spec.ts`
   - Files: `utils/api-response.ts`, `utils/api-response.spec.ts`
   - Scope: S. Dependencies: Task 38
+  - Catatan: `ResponseBuilder.success(data, status, pagination?)` menerima meta opsional; `createMeta` hanya menyisipkan `pagination` kalau diberikan, jadi `collectionResponse`/`resourceResponse` tetap menghasilkan `meta.timestamp` saja.
 
-- [ ] **Task 40**: `GET /api/cv` paginated (offset + probe + meta)
+- [x] **Task 40**: `GET /api/cv` paginated (offset + probe + meta)
   - Acceptance: tanpa param → limit 10 + page 1 + `hasNext` akurat; `?limit=3` → maks 3 baris; `?page=2&limit=10` → offset 10; urut `createdAt DESC, id DESC`; probe `limit+1` dibuang; 401 tanpa sesi; 400 param invalid tanpa `db.select`; hanya CV milik user
   - Verify: `pnpm test -- app/api/cv/route.spec.ts`; `curl 'localhost:3000/api/cv?page=2&limit=5'` → 200
   - Files: `app/api/cv/route.ts`, `app/api/cv/route.spec.ts`
   - Scope: M. Dependencies: Task 38, 39
+  - Catatan: `limit(limit + 1)` + `offset((page - 1) * limit)`, lalu `buildPaginationMeta` memotong probe. Spec mock chain jadi `orderBy → limit → offset`; assertion urutan memakai `PgDialect.sqlToQuery` (`"cvs"."created_at" desc`, `"cvs"."id" desc`) karena argumen `orderBy` berupa `SQL`, bukan kolom mentah.
 
-- [ ] **Task 41**: `useCvList` — state halaman + meta
+- [x] **Task 41**: `useCvList` — state halaman + meta
   - Acceptance: `useCvList()` → `/api/cv`; `useCvList({ limit: 3 })` → `/api/cv?limit=3` (assertion existing lulus); `{ page: 2, limit: 10 }` → `/api/cv?limit=10&page=2`; expose `page`, `hasNext`, `goToPage`; `hasNext` default false; `updateStatus` optimistic tetap jalan
   - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`
-  - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`
+  - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`, `config/http-client.ts`, `config/http-client.spec.ts`
   - Scope: M. Dependencies: Task 40
+  - Catatan: `swrFetcher` membuang `meta` (unwrap `data.data`), jadi ditambah `swrEnvelopeFetcher` + tipe `ApiEnvelope`/`ApiMeta` di `config/http-client.ts`. Hook memakai envelop fetcher; `updateStatus` membangun `{ data: { cvs }, meta }` agar `hasNext` tidak hilang saat optimistic update. `buildKey` menghilangkan `page=1` supaya key dashboard (`/api/cv?limit=3`) tidak berubah.
 
 - [ ] **Task 42**: CV list page — Prev/Next + indikator halaman
   - Acceptance: "Sebelumnya" disabled saat `page === 1`; "Berikutnya" disabled saat `!hasNext`; klik → `goToPage` halaman benar; dropdown/badge/download per row tetap; loading/empty/error tetap; tombol ≥44px + accessible name
