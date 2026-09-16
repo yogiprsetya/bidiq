@@ -6,6 +6,7 @@ import { PaginationControls } from '~/components/common/pagination-controls';
 import { Badge } from '~/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
+import { OUT_OF_RANGE_MESSAGE, resolvePageState } from '~/utils/collection-page';
 
 const BillingPage = () => {
   const { balance, isLoading, mutate } = useCredit();
@@ -31,12 +32,7 @@ const BillingPage = () => {
     );
   }
 
-  const isEmpty = history.length === 0;
-  // An empty later page means the URL points past the last page: the "no
-  // history yet" copy would be wrong, and hiding the controls would strand the
-  // user on a dead page.
-  const isOutOfRange = isEmpty && page > 1;
-  const showPagination = !isEmpty || isOutOfRange;
+  const { isEmpty, isOutOfRange, showPagination } = resolvePageState(history.length, page);
 
   return (
     <>
@@ -69,7 +65,10 @@ const BillingPage = () => {
               key={pkg.id}
               pkg={pkg}
               featured={pkg.id === 'senior'}
-              onSuccess={() => (mutate(), refreshFirstPage())}
+              onSuccess={() => {
+                mutate();
+                refreshFirstPage();
+              }}
             />
           ))}
         </div>
@@ -85,7 +84,7 @@ const BillingPage = () => {
           <div data-testid="credit-history" aria-busy={historyValidating} className="space-y-3">
             {isEmpty ? (
               <p className="text-muted-foreground text-sm">
-                {isOutOfRange ? 'Halaman ini kosong.' : 'Belum ada histori.'}
+                {isOutOfRange ? OUT_OF_RANGE_MESSAGE : 'Belum ada histori.'}
               </p>
             ) : (
               history.map((entry) => (

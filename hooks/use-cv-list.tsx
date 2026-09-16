@@ -5,35 +5,17 @@ import useSWR from 'swr';
 import { httpClient, swrEnvelopeFetcher, type ApiEnvelope } from '~/config/http-client';
 import type { Cv } from '~/db/schema';
 import type { CvStatus } from '~/schema';
-
-type Filter = {
-  limit?: number;
-  /** Starting page. Later page changes go through the returned `goToPage`. */
-  initialPage?: number;
-};
+import { buildCollectionKey, readPageMeta, type CollectionFilter } from '~/utils/collection-page';
 
 type CvListData = {
   cvs: Cv[];
 };
 
-// Page 1 is the default, so it is left out of the query string to keep the
-// dashboard's fixed-limit key (`/api/cv?limit=3`) unchanged.
-const buildKey = (limit?: number, page?: number) => {
-  const params = new URLSearchParams();
-
-  if (limit) params.set('limit', String(limit));
-  if (page && page > 1) params.set('page', String(page));
-
-  const query = params.toString();
-
-  return query ? `/api/cv?${query}` : '/api/cv';
-};
-
-export const useCvList = (filter: Filter = {}) => {
+export const useCvList = (filter: CollectionFilter = {}) => {
   const { limit, initialPage } = filter;
   const [page, setPage] = useState(initialPage ?? 1);
   const { data, error, isLoading, isValidating, mutate } = useSWR<ApiEnvelope<CvListData>>(
-    buildKey(limit, page),
+    buildCollectionKey('/api/cv', { limit, page }),
     swrEnvelopeFetcher,
     // Keeps the current page on screen while the next one loads, instead of
     // falling back to the page-level skeleton.
@@ -41,6 +23,7 @@ export const useCvList = (filter: Filter = {}) => {
   );
 
   const cvs = data?.data.cvs ?? [];
+  const { page: serverPage, hasNext } = readPageMeta(data?.meta);
 
   const goToPage = (next: number) => {
     if (next < 1) return;
@@ -80,8 +63,10 @@ export const useCvList = (filter: Filter = {}) => {
     isValidating,
     mutate,
     updateStatus,
-    page,
-    hasNext: data?.meta?.pagination?.hasNext ?? false,
+    // The server's page, not the requested one, so the page label always
+    // describes the rows currently rendered.
+    page: serverPage ?? page,
+    hasNext,
     goToPage,
   };
 };

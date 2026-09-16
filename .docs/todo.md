@@ -337,7 +337,7 @@
   - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`
   - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`, `config/http-client.ts`, `config/http-client.spec.ts`
   - Scope: M. Dependencies: Task 40
-  - Catatan: `swrFetcher` membuang `meta` (unwrap `data.data`), jadi ditambah `swrEnvelopeFetcher` + tipe `ApiEnvelope`/`ApiMeta` di `config/http-client.ts`. Hook memakai envelop fetcher; `updateStatus` membangun `{ data: { cvs }, meta }` agar `hasNext` tidak hilang saat optimistic update. `buildKey` menghilangkan `page=1` supaya key dashboard (`/api/cv?limit=3`) tidak berubah.
+  - Catatan: `swrFetcher` membuang `meta` (unwrap `data.data`), jadi ditambah `swrEnvelopeFetcher` + tipe `ApiEnvelope`/`EnvelopeMeta` — dideklarasikan sekali di `schema/envelope.ts`, di-re-export `config/http-client.ts` untuk pemakaian client. Hook memakai envelop fetcher; `updateStatus` membangun `{ data: { cvs }, meta }` agar `hasNext` tidak hilang saat optimistic update. `buildCollectionKey` (`utils/collection-page.ts`) menghilangkan `page=1` supaya key dashboard (`/api/cv?limit=3`) tidak berubah.
 
 - [x] **Task 42**: CV list page — Prev/Next + indikator halaman
   - Acceptance: "Sebelumnya" disabled saat `page === 1`; "Berikutnya" disabled saat `!hasNext`; klik → `goToPage` halaman benar; dropdown/badge/download per row tetap; loading/empty/error tetap; tombol ≥44px + accessible name

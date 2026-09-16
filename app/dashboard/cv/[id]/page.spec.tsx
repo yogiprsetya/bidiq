@@ -146,7 +146,8 @@ describe('CvDetailPage', () => {
 
     expect(screen.getByTestId('cv-preview')).toBeDefined();
     expect(screen.getByLabelText(/ringkasan/i)).toBeDefined();
-    expect(screen.getByRole('button', { name: /download/i })).toBeDefined();
+    // Exact name: the help trigger beside it is labelled "Info download PDF".
+    expect(screen.getByRole('button', { name: /^download$/i })).toBeDefined();
   });
 
   it('collapses job card when generatedContent exists and toggles open', async () => {

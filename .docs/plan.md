@@ -312,8 +312,8 @@ Array bersarang yang ikut terkirim hanya yang sudah dibatasi Zod, jadi tidak but
 - **Tanpa query `COUNT`.** Ambil `limit + 1` baris; kalau dapat lebih dari `limit`, buang kelebihan & set `hasNext: true`. Alasan: satu round-trip DB saja, dan mock chain di route spec tetap satu `select()` (kalau pakai `COUNT`, semua spec harus dimock dua kali).
 - **Kontrak query seragam**: `?page=1&limit=10`.
   - `limit`: integer 1..30, **default 10** (memenuhi syarat "must have limit" — server tidak pernah mengembalikan seluruh tabel).
-  - `page`: integer ≥1, **default 1**.
-  - Keduanya `z.coerce.number()` supaya nilai dari `URLSearchParams` (string) tetap valid.
+  - `page`: integer 1..`MAX_PAGE` (10_000), **default 1**.
+  - Keduanya lewat `queryInt` — `z.preprocess` yang hanya menerima string digit murni (`/^\d+$/`, di-trim) lalu di-`Number()`, bukan `z.coerce.number()`. `coerce` menerima `'0x10'`, `'1e2'`, `''`, dan `true` sebagai angka; guard regex menolaknya 400 (lihat `schema/pagination.spec.ts`).
 - **Urutan deterministik** `created_at DESC, id DESC`. Tiebreak `id` menyelesaikan risiko "order tak stabil" yang sudah tercatat di Phase 8 — tanpa itu, pagination offset bisa menampilkan baris duplikat/hilang.
 - **Envelope koleksi tetap kompatibel.** `data.cvs` / `data.history` tidak berubah; pagination masuk ke `meta.pagination`. Dashboard yang memakai `useCvList({ limit: 3 })` tidak perlu berubah.
 - **Navigasi UI: Prev/Next + indikator halaman**, bukan "Muat lebih banyak". Tanpa akumulasi state manual dan tanpa `useSWRInfinite`, sehingga mode fixed-limit dashboard tetap satu jalur kode. (Alternatif load-more dicatat di Open Questions.)
@@ -375,7 +375,7 @@ Error tidak berubah: `?limit=0`, `?limit=31`, `?page=0`, `?page=abc` → `400 VA
   - Scope: M. Dependencies: Task 38, 39
 
 - [x] **Task 41**: `useCvList` — state halaman + meta (`hasNext`, `goToPage`)
-  - Acceptance: `useCvList()` tetap fetch `/api/cv`; `useCvList({ limit: 3 })` tetap fetch `/api/cv?limit=3` (assertion existing lulus); `useCvList({ limit: 10, page: 2 })` → `/api/cv?limit=10&page=2`; expose `page`, `hasNext`, `goToPage`; `hasNext` default `false` saat data belum ada; `updateStatus` optimistic tetap jalan dan tidak menurunkan halaman saat revalidate
+  - Acceptance: `useCvList()` tetap fetch `/api/cv`; `useCvList({ limit: 3 })` tetap fetch `/api/cv?limit=3` (assertion existing lulus); `useCvList({ limit: 10, initialPage: 2 })` → `/api/cv?limit=10&page=2`; expose `page`, `hasNext`, `goToPage`; `hasNext` default `false` saat data belum ada; `updateStatus` optimistic tetap jalan dan tidak menurunkan halaman saat revalidate
   - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`
   - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`
   - Scope: M. Dependencies: Task 40
@@ -402,7 +402,7 @@ Error tidak berubah: `?limit=0`, `?limit=31`, `?page=0`, `?page=abc` → `400 VA
   - Catatan: pola route kini identik dengan `GET /api/cv` — `paginationQuerySchema` → probe `limit + 1` → `buildPaginationMeta` → `paginatedCollectionResponse`. `/api/credit` tidak disentuh, jadi balance tetap `SUM` seluruh ledger (spec-nya tetap hijau).
 
 - [x] **Task 44**: `useCreditHistory` — parameter halaman + meta
-  - Acceptance: `useCreditHistory()` tetap fetch `/api/credit/history`; `useCreditHistory({ page: 2, limit: 10 })` → `/api/credit/history?page=2&limit=10`; expose `page`, `hasNext`, `goToPage`; error → `history: []` dan `hasNext: false`
+  - Acceptance: `useCreditHistory()` tetap fetch `/api/credit/history`; `useCreditHistory({ initialPage: 2, limit: 10 })` → `/api/credit/history?limit=10&page=2`; expose `page`, `hasNext`, `goToPage`; error → `history: []` dan `hasNext: false`
   - Verify: `pnpm test -- hooks/use-credit.spec.tsx`
   - Files: `hooks/use-credit.tsx`, `hooks/use-credit.spec.tsx`
   - Scope: S. Dependencies: Task 43
@@ -425,7 +425,7 @@ Error tidak berubah: `?limit=0`, `?limit=31`, `?page=0`, `?page=abc` → `400 VA
 
 - [x] Semua endpoint koleksi punya `limit` (default 10, maks 30) + `page`, dengan `meta.pagination.hasNext`
 - [x] Tidak ada endpoint yang bisa mengembalikan koleksi unbounded
-- [x] `pnpm test` (500/500), `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
+- [x] `pnpm test` (520/520), `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
 - [ ] Review manusia + approval sebelum implementasi
 
 ### Review follow-up (code review Task 43, 2026-09-16)
@@ -440,16 +440,32 @@ Tiga temuan ditutup dalam changeset yang sama, bukan ditunda:
 
 Konsekuensi tambahan: markup nav Prev/Next yang tadinya inline di halaman CV list diekstrak ke `components/common/pagination-controls.tsx`, karena sekarang dipakai dua halaman. Spec halaman CV lama tidak diubah dan tetap hijau, jadi ekstraksinya terbukti tidak mengubah perilaku.
 
+### Review follow-up (code review branch `feat/pagination-limit` vs `master`, 2026-09-16)
+
+Lima temuan ditutup dalam changeset yang sama:
+
+| #         | Temuan                                                                                                                                 | Perbaikan                                                                                                                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 (Req.) | Trigger tooltip di `download-pdf-button.tsx` tanpa accessible name (`aria-hidden` + tanpa teks) dan `aria-readonly` di `role="button"` | `aria-label="Info download PDF"` + buang `aria-readonly` + copy tooltip ke Bahasa Indonesia; ditambah `download-pdf-button.spec.tsx` (sebelumnya file ini tanpa spec) |
+| R2 (Req.) | `buildKey`/`buildHistoryKey`, `Filter`/`HistoryFilter`, guard `goToPage`, dan baca `hasNext` terduplikasi di dua hook                  | Diekstrak ke `utils/collection-page.ts` (`buildCollectionKey`, `CollectionFilter`, `readPageMeta`) + spec                                                             |
+| R3 (Opt.) | Label halaman bisa tidak cocok dengan baris yang tampil (state `page` sudah maju, baris masih halaman lama karena `keepPreviousData`)  | `readPageMeta` mengambil `page` dari `meta.pagination` server, jadi label dan baris selalu satu sumber                                                                |
+| R4 (Opt.) | `isEmpty`/`isOutOfRange`/`showPagination` + copy `'Halaman ini kosong.'` disalin verbatim di dua halaman                               | `resolvePageState(count, page)` + `OUT_OF_RANGE_MESSAGE` di `utils/collection-page.ts`                                                                                |
+| R5 (Opt.) | Commit `72ea630` mencampur perbaikan Task 20b (badge credit) dengan perubahan UI download/tooltip                                      | Tidak dipecah — sudah ter-commit di branch; dicatat di sini sebagai catatan scope                                                                                     |
+
+Catatan teknis R2: `utils/pagination.ts` **tidak** bisa dipakai ulang untuk helper client — ia mengimpor `utils/api-response.ts` → `next/server`, jadi menariknya ke hook akan menyeret kode server ke bundle client. Karena itu helper client tinggal di modul terpisah dan hanya mengimpor _type_ (`schema/envelope.ts`), yang hilang saat kompilasi.
+
+Konsekuensi R1: label `"Info download PDF"` membuat query lama `getByRole('button', { name: /download/i })` di `app/dashboard/cv/[id]/page.spec.tsx` jadi ambigu (dua match). Assertion dipersempit ke `/^download$/i` — regex longgar itu memang sudah rapuh, bukan test yang rusak karena regresi.
+
 ### Risks and Mitigations (Phase 11)
 
-| Risk                                               | Impact                              | Mitigation                                                                   |
-| -------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
-| Offset drift saat ada insert bersamaan             | Baris duplikat/hilang antar halaman | Tiebreak `id DESC` + dataset per user kecil; cursor ditunda (Open Questions) |
-| `limit+1` probe bikin spec route lama gagal mock   | CI merah                            | Task 40/43 memperbarui mock chain `orderBy → limit → offset` sekaligus       |
-| Default limit 10 memotong data tanpa user sadar    | CV "hilang" dari list               | `hasNext: true` → tombol "Berikutnya" aktif + indikator halaman              |
-| Halaman di luar range (`?page=99`)                 | Tabel kosong membingungkan          | Kembalikan `data: []` + `hasNext: false`; UI tampilkan "Halaman ini kosong"  |
-| `limit` maks turun 50 → 30                         | Client lama kirim `?limit=40` → 400 | Belum ada consumer eksternal (pra-launch); in-repo hanya `limit: 3`          |
-| `page` besar bikin offset melewati bigint Postgres | 500, bukan halaman kosong           | `z.number().int().safe()` di kontrak → `?page=9007199254740992` ditolak 400  |
+| Risk                                                  | Impact                              | Mitigation                                                                                                                        |
+| ----------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Offset drift saat ada insert bersamaan                | Baris duplikat/hilang antar halaman | Tiebreak `id DESC` + dataset per user kecil; cursor ditunda (Open Questions)                                                      |
+| `limit+1` probe bikin spec route lama gagal mock      | CI merah                            | Task 40/43 memperbarui mock chain `orderBy → limit → offset` sekaligus                                                            |
+| Default limit 10 memotong data tanpa user sadar       | CV "hilang" dari list               | `hasNext: true` → tombol "Berikutnya" aktif + indikator halaman                                                                   |
+| Halaman di luar range (`?page=99`)                    | Tabel kosong membingungkan          | Kembalikan `data: []` + `hasNext: false`; UI tampilkan "Halaman ini kosong"                                                       |
+| `limit` maks turun 50 → 30                            | Client lama kirim `?limit=40` → 400 | Belum ada consumer eksternal (pra-launch); in-repo hanya `limit: 3`                                                               |
+| `page` besar bikin offset melewati batas aman integer | 500, bukan halaman kosong           | Batas `MAX_PAGE = 10_000` di kontrak (`MAX_PAGE * MAX_LIMIT` jauh di bawah `Number.MAX_SAFE_INTEGER`) → `?page=10001` ditolak 400 |
 
 ### Open Questions (Phase 11)
 

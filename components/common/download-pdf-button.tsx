@@ -29,13 +29,17 @@ export const DownloadPdfButton = ({ filename }: DownloadPdfButtonProps) => {
       <Tooltip>
         <TooltipTrigger
           render={
-            <Button variant="ghost" size="icon-sm" aria-readonly className="cursor-default">
-              <HelpCircle />
+            // `aria-label` is required: the icon is `aria-hidden` and there is
+            // no text, so the trigger would otherwise be an unnamed button in
+            // the tab order. `aria-readonly` is not allowed on `role="button"`
+            // and does not block activation either.
+            <Button variant="ghost" size="icon-sm" aria-label="Info download PDF" className="cursor-default">
+              <HelpCircle aria-hidden="true" />
             </Button>
           }
         />
         <TooltipContent>
-          <p>Opens your browser&apos;s print dialog - choose “Save as PDF”.</p>
+          <p>Buka dialog cetak browser, lalu pilih “Simpan sebagai PDF”.</p>
         </TooltipContent>
       </Tooltip>
     </div>

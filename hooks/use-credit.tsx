@@ -10,6 +10,7 @@ import {
   type ApiEnvelope,
   type FieldErrors,
 } from '~/config/http-client';
+import { buildCollectionKey, readPageMeta, type CollectionFilter } from '~/utils/collection-page';
 import { TOPUP_PACKAGES, type TopupMethod, type TopupPackageId } from '~/utils/payment/schema';
 
 export type CreditHistoryEntry = {
@@ -56,36 +57,19 @@ export const useCredit = () => {
   };
 };
 
-type HistoryFilter = {
-  limit?: number;
-  /** Starting page. Later page changes go through the returned `goToPage`. */
-  initialPage?: number;
-};
-
-// Page 1 is the default, so it is left out of the query string to keep the
-// unfiltered key (`/api/credit/history`) unchanged.
-const buildHistoryKey = (limit?: number, page?: number) => {
-  const params = new URLSearchParams();
-
-  if (limit) params.set('limit', String(limit));
-  if (page && page > 1) params.set('page', String(page));
-
-  const query = params.toString();
-
-  return query ? `/api/credit/history?${query}` : '/api/credit/history';
-};
-
-export const useCreditHistory = (filter: HistoryFilter = {}) => {
+export const useCreditHistory = (filter: CollectionFilter = {}) => {
   const { limit, initialPage } = filter;
   const [page, setPage] = useState(initialPage ?? 1);
   const { mutate: mutateKey } = useSWRConfig();
   const { data, error, isLoading, isValidating, mutate } = useSWR<ApiEnvelope<CreditHistoryData>>(
-    buildHistoryKey(limit, page),
+    buildCollectionKey('/api/credit/history', { limit, page }),
     swrEnvelopeFetcher,
     // Keeps the current page on screen while the next one loads, instead of
     // falling back to the page-level skeleton.
     { keepPreviousData: true }
   );
+
+  const { page: serverPage, hasNext } = readPageMeta(data?.meta);
 
   const goToPage = (next: number) => {
     if (next < 1) return;
@@ -97,12 +81,13 @@ export const useCreditHistory = (filter: HistoryFilter = {}) => {
    * Returns to page 1 and revalidates it. Revalidating the page-1 key directly
    * (rather than the bound `mutate`, which targets whichever page is on screen)
    * is what makes a just-created ledger entry visible after a topup from a
-   * later page.
+   * later page. Requires the page-1 key to have been fetched at least once,
+   * which holds for every caller that mounts at page 1.
    */
   const refreshFirstPage = async () => {
     setPage(1);
 
-    return mutateKey(buildHistoryKey(limit, 1));
+    return mutateKey(buildCollectionKey('/api/credit/history', { limit, page: 1 }));
   };
 
   return {
@@ -114,8 +99,10 @@ export const useCreditHistory = (filter: HistoryFilter = {}) => {
     // flight, so it can lock the controls while the content is stale.
     isValidating,
     mutate,
-    page,
-    hasNext: data?.meta?.pagination?.hasNext ?? false,
+    // The server's page, not the requested one, so the page label always
+    // describes the rows currently rendered.
+    page: serverPage ?? page,
+    hasNext,
     goToPage,
     refreshFirstPage,
   };
