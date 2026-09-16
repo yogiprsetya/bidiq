@@ -152,7 +152,9 @@ describe('BillingPage', () => {
 
     render(<BillingPage />);
 
-    expect(screen.getByRole('button', { name: /sebelumnya/i })).toBeDisabled();
+    // The controls are anchors with `role="button"`, so `toBeDisabled()` would
+    // pass vacuously here — assert the published state instead.
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('disables next when there is no next page', () => {
@@ -160,7 +162,7 @@ describe('BillingPage', () => {
 
     render(<BillingPage />);
 
-    expect(screen.getByRole('button', { name: /berikutnya/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /berikutnya/i })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('goes to the previous page when previous is clicked', async () => {
@@ -217,7 +219,7 @@ describe('BillingPage', () => {
 
     expect(screen.getByText(/halaman ini kosong/i)).toBeDefined();
     expect(screen.queryByText(/belum ada histori/i)).toBeNull();
-    expect(screen.getByRole('button', { name: /sebelumnya/i })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('disables both pagination buttons while the next page loads', () => {
@@ -227,8 +229,8 @@ describe('BillingPage', () => {
 
     render(<BillingPage />);
 
-    expect(screen.getByRole('button', { name: /sebelumnya/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /berikutnya/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: /berikutnya/i })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('keeps the credit balance unaffected by history pagination', () => {

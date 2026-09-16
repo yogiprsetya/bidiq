@@ -13,6 +13,17 @@ const renderControls = (overrides: Partial<Parameters<typeof PaginationControls>
   return { onPageChange };
 };
 
+// The controls are anchors with `role="button"` (see PaginationPrevious/Next), so
+// `toBeDisabled()` is useless here: jest-dom only honours form tags, and on an
+// `<a>` the negated form would pass vacuously. Assert the published state.
+const expectDisabled = (name: RegExp) => {
+  expect(screen.getByRole('button', { name })).toHaveAttribute('aria-disabled', 'true');
+};
+
+const expectEnabled = (name: RegExp) => {
+  expect(screen.getByRole('button', { name })).not.toHaveAttribute('aria-disabled', 'true');
+};
+
 describe('PaginationControls', () => {
   afterEach(cleanup);
 
@@ -23,22 +34,29 @@ describe('PaginationControls', () => {
   });
 
   it('disables previous on the first page', () => {
-    renderControls({ page: 1 });
+    renderControls({ page: 1, hasNext: true });
 
-    expect(screen.getByRole('button', { name: /sebelumnya/i })).toBeDisabled();
+    expectDisabled(/sebelumnya/i);
   });
 
   it('disables next when there is no next page', () => {
     renderControls({ page: 2, hasNext: false });
 
-    expect(screen.getByRole('button', { name: /berikutnya/i })).toBeDisabled();
+    expectDisabled(/berikutnya/i);
   });
 
-  it('disables both buttons while busy', () => {
+  it('disables both controls while busy', () => {
     renderControls({ page: 2, hasNext: true, busy: true });
 
-    expect(screen.getByRole('button', { name: /sebelumnya/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /berikutnya/i })).toBeDisabled();
+    expectDisabled(/sebelumnya/i);
+    expectDisabled(/berikutnya/i);
+  });
+
+  it('leaves both controls available mid-list', () => {
+    renderControls({ page: 2, hasNext: true });
+
+    expectEnabled(/sebelumnya/i);
+    expectEnabled(/berikutnya/i);
   });
 
   it('reports the page it was asked to move to', async () => {
@@ -52,6 +70,41 @@ describe('PaginationControls', () => {
     expect(onPageChange).toHaveBeenNthCalledWith(2, 4);
   });
 
+  it('does not navigate past the first page when previous is activated while disabled', async () => {
+    const { onPageChange } = renderControls({ page: 1, hasNext: true });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: /sebelumnya/i }));
+
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
+  it('does not navigate past the last page when next is activated while disabled', async () => {
+    const { onPageChange } = renderControls({ page: 2, hasNext: false });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: /berikutnya/i }));
+
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
+  it('blocks activation while busy', async () => {
+    const { onPageChange } = renderControls({ page: 2, hasNext: true, busy: true });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: /sebelumnya/i }));
+    await user.click(screen.getByRole('button', { name: /berikutnya/i }));
+
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps disabled controls out of the tab order', () => {
+    renderControls({ page: 1, hasNext: true });
+
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('button', { name: /berikutnya/i })).toHaveAttribute('tabindex', '0');
+  });
+
   it('announces the current page politely', () => {
     renderControls({ page: 4, hasNext: true });
 
@@ -60,7 +113,7 @@ describe('PaginationControls', () => {
     expect(indicator.getAttribute('aria-live')).toBe('polite');
   });
 
-  it('gives both buttons a 44px touch target', () => {
+  it('gives both controls a 44px touch target', () => {
     renderControls({ page: 2, hasNext: true });
 
     for (const name of [/sebelumnya/i, /berikutnya/i]) {

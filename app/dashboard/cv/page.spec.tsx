@@ -207,7 +207,9 @@ describe('CvListPage', () => {
 
     render(<CvListPage />);
 
-    expect(screen.getByRole('button', { name: /sebelumnya/i })).toBeDisabled();
+    // The controls are anchors with `role="button"`, so `toBeDisabled()` would
+    // pass vacuously here — assert the published state instead.
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('goes to the previous page when previous is clicked', async () => {
@@ -220,7 +222,7 @@ describe('CvListPage', () => {
 
     const previous = screen.getByRole('button', { name: /sebelumnya/i });
 
-    expect(previous).not.toBeDisabled();
+    expect(previous).not.toHaveAttribute('aria-disabled', 'true');
 
     await user.click(previous);
 
@@ -232,7 +234,7 @@ describe('CvListPage', () => {
 
     render(<CvListPage />);
 
-    expect(screen.getByRole('button', { name: /berikutnya/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /berikutnya/i })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('goes to the next page when next is clicked', async () => {
@@ -265,7 +267,6 @@ describe('CvListPage', () => {
       expect(screen.getByRole('button', { name }).className).toMatch(/min-h-11/);
     }
   });
-
   it('hides pagination controls when the first page is empty', () => {
     useCvListMock.mockReturnValue(mockList({ cvs: [], page: 1, hasNext: false }));
 
@@ -282,7 +283,7 @@ describe('CvListPage', () => {
 
     expect(screen.getByText(/halaman ini kosong/i)).toBeDefined();
     expect(screen.queryByText(/belum ada cv/i)).toBeNull();
-    expect(screen.getByRole('button', { name: /sebelumnya/i })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('disables both pagination buttons while the next page loads', () => {
@@ -290,8 +291,8 @@ describe('CvListPage', () => {
 
     render(<CvListPage />);
 
-    expect(screen.getByRole('button', { name: /sebelumnya/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /berikutnya/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: /berikutnya/i })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('marks the list busy while the next page loads', () => {
