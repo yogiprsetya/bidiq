@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildPaginationMeta, DEFAULT_LIMIT, DEFAULT_PAGE, MAX_LIMIT, paginationQuerySchema } from './pagination';
+import {
+  buildPaginationMeta,
+  DEFAULT_LIMIT,
+  DEFAULT_PAGE,
+  MAX_LIMIT,
+  MAX_PAGE,
+  paginationQuerySchema,
+} from './pagination';
 
 describe('paginationQuerySchema', () => {
   it('applies default page and limit for empty params', () => {
@@ -62,9 +69,14 @@ describe('paginationQuerySchema', () => {
     expect(paginationQuerySchema.safeParse({ page: '-3' }).success).toBe(false);
   });
 
-  it('rejects page beyond the safe integer range', () => {
-    expect(paginationQuerySchema.safeParse({ page: '9007199254740992' }).success).toBe(false);
-    expect(paginationQuerySchema.safeParse({ page: '9007199254740991' }).success).toBe(true);
+  it('rejects page above the maximum', () => {
+    expect(paginationQuerySchema.safeParse({ page: String(MAX_PAGE + 1) }).success).toBe(false);
+    expect(paginationQuerySchema.safeParse({ page: String(MAX_PAGE) }).success).toBe(true);
+  });
+
+  it('keeps page * limit within the safe integer range', () => {
+    // Guards the `(page - 1) * limit` offset computation in the route.
+    expect(MAX_PAGE * MAX_LIMIT).toBeLessThan(Number.MAX_SAFE_INTEGER);
   });
 
   it('rejects non-numeric limit and page', () => {

@@ -4,21 +4,24 @@ export const DEFAULT_PAGE = 1;
 export const DEFAULT_LIMIT = 10;
 export const MAX_LIMIT = 30;
 
-const queryInt = (min: number, max: number | undefined, fallback: number) => {
-  const bounded = z.number().int().safe().min(min);
-  const base = max === undefined ? bounded : bounded.max(max);
+/**
+ * Upper bound on `page`. Offset is computed as `(page - 1) * limit`, so an
+ * unbounded page would overflow the safe-integer range and produce an
+ * imprecise offset. `MAX_PAGE * MAX_LIMIT` stays well inside it.
+ */
+export const MAX_PAGE = 10_000;
 
-  return z.preprocess((value) => {
+const queryInt = (min: number, max: number, fallback: number) =>
+  z.preprocess((value) => {
     if (typeof value !== 'string') return value;
 
     const trimmed = value.trim();
 
     return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
-  }, base.default(fallback));
-};
+  }, z.number().int().min(min).max(max).default(fallback));
 
 export const paginationQuerySchema = z.object({
-  page: queryInt(1, undefined, DEFAULT_PAGE),
+  page: queryInt(1, MAX_PAGE, DEFAULT_PAGE),
   limit: queryInt(1, MAX_LIMIT, DEFAULT_LIMIT),
 });
 

@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import type { EnvelopeMeta } from '~/schema/envelope';
+import type { PaginationMeta } from '~/schema/pagination';
 
 enum ErrorCode {
   BAD_REQUEST = 'BAD_REQUEST',
@@ -11,16 +13,10 @@ enum ErrorCode {
   INTERNAL_ERROR = 'INTERNAL_ERROR',
 }
 
-interface ResponseMeta {
-  timestamp: string;
-  requestId?: string;
-  path?: string;
-}
-
 interface SuccessResponse<T> {
   success: true;
   data: T;
-  meta: ResponseMeta;
+  meta: EnvelopeMeta;
 }
 
 interface ErrorResponse {
@@ -31,15 +27,16 @@ interface ErrorResponse {
     statusCode: number;
     details?: unknown;
   };
-  meta: ResponseMeta;
+  meta: EnvelopeMeta;
 }
 
 type ApiResponseType<T> = SuccessResponse<T> | ErrorResponse;
 
-const createMeta = (requestId?: string | null, path?: string): ResponseMeta => ({
+const createMeta = (requestId?: string | null, path?: string, pagination?: PaginationMeta): EnvelopeMeta => ({
   timestamp: new Date().toISOString(),
   ...(requestId ? { requestId } : {}),
   ...(path ? { path } : {}),
+  ...(pagination ? { pagination } : {}),
 });
 
 class ResponseBuilder {
@@ -48,9 +45,9 @@ class ResponseBuilder {
     private readonly path?: string
   ) {}
 
-  success<T>(data: T, status = 200) {
+  success<T>(data: T, status = 200, pagination?: PaginationMeta) {
     return NextResponse.json<ApiResponseType<T>>(
-      { success: true, data, meta: createMeta(this.requestId, this.path) },
+      { success: true, data, meta: createMeta(this.requestId, this.path, pagination) },
       { status }
     );
   }
@@ -105,6 +102,13 @@ export const resourceResponse = <T>(name: string, data: T, status = 200) =>
 export const collectionResponse = <T>(name: string, data: T, status = 200) =>
   createResponse().success({ [name]: data }, status);
 
+export const paginatedCollectionResponse = <T>(
+  name: string,
+  data: T[],
+  pagination: PaginationMeta,
+  status = 200
+) => createResponse().success({ [name]: data }, status, pagination);
+
 export const noContentResponse = () => new Response(null, { status: 204 });
 
 export const errorResponse = (message: string, status = 500, details?: unknown) => {
@@ -122,8 +126,6 @@ export const badRequestResponse = (message: string) => createResponse().badReque
 export const notFoundResponse = (message = 'Not found') => createResponse().notFound(message);
 export const insufficientCreditResponse = (message = 'Insufficient credit') =>
   createResponse().insufficientCredit(message);
-export const expenseResponse = <T>(expense: T, status = 200) => resourceResponse('expense', expense, status);
-export const expensesResponse = <T>(expenses: T[]) => collectionResponse('expenses', expenses);
 
 export const validationErrorResponse = (message = 'Invalid request data', fieldErrors?: Record<string, string>) =>
   createResponse().validationError(message, fieldErrors ? { fieldErrors } : undefined);
