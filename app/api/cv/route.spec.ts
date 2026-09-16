@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { DEFAULT_LIMIT, MAX_LIMIT } from '~/schema/pagination';
 
 const getSessionUserIdMock = vi.fn();
@@ -31,17 +32,17 @@ const jsonRequest = (body: unknown) =>
   });
 
 const mockSelectReturning = (rows: unknown[]) => {
-  const limit = vi.fn().mockResolvedValueOnce(rows);
+  const offset = vi.fn().mockResolvedValueOnce(rows);
+  const limit = vi.fn().mockReturnValueOnce({ offset });
+  const orderBy = vi.fn().mockReturnValueOnce({ limit });
 
   dbMock.select.mockReturnValueOnce({
     from: vi.fn().mockReturnValueOnce({
-      where: vi.fn().mockReturnValueOnce({
-        orderBy: vi.fn().mockReturnValueOnce({ limit }),
-      }),
+      where: vi.fn().mockReturnValueOnce({ orderBy }),
     }),
   });
 
-  return { limit };
+  return { limit, offset, orderBy };
 };
 
 const getRequest = (url = 'http://localhost/api/cv') => new Request(url);
@@ -76,6 +77,7 @@ describe('GET /api/cv', () => {
     expect(response.status).toBe(200);
     expect(body.success).toBe(true);
     expect(body.data.cvs).toEqual([]);
+    expect(body.meta.pagination).toEqual({ page: 1, limit: DEFAULT_LIMIT, hasNext: false });
   });
 
   it('returns only user cvs', async () => {
@@ -108,26 +110,121 @@ describe('GET /api/cv', () => {
 
   it('applies the default limit when no params are given', async () => {
     mockSession(USER_ID);
-    const { limit } = mockSelectReturning([]);
+    const { limit, offset } = mockSelectReturning([]);
 
     const response = await GET(getRequest());
+    const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(limit).toHaveBeenCalledWith(DEFAULT_LIMIT);
+    expect(limit).toHaveBeenCalledWith(DEFAULT_LIMIT + 1);
+    expect(offset).toHaveBeenCalledWith(0);
+    expect(body.meta.pagination).toEqual({ page: 1, limit: DEFAULT_LIMIT, hasNext: false });
   });
 
   it('applies limit filter when provided', async () => {
     mockSession(USER_ID);
 
     const rows = [{ id: '33333333-3333-4333-8333-333333333333', userId: USER_ID, jobTitle: 'Frontend Engineer' }];
-    const { limit } = mockSelectReturning(rows);
+    const { limit, offset } = mockSelectReturning(rows);
 
     const response = await GET(getRequest('http://localhost/api/cv?limit=3'));
     const body = await response.json();
 
     expect(response.status).toBe(200);
     expect(body.data.cvs).toEqual(rows);
-    expect(limit).toHaveBeenCalledWith(3);
+    expect(limit).toHaveBeenCalledWith(4);
+    expect(offset).toHaveBeenCalledWith(0);
+    expect(body.meta.pagination).toEqual({ page: 1, limit: 3, hasNext: false });
+  });
+
+  it('drops the limit+1 probe row and reports hasNext', async () => {
+    mockSession(USER_ID);
+
+    const rows = [
+      { id: '1', userId: USER_ID, jobTitle: 'A' },
+      { id: '2', userId: USER_ID, jobTitle: 'B' },
+      { id: '3', userId: USER_ID, jobTitle: 'C' },
+      { id: '4', userId: USER_ID, jobTitle: 'D' },
+    ];
+    mockSelectReturning(rows);
+
+    const response = await GET(getRequest('http://localhost/api/cv?limit=3'));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.data.cvs).toEqual(rows.slice(0, 3));
+    expect(body.meta.pagination).toEqual({ page: 1, limit: 3, hasNext: true });
+  });
+
+  it('applies the offset for page 2', async () => {
+    mockSession(USER_ID);
+    const { limit, offset } = mockSelectReturning([]);
+
+    const response = await GET(getRequest('http://localhost/api/cv?page=2&limit=10'));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(limit).toHaveBeenCalledWith(11);
+    expect(offset).toHaveBeenCalledWith(10);
+    expect(body.meta.pagination).toEqual({ page: 2, limit: 10, hasNext: false });
+  });
+
+  it('computes offset for later pages', async () => {
+    mockSession(USER_ID);
+    const { offset } = mockSelectReturning([]);
+
+    await GET(getRequest('http://localhost/api/cv?page=4&limit=5'));
+
+    expect(offset).toHaveBeenCalledWith(15);
+  });
+
+  it('orders by createdAt desc then id desc', async () => {
+    mockSession(USER_ID);
+    const { orderBy } = mockSelectReturning([]);
+
+    await GET(getRequest());
+
+    expect(orderBy).toHaveBeenCalledTimes(1);
+
+    // Tiebreaking on `id` keeps offset pagination stable when two rows share a
+    // `created_at` timestamp.
+    const dialect = new PgDialect();
+    const rendered = orderBy.mock.calls[0].map((clause) => dialect.sqlToQuery(clause).sql);
+
+    expect(rendered).toEqual(['"cvs"."created_at" desc', '"cvs"."id" desc']);
+  });
+
+  it('returns an empty page with hasNext false when page is out of range', async () => {
+    mockSession(USER_ID);
+    mockSelectReturning([]);
+
+    const response = await GET(getRequest('http://localhost/api/cv?page=99&limit=10'));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.data.cvs).toEqual([]);
+    expect(body.meta.pagination).toEqual({ page: 99, limit: 10, hasNext: false });
+  });
+
+  it('returns 400 when page is invalid', async () => {
+    mockSession(USER_ID);
+
+    const response = await GET(getRequest('http://localhost/api/cv?page=0'));
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(dbMock.select).not.toHaveBeenCalled();
+  });
+
+  it('keeps meta.timestamp alongside pagination', async () => {
+    mockSession(USER_ID);
+    mockSelectReturning([]);
+
+    const response = await GET(getRequest());
+    const body = await response.json();
+
+    expect(body.meta.timestamp).toEqual(expect.any(String));
   });
 
   it('returns 400 when limit exceeds the maximum', async () => {

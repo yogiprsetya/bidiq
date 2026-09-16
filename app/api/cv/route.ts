@@ -1,10 +1,10 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '~/config/db';
 import { cvsTable } from '~/db/schema';
-import { cvCreateSchema, paginationQuerySchema, zodFieldErrors } from '~/schema';
+import { buildPaginationMeta, cvCreateSchema, paginationQuerySchema, zodFieldErrors } from '~/schema';
 import {
   badRequestResponse,
-  collectionResponse,
+  paginatedCollectionResponse,
   resourceResponse,
   unauthorizedResponse,
   validationErrorResponse,
@@ -21,14 +21,22 @@ export const GET = async (request: Request) => {
 
   if (!parsed.success) return validationErrorResponse('Invalid query params', zodFieldErrors(parsed.error));
 
+  const { page, limit } = parsed.data;
+  const offset = (page - 1) * limit;
+
+  // Probe one extra row instead of running a COUNT query; `buildPaginationMeta`
+  // drops it and derives `hasNext` from its presence.
   const rows = await db
     .select()
     .from(cvsTable)
     .where(eq(cvsTable.userId, userId))
-    .orderBy(desc(cvsTable.createdAt))
-    .limit(parsed.data.limit);
+    .orderBy(desc(cvsTable.createdAt), desc(cvsTable.id))
+    .limit(limit + 1)
+    .offset(offset);
 
-  return collectionResponse('cvs', rows);
+  const { rows: cvs, meta } = buildPaginationMeta({ rows, page, limit });
+
+  return paginatedCollectionResponse('cvs', cvs, meta);
 };
 
 export const POST = async (request: Request) => {
