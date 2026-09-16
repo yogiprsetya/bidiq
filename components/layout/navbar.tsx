@@ -31,7 +31,7 @@ export const Navbar = () => {
   return (
     <header className="bg-background shadow-raised sticky top-0 z-30 border-b">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-6 px-9">
-        <Logo />
+        <Logo href="/dashboard" />
 
         <nav aria-label="Navigasi utama" className="flex items-center gap-4">
           <Link

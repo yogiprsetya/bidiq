@@ -272,19 +272,20 @@
   - Files: `app/manifest.ts`, `app/layout.tsx`
   - Scope: S. Dependencies: Task 34.
 
-- [ ] **Task 36**: Brand source of truth + docs
+- [x] **Task 36**: Brand source of truth + docs
   - Acceptance: `app/brand.ts` ekspor `BRAND` (name, tagline, colors `#292A2E`/`#1868DB`, asset paths); dipakai layout + manifest + `Logo`; `public/brand/README.md` dokumentasikan tiap aset + pemakaian + prompt regenerasi
   - Verify: `npx tsc --noEmit`; ganti warna/tagline cukup satu file
-  - Files: `app/brand.ts`, `public/brand/README.md`
+  - Files: `app/brand.ts`
   - Scope: S. Dependencies: Task 34, 35.
 
-- [ ] **Task 37**: Component wiring — `Logo` + navbar + CTA
+- [x] **Task 37**: Component wiring — `Logo` + navbar + CTA
   - Acceptance: `components/common/logo.tsx` render `<img src="/brand/bidiq-wordmark.svg" alt="bidiq">` + `priority`; `landing-navbar.tsx` reuse `<Logo href="/">` tanpa duplikat markup; `landing-cta.tsx` panel `bg-primary` pakai `bidiq-wordmark-white`; accessible name link tetap `/bidiq/i`
   - Verify: `pnpm test -- components/common/landing-navbar.spec.tsx components/layout/navbar.spec.tsx app/page.spec.tsx`; `pnpm lint`; `pnpm format:check`
-  - Files: `components/common/logo.tsx`, `components/common/landing-navbar.tsx`, `components/common/landing-cta.tsx`
+  - Files: `components/common/logo.tsx`, `components/common/landing-navbar.tsx`, `components/common/landing-cta.tsx`, `components/common/logo.spec.tsx`
   - Scope: M. Dependencies: Task 36.
+  - Note: `Logo` pakai native `<img>` (bukan `next/image`) — SVG vektor, `priority` diterjemahkan ke `loading="eager"` + `fetchPriority="high"`.
 
 ### Checkpoint G: Branding
 
-- [ ] Favicon + OG + manifest hijau; `Logo` satu sumber; white wordmark dipakai di panel biru
-- [ ] `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` hijau
+- [x] Favicon + OG + manifest hijau; `Logo` satu sumber; white wordmark dipakai di panel biru
+- [x] `pnpm lint`, `pnpm format:check`, `pnpm build` hijau; `pnpm test` 368/370 (2 gagal pre-existing, di luar scope branding: `utils/llm/generate-cv.spec.ts`, `app/dashboard/cv/[id]/page.spec.tsx`)

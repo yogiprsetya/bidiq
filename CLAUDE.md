@@ -8,16 +8,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Code convention
+# Code Conventions
 
-- Always use named export
-- Always use arrow body function (ignore `components/ui/*`)
-- Immediately return if possible
-- Declare `useState` on top of react component
-- Use `.spec.*` for test file (colocated with source)
-- Add linespace between code block or markup block
+- Use named exports only (no default exports)
+- Use arrow function components with block body (`{ return ... }`), except in `components/ui/*`
+- Prefer early returns over nested conditionals
+- Declare all `useState` calls at the top of the component, before other logic
+- Test files use `.spec.*`, colocated with source
+- Add a blank line between code blocks and markup blocks
 - Validate input with Zod in route handlers
-- No server actions — all mutations via API routes
+- No server actions — all mutations go through API routes
 
 ```ts
 export const useProfile = () => {
@@ -31,16 +31,16 @@ export const useProfile = () => {
 
 - Framework: Next.js 16.3.4 (App Router), TypeScript 5, React 19.2.8
 - UI: Tailwind CSS 4 + `@tailwindcss/postcss`, shadcn/ui, Base UI primitives (`@base-ui/react`)
-- Icons: `@remixicon/react` (existing uses `lucide-react`)
+- Icons: `@remixicon/react` (existing code may still use `lucide-react`)
 - Auth: NextAuth.js v4 (Google OAuth)
 - Database: PostgreSQL + Drizzle ORM (`drizzle-kit` for generate/migrate/studio)
-- Validation: Zod, Forms: react-hook-form + `@hookform/resolvers/zod`
+- Validation: Zod; Forms: react-hook-form + `@hookform/resolvers/zod`
 - Data fetching: SWR (client-only, hook-based)
 - LLM: OpenAI-compatible (OpenAI / Gemini)
 - Payment: doitpay/sumopod sandbox (QRIS)
-- PDF: render on-the-fly (no stored files)
-- Deploy: VPS, Package manager: pnpm 10.34.1
-- Test DB: mocking json
+- PDF: rendered on-the-fly (no stored files)
+- Deploy: VPS; Package manager: pnpm 10.34.1
+- Test DB: mocked JSON
 
 # Commands
 
@@ -60,28 +60,28 @@ export const useProfile = () => {
 # Project Structure
 
 ```
-.docs/                  → Document related to product
-  knowledge/            → 3rd-party knowledge-base
+.docs/                  → Product-related documentation
+  knowledge/            → Third-party knowledge base
   plan.md
   todo.md
 app/                    → Next.js App Router (routes, layouts)
-  signin/               → Auth callback & signin
-  dashboard/            → Area setelah login
-    profile/            → Profil CRUD
-    cv/                 → Create, list, detail CV
-    billing/            → Topup & histori credit
-  api/                  → API routes (tanpa server action)
+  signin/               → Auth callback & sign-in
+  dashboard/             → Post-login area
+    profile/            → Profile CRUD
+    cv/                 → Create, list, view CVs
+    billing/            → Top-up & credit history
+  api/                  → API routes (no server actions)
     profile/            → GET/PUT /api/profile
-    cv/                 → CRUD & generate CV
-    billing/            → Topup & webhook
-components/             → Komponen UI reusable (shadcn/ui + Base UI)
-  common/               → Group of complex UI
-  ui/                   → Primitive (button, input, dialog, dll)
-  layout/               → Layout level UI's
-utils/                  → Utilitas bersama
-  api-response          → Centralized api response handler
-  error-handler.ts      → Centralized client error handler
-  server-auth.ts        → Centralized server side auth
+    cv/                 → CRUD & CV generation
+    billing/            → Top-up & webhook
+components/             → Reusable UI components (shadcn/ui + Base UI)
+  common/               → Composite/complex UI
+  ui/                   → Primitives (button, input, dialog, etc.)
+  layout/               → Layout-level UI
+utils/                  → Shared utilities
+  api-response          → Centralized API response handler
+  error-handler.ts      → Centralized client-side error handler
+  server-auth.ts        → Centralized server-side auth
   css.ts
 hooks/                  → React hooks (SWR-based fetching, client-only)
 db/
@@ -91,24 +91,25 @@ db/
 
 # API Integration
 
-- Hook based with `swr`
-- Filename pattern `use-<resource>.tsx`
-- Client only fetching
+- Hook-based, using `swr`
+- Filename pattern: `use-<resource>.tsx`
+- Client-side fetching only
 
 # Testing Strategy
 
 - Framework: Vitest (unit & integration), `**/*.spec.ts(x)` colocated with source
-- Test DB: mocking json (no real Postgres in tests)
+- Test DB: mocked JSON (no real Postgres in tests)
 - Coverage target: 80% for `utils/`, `hooks/`
-- Levels: unit (utils, Zod schemas, prompt builders), integration (mock LLM), E2E optional post-MVP (Playwright)
+- Levels: unit (utils, Zod schemas, prompt builders), integration (mocked LLM), E2E optional post-MVP (Playwright)
 
 # Boundaries
 
-- Always: run `pnpm lint` and `pnpm format:check` before commit
-- Always: debit credit in the same transaction as LLM generate; render PDF on-the-fly (never store files); never store payment info (VA numbers, e-wallet accounts, etc.)
+- Always: run `pnpm lint` and `pnpm format:check` before committing
+- Always: debit credit in the same transaction as LLM generation; render PDFs on-the-fly (never store files); never store payment info (VA numbers, e-wallet accounts, etc.)
 - Ask first: DB schema changes (new migration), new dependencies, CI/Husky config changes, credit package price changes
 - Never: commit secrets/API keys, store PDF files, store payment info, delete failing tests without approval, auto-commit or auto-push
 
-# Need to avoid
+# Constraints
 
-- Dont create a commit or push changes, provide commit message only, let me check changes manually
+- Do not commit or push changes. Only provide the commit message; the user will review and commit manually.
+- Do not use `next/image`. Use native `<img />` only.

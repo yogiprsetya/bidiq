@@ -54,6 +54,14 @@ describe('Navbar', () => {
     expect(logo.getAttribute('href')).toBe('/dashboard');
   });
 
+  it('renders the brand wordmark as the logo mark', () => {
+    render(<Navbar />);
+
+    const logo = screen.getByRole('link', { name: /bidiq/i });
+
+    expect(logo.querySelector('img')?.getAttribute('src')).toContain('/brand/bidiq-wordmark.svg');
+  });
+
   it('renders Daftar CV nav link', () => {
     render(<Navbar />);
 

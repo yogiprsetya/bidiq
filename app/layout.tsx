@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { BRAND } from './brand';
 import { cn } from '~/utils/css';
 
 const inter = Inter({
@@ -14,28 +15,27 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'bidiq - Bikin CV yang cocok sama lowongan',
-  description:
-    'Isi profil sekali, generate CV tailored per lowongan, download PDF gratis. Bayar cuma pas generate via QRIS.',
+  title: `${BRAND.name} - ${BRAND.tagline}`,
+  description: BRAND.description,
   openGraph: {
     type: 'website',
     locale: 'id_ID',
-    siteName: 'bidiq',
-    images: ['/brand/bidiq-og-1200x630.png'],
+    siteName: BRAND.name,
+    images: [BRAND.assets.og],
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/brand/bidiq-og-1200x630.png'],
+    images: [BRAND.assets.og],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1868DB',
+  themeColor: BRAND.colors.primary,
 };
 
 const RootLayout = ({ children }: LayoutProps<'/'>) => {
   return (
-    <html lang="id" className={cn(inter.className, 'h-full antialiased')} suppressHydrationWarning>
+    <html lang={BRAND.lang} className={cn(inter.className, 'h-full antialiased')} suppressHydrationWarning>
       <body className="min-h-full">{children}</body>
     </html>
   );

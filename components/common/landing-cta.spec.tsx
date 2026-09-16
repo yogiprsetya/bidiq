@@ -23,4 +23,12 @@ describe('LandingCta', () => {
     expect(cta.getAttribute('href')).toBe('/signin');
     expect(cta).toHaveTextContent(/buat cv tailored/i);
   });
+
+  it('renders the white wordmark on the primary panel', () => {
+    render(<LandingCta />);
+
+    expect(screen.getByRole('img', { name: 'bidiq' }).getAttribute('src')).toContain(
+      '/brand/bidiq-wordmark-white.svg'
+    );
+  });
 });

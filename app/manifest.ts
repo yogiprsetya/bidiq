@@ -1,31 +1,31 @@
 import type { MetadataRoute } from 'next';
+import { BRAND } from './brand';
 
 const manifest = (): MetadataRoute.Manifest => {
   return {
-    name: 'bidiq - Bikin CV yang cocok sama lowongan',
-    short_name: 'bidiq',
-    description:
-      'Isi profil sekali, generate CV tailored per lowongan, download PDF gratis. Bayar cuma pas generate via QRIS.',
+    name: `${BRAND.name} - ${BRAND.tagline}`,
+    short_name: BRAND.name,
+    description: BRAND.description,
     start_url: '/',
     display: 'standalone',
-    background_color: '#FFFFFF',
-    theme_color: '#1868DB',
-    lang: 'id',
+    background_color: BRAND.colors.background,
+    theme_color: BRAND.colors.primary,
+    lang: BRAND.lang,
     icons: [
       {
-        src: '/brand/bidiq-pwa-192.png',
+        src: BRAND.assets.pwa192,
         sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/brand/bidiq-pwa-512.png',
+        src: BRAND.assets.pwa512,
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/brand/bidiq-pwa-maskable-512.png',
+        src: BRAND.assets.pwaMaskable,
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable',
