@@ -17,6 +17,14 @@ describe('LandingNavbar', () => {
     expect(logo.getAttribute('href')).toBe('/');
   });
 
+  it('renders the brand wordmark as the logo mark', () => {
+    render(<LandingNavbar />);
+
+    const logo = screen.getByRole('link', { name: /bidiq/i });
+
+    expect(logo.querySelector('img')?.getAttribute('src')).toContain('/brand/bidiq-wordmark.svg');
+  });
+
   it('renders signin link to /signin', () => {
     render(<LandingNavbar />);
 

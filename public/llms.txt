@@ -1,0 +1,64 @@
+# bidiq
+
+> Bikin CV yang cocok sama lowongan tanpa nulis ulang. Isi profil sekali, tempel link lowongan, langsung jadi CV yang match requirement. Download PDF gratis.
+
+bidiq adalah aplikasi web personalisasi CV untuk pencari kerja. User mengisi profil sekali (upload CV di-parse LLM atau form CRUD), membuat CV tailored per lowongan, sistem generate teks LLM-ready, user download PDF on-the-fly gratis.
+
+- Homepage: /
+- Masuk: /signin (Google OAuth, callback ke /dashboard)
+- Bahasa: id-ID
+
+## Cara kerja
+
+1. Isi profil sekali: Upload CV lama (PDF/DOCX) biar keisi otomatis via LLM, atau isi manual lewat form. Cukup sekali.
+   - Rute: /dashboard/profile
+   - API: GET /api/profile, PUT /api/profile
+2. Tempel lowongan: Masukin judul job, company, link, dan requirement. Sistem generate CV yang match.
+   - Rute: /dashboard/cv
+   - API: CRUD /api/cv, generate teks LLM
+3. Download PDF gratis: Edit hasil generate inline sebelum download, terus download PDF. Download ulang kapan aja, gratis, tanpa motong credit.
+
+## Kredit dan harga
+
+- 1 generate = 1 credit. Generate ulang kena 1 credit lagi.
+- Download dan download ulang PDF tidak motong credit.
+- Jika credit < 1, generate ditolak.
+- Topup via QRIS (doitpay/sumopod sandbox, IDR). Credit bertambah setelah callback pembayaran sukses.
+- Rute: /dashboard/billing
+- API: GET /api/credit, GET /api/credit/history, POST /api/topup, webhook pembayaran /api/webhook
+
+Paket:
+
+- Freshgrad: Rp25.000 — 5 credit — 5x generate CV tailored
+- Junior: Rp50.000 — 12 credit
+- Senior: Rp90.000 — 30 credit
+
+Fitur tiap paket: generate CV tailored, edit hasil generate sebelum download, download PDF gratis kapan aja, track status lamaran per CV (applied, interview, reject, ghosting).
+
+## Fitur utama
+
+- Profil CRUD sekali pakai untuk banyak versi CV
+- Parse CV PDF/DOCX ke field profil via LLM
+- Generate CV tailored per lowongan (judul, company, link, requirement)
+- Edit inline sebelum download
+- Render PDF on-the-fly, tanpa file tersimpan di server
+- Daftar CV dapat di-download ulang gratis kapanpun
+- Track status lamaran per CV dari daftar CV
+- Auth Google, sesi persisten
+- Histori topup dan pemakaian credit
+
+## Rute aplikasi
+
+- / — landing (hero, cara kerja, harga, CTA)
+- /signin — masuk dengan Google
+- /dashboard — area setelah login
+- /dashboard/profile — kelola profil
+- /dashboard/cv — daftar dan buat CV tailored
+- /dashboard/billing — topup credit dan histori
+
+## Batasan
+
+- PDF di-render on-the-fly, tidak simpan file.
+- Jangan simpan informasi pembayaran (no VA, e-wallet account, dll).
+- Debit credit dalam transaksi yang sama dengan generate LLM.
+- Validasi input dengan Zod di route handler.
