@@ -295,21 +295,21 @@
 > Request: "all endpoint, must have pagination and limit". Rencana lengkap + tabel audit endpoint di `.docs/plan.md` Phase 11.
 > Keputusan: offset + `?page=&limit=` (default `page=1`, `limit=10`, maks 30); deteksi `hasNext` via probe `limit+1` (tanpa query `COUNT`); urut `createdAt DESC, id DESC`; envelope lama `data.cvs` / `data.history` tidak berubah, pagination masuk ke `meta.pagination`.
 
-### Audit endpoint: hanya 2 endpoint koleksi
+### Audit endpoint: hanya 2 endpoint koleksi (status akhir)
 
-| Endpoint                     | Bentuk           | Aksi         |
-| ---------------------------- | ---------------- | ------------ |
-| `GET /api/cv`                | Koleksi          | **Paginate** |
-| `GET /api/credit/history`    | Koleksi          | **Paginate** |
-| `GET /api/credit`            | Resource tunggal | N/A          |
-| `GET/POST /api/profile`      | Resource tunggal | N/A          |
-| `POST /api/profile/parse`    | Resource tunggal | N/A          |
-| `POST /api/cv`               | Resource tunggal | N/A          |
-| `GET/PATCH /api/cv/[id]`     | Resource tunggal | N/A          |
-| `POST /api/cv/[id]/generate` | Resource tunggal | N/A          |
-| `GET /api/cv/[id]/pdf`       | Biner (stream)   | N/A          |
-| `POST /api/topup`            | Resource tunggal | N/A          |
-| `POST /api/webhook/payment`  | Resource tunggal | N/A          |
+| Endpoint                     | Bentuk           | Aksi         | Status akhir                                      |
+| ---------------------------- | ---------------- | ------------ | ------------------------------------------------- |
+| `GET /api/cv`                | Koleksi          | **Paginate** | ✅ default `limit=10`, `?page`, `meta.pagination` |
+| `GET /api/credit/history`    | Koleksi          | **Paginate** | ✅ default `limit=10`, `?page`, `meta.pagination` |
+| `GET /api/credit`            | Resource tunggal | N/A          | ✅ skalar `data.balance`                          |
+| `GET/POST /api/profile`      | Resource tunggal | N/A          | ✅ objek tunggal                                  |
+| `POST /api/profile/parse`    | Resource tunggal | N/A          | ✅ objek tunggal                                  |
+| `POST /api/cv`               | Resource tunggal | N/A          | ✅ objek tunggal                                  |
+| `GET/PATCH /api/cv/[id]`     | Resource tunggal | N/A          | ✅ objek tunggal                                  |
+| `POST /api/cv/[id]/generate` | Resource tunggal | N/A          | ✅ objek tunggal                                  |
+| `GET /api/cv/[id]/pdf`       | Biner (stream)   | N/A          | ✅ `application/pdf`                              |
+| `POST /api/topup`            | Resource tunggal | N/A          | ✅ objek tunggal                                  |
+| `POST /api/webhook/payment`  | Resource tunggal | N/A          | ✅ objek tunggal                                  |
 
 - [x] **Task 38**: Kontrak pagination bersama — `schema/pagination.ts` + spec + re-export
   - Acceptance: default `{ page: 1, limit: 10 }`; `?limit=3` → 3; `limit=0` / `limit=31` / `page=0` / `limit=abc` ditolak; `page` di luar safe integer ditolak; `buildPaginationMeta` buang baris ke-`limit+1`, set `hasNext`; rows kosong → `hasNext: false`
@@ -375,18 +375,19 @@
   - Scope: M. Dependencies: Task 44
   - Catatan: `onSuccess` topup kini `mutate()` (balance) + `refreshFirstPage()` (histori). Kontrol halaman pakai komponen bersama `PaginationControls` (diekstrak dari `app/dashboard/cv/page.tsx`) supaya markup nav tidak diduplikasi; spec lama halaman CV tetap hijau tanpa diubah, jadi ekstraksinya terbukti behaviour-preserving. Halaman kosong di page >1 → copy "Halaman ini kosong." dan kontrol tetap tampil (mitigasi risiko Phase 11).
 
-- [ ] **Task 46**: Sweep akhir + dokumentasi scope
-  - Acceptance: semua endpoint koleksi punya default limit; resource tunggal/biner diverifikasi tidak mengembalikan array tak terbatas; tabel audit di `plan.md` jadi status akhir; dashboard `{ limit: 3 }` tetap hijau
+- [x] **Task 46**: Sweep akhir + dokumentasi scope
+  - Acceptance: semua endpoint koleksi dipastikan punya default limit; endpoint resource tunggal & biner diverifikasi tidak mengembalikan array tak terbatas; tabel audit di `plan.md` diperbarui jadi status akhir; `useCvList({ limit: 3 })` dashboard tetap hijau
   - Verify: `pnpm test`; `pnpm lint`; `pnpm format:check`; `pnpm build`
   - Files: `.docs/plan.md`, `.docs/todo.md`
   - Scope: S. Dependencies: Task 42, 45
+  - Catatan: sweep baca-saja atas 11 file route (13 handler) di `app/api/**/route.ts` — 2 koleksi, keduanya lewat `parsePaginationQuery` → probe `limit+1` → `buildPaginationMeta` → `paginatedCollectionResponse`; 10 objek/skalar; 1 stream PDF. Tanpa perubahan kode, jadi tanpa spec baru — bukti default limit sudah ada di spec `applies the default limit when no params are given` pada kedua route koleksi. Array bersarang dibatasi Zod di `schema/cv.ts` & `schema/profile.ts`. Residual: `GET /api/credit` masih `SUM` seluruh ledger di JS (payload skalar) — dicatat di Open Questions `plan.md`.
 
 ### Checkpoint I: Complete
 
 - [x] Semua endpoint koleksi punya `limit` (default 10, maks 30) + `page` + `meta.pagination.hasNext`
 - [x] Tidak ada endpoint yang bisa mengembalikan koleksi unbounded
 - [x] `pnpm test` (500/500), `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
-- [ ] Approval manusia sebelum implementasi
+- [ ] Review manusia atas branch `feat/pagination-limit` sebelum merge
 
 ### Risiko Phase 11
 

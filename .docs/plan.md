@@ -277,27 +277,34 @@ Mengganti stub `app/dashboard/page.tsx` menjadi generate-first command center: s
 
 ### Overview
 
-Semua endpoint koleksi wajib punya `limit` dan pagination eksplisit, dengan **default limit** sehingga tidak ada query unbounded yang bisa terjadi. Hasil audit: hanya 2 endpoint mengembalikan koleksi; sisanya resource tunggal.
+Semua endpoint koleksi wajib punya `limit` dan pagination eksplisit, dengan **default limit** sehingga tidak ada query unbounded yang bisa terjadi. Hasil audit: hanya 2 endpoint mengembalikan koleksi; sisanya resource tunggal. Sweep akhir (Task 46) memverifikasi ulang klaim ini per handler — lihat tabel di bawah.
 
-### Audit endpoint (read-only, 2026-09-16)
+### Audit endpoint (read-only, 2026-09-16) — status akhir setelah sweep Task 46
 
-| Endpoint                      | Bentuk           | Kondisi sekarang                                          | Aksi         |
-| ----------------------------- | ---------------- | --------------------------------------------------------- | ------------ |
-| `GET /api/cv`                 | Koleksi          | `limit` opsional, tanpa default, tanpa offset, tanpa meta | **Paginate** |
-| `GET /api/credit/history`     | Koleksi          | Tanpa parameter, unbounded                                | **Paginate** |
-| `GET /api/credit`             | Resource tunggal | `{ balance }` hasil agregasi                              | N/A          |
-| `GET /api/profile`            | Resource tunggal | `{ profile }` atau `null`                                 | N/A          |
-| `POST /api/profile` (`PATCH`) | Resource tunggal | upsert                                                    | N/A          |
-| `POST /api/profile/parse`     | Resource tunggal | parse 1 file → 1 profil                                   | N/A          |
-| `POST /api/cv`                | Resource tunggal | create 1 CV                                               | N/A          |
-| `GET /api/cv/[id]`            | Resource tunggal | 1 CV                                                      | N/A          |
-| `PATCH /api/cv/[id]`          | Resource tunggal | update 1 CV                                               | N/A          |
-| `POST /api/cv/[id]/generate`  | Resource tunggal | generate 1 CV                                             | N/A          |
-| `GET /api/cv/[id]/pdf`        | Biner (stream)   | 1 PDF                                                     | N/A          |
-| `POST /api/topup`             | Resource tunggal | create 1 invoice                                          | N/A          |
-| `POST /api/webhook/payment`   | Resource tunggal | callback                                                  | N/A          |
+Diverifikasi ulang 2026-09-16 dengan membaca seluruh handler di `app/api/**/route.ts` dan mencocokkannya dengan bentuk respons yang benar-benar dikirim.
 
-Satu-satunya koleksi bersarang yang ikut terkirim adalah `generatedContent.experience` / `.skills` — sudah dibatasi Zod (`.max(10)` / `.max(30)`) di `schema/cv.ts`, jadi tidak perlu pagination.
+| Endpoint                      | Bentuk           | Kondisi awal                                              | Aksi         | Status akhir                                                          |
+| ----------------------------- | ---------------- | --------------------------------------------------------- | ------------ | --------------------------------------------------------------------- |
+| `GET /api/cv`                 | Koleksi          | `limit` opsional, tanpa default, tanpa offset, tanpa meta | **Paginate** | ✅ Default `limit=10` (maks 30) + `?page` + `meta.pagination.hasNext` |
+| `GET /api/credit/history`     | Koleksi          | Tanpa parameter, unbounded                                | **Paginate** | ✅ Default `limit=10` (maks 30) + `?page` + `meta.pagination.hasNext` |
+| `GET /api/credit`             | Resource tunggal | `{ balance }` hasil agregasi                              | N/A          | ✅ `data.balance` skalar — tidak ada array di payload                 |
+| `GET /api/profile`            | Resource tunggal | `{ profile }` atau `null`                                 | N/A          | ✅ Objek tunggal / `null`                                             |
+| `POST /api/profile` (`PATCH`) | Resource tunggal | upsert                                                    | N/A          | ✅ Objek tunggal                                                      |
+| `POST /api/profile/parse`     | Resource tunggal | parse 1 file → 1 profil                                   | N/A          | ✅ Objek tunggal                                                      |
+| `POST /api/cv`                | Resource tunggal | create 1 CV                                               | N/A          | ✅ Objek tunggal (`201`)                                              |
+| `GET /api/cv/[id]`            | Resource tunggal | 1 CV                                                      | N/A          | ✅ Objek tunggal                                                      |
+| `PATCH /api/cv/[id]`          | Resource tunggal | update 1 CV                                               | N/A          | ✅ Objek tunggal                                                      |
+| `POST /api/cv/[id]/generate`  | Resource tunggal | generate 1 CV                                             | N/A          | ✅ Objek tunggal                                                      |
+| `GET /api/cv/[id]/pdf`        | Biner (stream)   | 1 PDF                                                     | N/A          | ✅ `application/pdf` stream — bukan envelope JSON                     |
+| `POST /api/topup`             | Resource tunggal | create 1 invoice                                          | N/A          | ✅ Objek tunggal (`201`)                                              |
+| `POST /api/webhook/payment`   | Resource tunggal | callback                                                  | N/A          | ✅ Objek tunggal (`topup` / `webhook`)                                |
+
+**Kesimpulan sweep:** hanya 2 handler yang mengembalikan koleksi, dan keduanya lewat `parsePaginationQuery` → probe `limit + 1` → `buildPaginationMeta` → `paginatedCollectionResponse`. Tidak ada handler yang bisa mengirim array tanpa batas. Bukti: `applies the default limit when no params are given` di `app/api/cv/route.spec.ts` dan `app/api/credit/history/route.spec.ts`.
+
+Array bersarang yang ikut terkirim hanya yang sudah dibatasi Zod, jadi tidak butuh pagination sendiri:
+
+- `cvs.generatedContent` — `experience.max(20)` (tiap `bullets.max(20)`) dan `skills.max(50)` di `schema/cv.ts`.
+- `profiles` — `experience.max(20)`, `education.max(20)`, `skills.max(50)`, `contact.links.max(10)` di `schema/profile.ts`.
 
 ### Architecture Decisions
 
@@ -451,3 +458,4 @@ Konsekuensi tambahan: markup nav Prev/Next yang tadinya inline di halaman CV lis
 - UX "Muat lebih banyak" (append, pakai `useSWRInfinite`) vs Prev/Next halaman — mana yang lebih cocok untuk daftar CV?
 - Ukuran halaman per layar berbeda (CV list vs histori) atau seragam `limit=10`? — saat ini seragam 10.
 - Apakah filter status CV (`?status=applied`) masuk backlog yang sama?
+- `GET /api/credit` membaca **seluruh** ledger user lalu menjumlahkannya di JS. Payload-nya tetap skalar (`data.balance`), jadi tidak melanggar kontrak "tidak ada koleksi unbounded", tapi read-nya O(ledger). Pindahkan ke agregat SQL (`SUM(delta)`) kalau ledger mulai panjang.
