@@ -267,3 +267,171 @@ Mengganti stub `app/dashboard/page.tsx` menjadi generate-first command center: s
 | `GET /api/cv` order tak stabil | 3 "terbaru" salah | Sort `createdAt` desc client-side, fallback `updatedAt`           |
 | 3 hook gagal parsial           | Halaman blank     | Error per section, bukan global; tiap section punya fallback link |
 | Copy CTA salah nada            | CTR rendah        | Open question di one-pager; A/B pasca-MVP, bukan blocker          |
+
+---
+
+## Phase 11: Pagination + Limit untuk Semua Endpoint (append-only — Task 1-37 di atas tidak diubah)
+
+> Request: "all endpoint, must have pagination and limit".
+> Checklist hidup: `.docs/todo.md` Phase 11.
+
+### Overview
+
+Semua endpoint koleksi wajib punya `limit` dan pagination eksplisit, dengan **default limit** sehingga tidak ada query unbounded yang bisa terjadi. Hasil audit: hanya 2 endpoint mengembalikan koleksi; sisanya resource tunggal.
+
+### Audit endpoint (read-only, 2026-09-16)
+
+| Endpoint                      | Bentuk           | Kondisi sekarang                                          | Aksi         |
+| ----------------------------- | ---------------- | --------------------------------------------------------- | ------------ |
+| `GET /api/cv`                 | Koleksi          | `limit` opsional, tanpa default, tanpa offset, tanpa meta | **Paginate** |
+| `GET /api/credit/history`     | Koleksi          | Tanpa parameter, unbounded                                | **Paginate** |
+| `GET /api/credit`             | Resource tunggal | `{ balance }` hasil agregasi                              | N/A          |
+| `GET /api/profile`            | Resource tunggal | `{ profile }` atau `null`                                 | N/A          |
+| `POST /api/profile` (`PATCH`) | Resource tunggal | upsert                                                    | N/A          |
+| `POST /api/profile/parse`     | Resource tunggal | parse 1 file → 1 profil                                   | N/A          |
+| `POST /api/cv`                | Resource tunggal | create 1 CV                                               | N/A          |
+| `GET /api/cv/[id]`            | Resource tunggal | 1 CV                                                      | N/A          |
+| `PATCH /api/cv/[id]`          | Resource tunggal | update 1 CV                                               | N/A          |
+| `POST /api/cv/[id]/generate`  | Resource tunggal | generate 1 CV                                             | N/A          |
+| `GET /api/cv/[id]/pdf`        | Biner (stream)   | 1 PDF                                                     | N/A          |
+| `POST /api/topup`             | Resource tunggal | create 1 invoice                                          | N/A          |
+| `POST /api/webhook/payment`   | Resource tunggal | callback                                                  | N/A          |
+
+Satu-satunya koleksi bersarang yang ikut terkirim adalah `generatedContent.experience` / `.skills` — sudah dibatasi Zod (`.max(10)` / `.max(30)`) di `schema/cv.ts`, jadi tidak perlu pagination.
+
+### Architecture Decisions
+
+- **Offset + limit berbasis halaman**, bukan cursor. Skala data kecil (CV & ledger per user), UI berbentuk daftar dengan navigasi halaman, dan hook SWR existing sudah key-based sehingga tiap halaman otomatis punya cache sendiri.
+- **Tanpa query `COUNT`.** Ambil `limit + 1` baris; kalau dapat lebih dari `limit`, buang kelebihan & set `hasNext: true`. Alasan: satu round-trip DB saja, dan mock chain di route spec tetap satu `select()` (kalau pakai `COUNT`, semua spec harus dimock dua kali).
+- **Kontrak query seragam**: `?page=1&limit=10`.
+  - `limit`: integer 1..30, **default 10** (memenuhi syarat "must have limit" — server tidak pernah mengembalikan seluruh tabel).
+  - `page`: integer ≥1, **default 1**.
+  - Keduanya `z.coerce.number()` supaya nilai dari `URLSearchParams` (string) tetap valid.
+- **Urutan deterministik** `created_at DESC, id DESC`. Tiebreak `id` menyelesaikan risiko "order tak stabil" yang sudah tercatat di Phase 8 — tanpa itu, pagination offset bisa menampilkan baris duplikat/hilang.
+- **Envelope koleksi tetap kompatibel.** `data.cvs` / `data.history` tidak berubah; pagination masuk ke `meta.pagination`. Dashboard yang memakai `useCvList({ limit: 3 })` tidak perlu berubah.
+- **Navigasi UI: Prev/Next + indikator halaman**, bukan "Muat lebih banyak". Tanpa akumulasi state manual dan tanpa `useSWRInfinite`, sehingga mode fixed-limit dashboard tetap satu jalur kode. (Alternatif load-more dicatat di Open Questions.)
+- **Backward compatible**: `?limit=3` tanpa `page` tetap valid → `page` default 1. `useCvList` hanya menambahkan `page` ke key kalau dipanggil, jadi assertion URL existing di `hooks/use-cv-list.spec.tsx` tetap lulus.
+
+### Dependency Graph
+
+```
+schema/pagination.ts  (query schema + meta builder)
+        │
+        ├── utils/api-response.ts  (paginatedCollectionResponse)
+        │
+        ├── app/api/cv/route.ts ──────────► hooks/use-cv-list.tsx ──► app/dashboard/cv/page.tsx
+        │
+        └── app/api/credit/history/route.ts ► hooks/use-credit.tsx ──► app/dashboard/billing/page.tsx
+                                                                        │
+                                                        app/dashboard/page.tsx (fixed limit 3, tidak berubah)
+```
+
+`GET /api/cv` sudah memakai `paginationQuerySchema` (validasi + default `limit`) sejak Task 38; sisa pekerjaan Task 40 hanya `offset` + probe `limit+1` + `meta.pagination`. Tidak ada lagi schema query khusus CV — satu kontrak untuk semua endpoint koleksi.
+
+### Kontrak final
+
+```jsonc
+// GET /api/cv?page=2&limit=10
+{
+  "success": true,
+  "data": {
+    "cvs": [/* max 10 baris */],
+  },
+  "meta": {
+    "timestamp": "...",
+    "pagination": { "page": 2, "limit": 10, "hasNext": true },
+  },
+}
+```
+
+Error tidak berubah: `?limit=0`, `?limit=31`, `?page=0`, `?page=abc` → `400 VALIDATION_ERROR` + `details.fieldErrors`.
+
+### Task List
+
+- [ ] **Task 38**: Kontrak pagination bersama — `schema/pagination.ts` + spec + re-export
+  - Acceptance: `paginationQuerySchema` default `{ page: 1, limit: 10 }`; `?limit=3` → `3`; `limit=0` / `limit=31` / `page=0` / `limit=abc` ditolak; `page` di luar safe integer ditolak; `buildPaginationMeta({ rows, page, limit })` membuang baris ke-`limit+1` dan set `hasNext`; `rows.length <= limit` → `hasNext: false`; `rows.length === 0` → `hasNext: false` dan data kosong
+  - Verify: `pnpm test -- schema/pagination.spec.ts`; `npx tsc --noEmit`
+  - Files: `schema/pagination.ts`, `schema/pagination.spec.ts`, `schema/index.ts`
+  - Catatan: barrel hanya me-re-export schema + builder + tipe; konstanta default tidak masuk namespace `~/schema`. `schema/cv.ts` tidak lagi punya schema query sendiri — `app/api/cv/route.ts` memakai `paginationQuerySchema` langsung.
+  - Scope: S. Dependencies: none
+
+- [ ] **Task 39**: Helper respons paginated — `utils/api-response.ts` + spec baru
+  - Acceptance: `paginatedCollectionResponse('cvs', rows, meta)` menghasilkan `data.cvs` + `meta.pagination` dengan shape Task 38; `collectionResponse` existing tidak berubah perilakunya; `meta.timestamp` tetap ada
+  - Verify: `pnpm test -- utils/api-response.spec.ts`
+  - Files: `utils/api-response.ts`, `utils/api-response.spec.ts`
+  - Scope: S. Dependencies: Task 38
+
+- [ ] **Task 40**: `GET /api/cv` paginated end-to-end (offset + probe + meta)
+  - Acceptance: tanpa param → `limit` 10 default, `page` 1, `meta.pagination.hasNext` akurat; `?limit=3` → maks 3 baris; `?page=2&limit=10` → `offset` 10; urut `createdAt DESC, id DESC`; `limit+1` probe dibuang dari `data.cvs`; tanpa sesi → 401; param invalid → 400 dan `db.select` tidak dipanggil; hanya CV milik user
+  - Verify: `pnpm test -- app/api/cv/route.spec.ts`; `curl 'localhost:3000/api/cv?page=2&limit=5'` → 200
+  - Files: `app/api/cv/route.ts`, `app/api/cv/route.spec.ts`
+  - Scope: M. Dependencies: Task 38, 39
+
+- [ ] **Task 41**: `useCvList` — state halaman + meta (`hasNext`, `goToPage`)
+  - Acceptance: `useCvList()` tetap fetch `/api/cv`; `useCvList({ limit: 3 })` tetap fetch `/api/cv?limit=3` (assertion existing lulus); `useCvList({ limit: 10, page: 2 })` → `/api/cv?limit=10&page=2`; expose `page`, `hasNext`, `goToPage`; `hasNext` default `false` saat data belum ada; `updateStatus` optimistic tetap jalan dan tidak menurunkan halaman saat revalidate
+  - Verify: `pnpm test -- hooks/use-cv-list.spec.tsx`
+  - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`
+  - Scope: M. Dependencies: Task 40
+
+- [ ] **Task 42**: CV list page — kontrol Prev/Next + indikator halaman
+  - Acceptance: tombol "Sebelumnya" disabled saat `page === 1`; tombol "Berikutnya" disabled saat `!hasNext`; klik → `goToPage` terpanggil dengan halaman benar; dropdown status + badge + download link per row tetap; loading/empty/error state tetap; target tombol ≥44px dan punya accessible name
+  - Verify: `pnpm test -- app/dashboard/cv/page.spec.tsx`; manual: buat >10 CV → navigasi halaman 1↔2, baris tidak duplikat
+  - Files: `app/dashboard/cv/page.tsx`, `app/dashboard/cv/page.spec.tsx`
+  - Scope: M. Dependencies: Task 41
+
+### Checkpoint H: CV list paginated
+
+- [ ] `GET /api/cv` default limit 10, `hasNext` akurat, urutan stabil, 400/401 sesuai kontrak
+- [ ] Dashboard `{ limit: 3 }` tetap menampilkan 3 CV terbaru tanpa perubahan perilaku
+- [ ] Navigasi halaman CV list jalan; `pnpm test -- app/api/cv/route.spec.ts hooks/use-cv-list.spec.tsx app/dashboard/cv/page.spec.tsx app/dashboard/page.spec.tsx` hijau
+- [ ] Review manusia sebelum lanjut ke Phase berikutnya
+
+- [ ] **Task 43**: `GET /api/credit/history` paginated (kontrak server)
+  - Acceptance: tanpa param → maks 10 baris + `meta.pagination`; `?page=2&limit=5` → `offset` 5; urut `createdAt DESC, id DESC`; tanpa sesi → 401; param invalid → 400; **kalkulasi balance di `/api/credit` tidak terpengaruh** (balance tetap `SUM` seluruh ledger, bukan hasil halaman)
+  - Verify: `pnpm test -- app/api/credit/history/route.spec.ts app/api/credit/route.spec.ts`
+  - Files: `app/api/credit/history/route.ts`, `app/api/credit/history/route.spec.ts`
+  - Scope: M. Dependencies: Task 38, 39
+
+- [ ] **Task 44**: `useCreditHistory` — parameter halaman + meta
+  - Acceptance: `useCreditHistory()` tetap fetch `/api/credit/history`; `useCreditHistory({ page: 2, limit: 10 })` → `/api/credit/history?page=2&limit=10`; expose `page`, `hasNext`, `goToPage`; error → `history: []` dan `hasNext: false`
+  - Verify: `pnpm test -- hooks/use-credit.spec.tsx`
+  - Files: `hooks/use-credit.tsx`, `hooks/use-credit.spec.tsx`
+  - Scope: S. Dependencies: Task 43
+
+- [ ] **Task 45**: Billing page — kontrol halaman histori
+  - Acceptance: Prev/Next pada kartu Histori; disabled sesuai `page`/`hasNext`; setelah topup sukses (`mutate()` + `mutateHistory()`) halaman kembali ke 1 dan entri baru tampil; `credit-balance` tetap `SUM` penuh; empty state tetap
+  - Verify: `pnpm test -- app/dashboard/billing/page.spec.tsx`; manual topup sandbox → histori halaman 1 memuat entri baru
+  - Files: `app/dashboard/billing/page.tsx`, `app/dashboard/billing/page.spec.tsx`
+  - Scope: M. Dependencies: Task 44
+
+- [ ] **Task 46**: Sweep akhir + dokumentasi scope
+  - Acceptance: semua endpoint koleksi dipastikan punya default limit; endpoint resource tunggal & biner diverifikasi tidak mengembalikan array tak terbatas; tabel audit di `plan.md` diperbarui jadi status akhir; `useCvList({ limit: 3 })` dashboard tetap hijau
+  - Verify: `pnpm test`; `pnpm lint`; `pnpm format:check`; `pnpm build`
+  - Files: `.docs/plan.md`, `.docs/todo.md`
+  - Scope: S. Dependencies: Task 42, 45
+
+### Checkpoint I: Complete
+
+- [ ] Semua endpoint koleksi punya `limit` (default 10, maks 30) + `page`, dengan `meta.pagination.hasNext`
+- [ ] Tidak ada endpoint yang bisa mengembalikan koleksi unbounded
+- [ ] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
+- [ ] Review manusia + approval sebelum implementasi
+
+### Risks and Mitigations (Phase 11)
+
+| Risk                                               | Impact                              | Mitigation                                                                   |
+| -------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| Offset drift saat ada insert bersamaan             | Baris duplikat/hilang antar halaman | Tiebreak `id DESC` + dataset per user kecil; cursor ditunda (Open Questions) |
+| `limit+1` probe bikin spec route lama gagal mock   | CI merah                            | Task 40/43 memperbarui mock chain `orderBy → limit → offset` sekaligus       |
+| Default limit 10 memotong data tanpa user sadar    | CV "hilang" dari list               | `hasNext: true` → tombol "Berikutnya" aktif + indikator halaman              |
+| Halaman di luar range (`?page=99`)                 | Tabel kosong membingungkan          | Kembalikan `data: []` + `hasNext: false`; UI tampilkan "Halaman ini kosong"  |
+| `limit` maks turun 50 → 30                         | Client lama kirim `?limit=40` → 400 | Belum ada consumer eksternal (pra-launch); in-repo hanya `limit: 3`          |
+| `page` besar bikin offset melewati bigint Postgres | 500, bukan halaman kosong           | `z.number().int().safe()` di kontrak → `?page=9007199254740992` ditolak 400  |
+
+### Open Questions (Phase 11)
+
+- Cursor/keyset (`?cursor=<createdAt:id>`) sebagai pengganti offset — perlu sekarang atau tunda sampai data besar?
+- Perlu `meta.pagination.total` (butuh query `COUNT` terpisah) untuk indikator "Halaman 2 dari 7"?
+- UX "Muat lebih banyak" (append, pakai `useSWRInfinite`) vs Prev/Next halaman — mana yang lebih cocok untuk daftar CV?
+- Ukuran halaman per layar berbeda (CV list vs histori) atau seragam `limit=10`? — saat ini seragam 10.
+- Apakah filter status CV (`?status=applied`) masuk backlog yang sama?

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_LIMIT, MAX_LIMIT } from '~/schema/pagination';
 
 const getSessionUserIdMock = vi.fn();
 const dbMock = {
@@ -30,13 +31,17 @@ const jsonRequest = (body: unknown) =>
   });
 
 const mockSelectReturning = (rows: unknown[]) => {
+  const limit = vi.fn().mockResolvedValueOnce(rows);
+
   dbMock.select.mockReturnValueOnce({
     from: vi.fn().mockReturnValueOnce({
       where: vi.fn().mockReturnValueOnce({
-        orderBy: vi.fn().mockResolvedValueOnce(rows),
+        orderBy: vi.fn().mockReturnValueOnce({ limit }),
       }),
     }),
   });
+
+  return { limit };
 };
 
 const getRequest = (url = 'http://localhost/api/cv') => new Request(url);
@@ -101,28 +106,39 @@ describe('GET /api/cv', () => {
     expect(dbMock.select).not.toHaveBeenCalled();
   });
 
+  it('applies the default limit when no params are given', async () => {
+    mockSession(USER_ID);
+    const { limit } = mockSelectReturning([]);
+
+    const response = await GET(getRequest());
+
+    expect(response.status).toBe(200);
+    expect(limit).toHaveBeenCalledWith(DEFAULT_LIMIT);
+  });
+
   it('applies limit filter when provided', async () => {
     mockSession(USER_ID);
 
     const rows = [{ id: '33333333-3333-4333-8333-333333333333', userId: USER_ID, jobTitle: 'Frontend Engineer' }];
-    const limitMock = vi.fn().mockResolvedValueOnce(rows);
-
-    dbMock.select.mockReturnValueOnce({
-      from: vi.fn().mockReturnValueOnce({
-        where: vi.fn().mockReturnValueOnce({
-          orderBy: vi.fn().mockReturnValueOnce({
-            limit: limitMock,
-          }),
-        }),
-      }),
-    });
+    const { limit } = mockSelectReturning(rows);
 
     const response = await GET(getRequest('http://localhost/api/cv?limit=3'));
     const body = await response.json();
 
     expect(response.status).toBe(200);
     expect(body.data.cvs).toEqual(rows);
-    expect(limitMock).toHaveBeenCalledWith(3);
+    expect(limit).toHaveBeenCalledWith(3);
+  });
+
+  it('returns 400 when limit exceeds the maximum', async () => {
+    mockSession(USER_ID);
+
+    const response = await GET(getRequest(`http://localhost/api/cv?limit=${MAX_LIMIT + 1}`));
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(dbMock.select).not.toHaveBeenCalled();
   });
 });
 
