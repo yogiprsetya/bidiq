@@ -373,17 +373,18 @@ Error tidak berubah: `?limit=0`, `?limit=31`, `?page=0`, `?page=abc` → `400 VA
   - Files: `hooks/use-cv-list.tsx`, `hooks/use-cv-list.spec.tsx`
   - Scope: M. Dependencies: Task 40
 
-- [ ] **Task 42**: CV list page — kontrol Prev/Next + indikator halaman
+- [x] **Task 42**: CV list page — kontrol Prev/Next + indikator halaman
   - Acceptance: tombol "Sebelumnya" disabled saat `page === 1`; tombol "Berikutnya" disabled saat `!hasNext`; klik → `goToPage` terpanggil dengan halaman benar; dropdown status + badge + download link per row tetap; loading/empty/error state tetap; target tombol ≥44px dan punya accessible name
   - Verify: `pnpm test -- app/dashboard/cv/page.spec.tsx`; manual: buat >10 CV → navigasi halaman 1↔2, baris tidak duplikat
   - Files: `app/dashboard/cv/page.tsx`, `app/dashboard/cv/page.spec.tsx`
   - Scope: M. Dependencies: Task 41
+  - Catatan: `size="default"` cuma 40px (`h-10`), jadi tombol dapat `min-h-11` (44px, `--spacing: .25rem`) — `min-height` menang atas `height`. Kontrol dibungkus `<nav aria-label="Navigasi halaman CV">` + indikator `aria-live="polite"`. Kontrol disembunyikan saat halaman 1 kosong supaya tidak ada tombol mati (C-2); halaman >1 yang kosong tetap menampilkan kontrol dengan copy "Halaman ini kosong." (mitigasi risiko Phase 11).
 
 ### Checkpoint H: CV list paginated
 
-- [ ] `GET /api/cv` default limit 10, `hasNext` akurat, urutan stabil, 400/401 sesuai kontrak
-- [ ] Dashboard `{ limit: 3 }` tetap menampilkan 3 CV terbaru tanpa perubahan perilaku
-- [ ] Navigasi halaman CV list jalan; `pnpm test -- app/api/cv/route.spec.ts hooks/use-cv-list.spec.tsx app/dashboard/cv/page.spec.tsx app/dashboard/page.spec.tsx` hijau
+- [x] `GET /api/cv` default limit 10, `hasNext` akurat, urutan stabil, 400/401 sesuai kontrak
+- [x] Dashboard `{ limit: 3 }` tetap menampilkan 3 CV terbaru tanpa perubahan perilaku
+- [x] Navigasi halaman CV list jalan; `pnpm test -- app/api/cv/route.spec.ts hooks/use-cv-list.spec.tsx app/dashboard/cv/page.spec.tsx app/dashboard/page.spec.tsx` hijau
 - [ ] Review manusia sebelum lanjut ke Phase berikutnya
 
 - [ ] **Task 43**: `GET /api/credit/history` paginated (kontrak server)

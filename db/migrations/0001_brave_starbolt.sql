@@ -1,0 +1,2 @@
+CREATE INDEX "credit_ledger_user_created_idx" ON "credit_ledger" USING btree ("user_id","created_at" desc,"id" desc);--> statement-breakpoint
+CREATE INDEX "cvs_user_created_idx" ON "cvs" USING btree ("user_id","created_at" desc,"id" desc);

@@ -14,12 +14,23 @@ const mockList = (overrides: Record<string, unknown> = {}) => ({
   cvs: [],
   error: undefined,
   isLoading: false,
+  isValidating: false,
   mutate: vi.fn(),
   updateStatus: vi.fn(),
+  page: 1,
+  hasNext: false,
+  goToPage: vi.fn(),
   ...overrides,
 });
 
 const STATUS_OPTIONS = ['applied', 'interview', 'reject', 'ghosting'] as const;
+
+const SAMPLE_CV = {
+  id: '33333333-3333-4333-8333-333333333333',
+  jobTitle: 'Frontend Engineer',
+  company: 'Acme',
+  status: 'draft',
+};
 
 describe('CvListPage', () => {
   beforeEach(() => {
@@ -189,6 +200,114 @@ describe('CvListPage', () => {
     await waitFor(() =>
       expect(updateStatus).toHaveBeenCalledWith('33333333-3333-4333-8333-333333333333', 'applied')
     );
+  });
+
+  it('disables previous button on the first page', () => {
+    useCvListMock.mockReturnValue(mockList({ cvs: [SAMPLE_CV], page: 1, hasNext: true }));
+
+    render(<CvListPage />);
+
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).toBeDisabled();
+  });
+
+  it('goes to the previous page when previous is clicked', async () => {
+    const goToPage = vi.fn();
+    useCvListMock.mockReturnValue(mockList({ page: 3, hasNext: true, goToPage }));
+
+    const user = userEvent.setup();
+
+    render(<CvListPage />);
+
+    const previous = screen.getByRole('button', { name: /sebelumnya/i });
+
+    expect(previous).not.toBeDisabled();
+
+    await user.click(previous);
+
+    expect(goToPage).toHaveBeenCalledWith(2);
+  });
+
+  it('disables next button when there is no next page', () => {
+    useCvListMock.mockReturnValue(mockList({ page: 2, hasNext: false }));
+
+    render(<CvListPage />);
+
+    expect(screen.getByRole('button', { name: /berikutnya/i })).toBeDisabled();
+  });
+
+  it('goes to the next page when next is clicked', async () => {
+    const goToPage = vi.fn();
+    useCvListMock.mockReturnValue(mockList({ cvs: [SAMPLE_CV], page: 1, hasNext: true, goToPage }));
+
+    const user = userEvent.setup();
+
+    render(<CvListPage />);
+
+    await user.click(screen.getByRole('button', { name: /berikutnya/i }));
+
+    expect(goToPage).toHaveBeenCalledWith(2);
+  });
+
+  it('shows the current page in the indicator', () => {
+    useCvListMock.mockReturnValue(mockList({ page: 4, hasNext: true }));
+
+    render(<CvListPage />);
+
+    expect(screen.getByText(/halaman 4/i)).toBeDefined();
+  });
+
+  it('gives pagination buttons a 44px touch target', () => {
+    useCvListMock.mockReturnValue(mockList({ page: 2, hasNext: true }));
+
+    render(<CvListPage />);
+
+    for (const name of [/sebelumnya/i, /berikutnya/i]) {
+      expect(screen.getByRole('button', { name }).className).toMatch(/min-h-11/);
+    }
+  });
+
+  it('hides pagination controls when the first page is empty', () => {
+    useCvListMock.mockReturnValue(mockList({ cvs: [], page: 1, hasNext: false }));
+
+    render(<CvListPage />);
+
+    expect(screen.queryByRole('button', { name: /sebelumnya/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /berikutnya/i })).toBeNull();
+  });
+
+  it('shows an out-of-range notice on an empty later page', () => {
+    useCvListMock.mockReturnValue(mockList({ cvs: [], page: 3, hasNext: false }));
+
+    render(<CvListPage />);
+
+    expect(screen.getByText(/halaman ini kosong/i)).toBeDefined();
+    expect(screen.queryByText(/belum ada cv/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).not.toBeDisabled();
+  });
+
+  it('disables both pagination buttons while the next page loads', () => {
+    useCvListMock.mockReturnValue(mockList({ cvs: [SAMPLE_CV], page: 2, hasNext: true, isValidating: true }));
+
+    render(<CvListPage />);
+
+    expect(screen.getByRole('button', { name: /sebelumnya/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /berikutnya/i })).toBeDisabled();
+  });
+
+  it('marks the list busy while the next page loads', () => {
+    useCvListMock.mockReturnValue(mockList({ cvs: [SAMPLE_CV], isValidating: true }));
+
+    render(<CvListPage />);
+
+    expect(screen.getByTestId('cv-list').getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('does not mark the list busy when idle', () => {
+    useCvListMock.mockReturnValue(mockList({ cvs: [SAMPLE_CV], isValidating: false }));
+
+    render(<CvListPage />);
+
+    expect(screen.getByTestId('cv-list').getAttribute('aria-busy')).toBe('false');
   });
 
   it('renders badge variant per status', () => {

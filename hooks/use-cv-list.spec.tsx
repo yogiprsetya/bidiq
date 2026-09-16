@@ -335,6 +335,27 @@ describe('useCvList pagination', () => {
     await waitFor(() => expect(result.current.cvs).toEqual([]));
   });
 
+  it('flags isValidating while the next page loads and clears it after', async () => {
+    fetchMock.mockResolvedValueOnce(paginatedResponse([], { page: 1, limit: 10, hasNext: true }));
+
+    const { result } = renderHook(() => useCvList({ limit: 10 }), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.isValidating).toBe(false));
+
+    let resolveNext!: (value: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => (resolveNext = resolve)));
+
+    act(() => {
+      result.current.goToPage(2);
+    });
+
+    await waitFor(() => expect(result.current.isValidating).toBe(true));
+
+    resolveNext(paginatedResponse([], { page: 2, limit: 10, hasNext: false }));
+
+    await waitFor(() => expect(result.current.isValidating).toBe(false));
+  });
+
   it('ignores goToPage values below 1', async () => {
     fetchMock.mockResolvedValueOnce(paginatedResponse([], { page: 1, limit: 10, hasNext: true }));
 

@@ -339,17 +339,18 @@
   - Scope: M. Dependencies: Task 40
   - Catatan: `swrFetcher` membuang `meta` (unwrap `data.data`), jadi ditambah `swrEnvelopeFetcher` + tipe `ApiEnvelope`/`ApiMeta` di `config/http-client.ts`. Hook memakai envelop fetcher; `updateStatus` membangun `{ data: { cvs }, meta }` agar `hasNext` tidak hilang saat optimistic update. `buildKey` menghilangkan `page=1` supaya key dashboard (`/api/cv?limit=3`) tidak berubah.
 
-- [ ] **Task 42**: CV list page — Prev/Next + indikator halaman
+- [x] **Task 42**: CV list page — Prev/Next + indikator halaman
   - Acceptance: "Sebelumnya" disabled saat `page === 1`; "Berikutnya" disabled saat `!hasNext`; klik → `goToPage` halaman benar; dropdown/badge/download per row tetap; loading/empty/error tetap; tombol ≥44px + accessible name
   - Verify: `pnpm test -- app/dashboard/cv/page.spec.tsx`; manual >10 CV → navigasi 1↔2 tanpa baris duplikat
   - Files: `app/dashboard/cv/page.tsx`, `app/dashboard/cv/page.spec.tsx`
   - Scope: M. Dependencies: Task 41
+  - Catatan: tombol `variant="outline"` + `min-h-11` (44px) karena `size="default"` hanya 40px; `min-height` menang atas `h-10`. Bungkus `<nav aria-label="Navigasi halaman CV">`, indikator `aria-live="polite"`. Kontrol disembunyikan saat halaman 1 kosong (hindari tombol mati); halaman >1 kosong → copy "Halaman ini kosong." + kontrol tetap ada.
 
 ### Checkpoint H: CV list paginated
 
-- [ ] `GET /api/cv` default limit 10, `hasNext` akurat, urutan stabil, 400/401 sesuai kontrak
-- [ ] Dashboard `{ limit: 3 }` tetap 3 CV terbaru tanpa perubahan perilaku
-- [ ] Navigasi halaman CV list jalan; focused specs + `app/dashboard/page.spec.tsx` hijau
+- [x] `GET /api/cv` default limit 10, `hasNext` akurat, urutan stabil, 400/401 sesuai kontrak
+- [x] Dashboard `{ limit: 3 }` tetap 3 CV terbaru tanpa perubahan perilaku
+- [x] Navigasi halaman CV list jalan; focused specs + `app/dashboard/page.spec.tsx` hijau
 - [ ] Review manusia sebelum lanjut
 
 - [ ] **Task 43**: `GET /api/credit/history` paginated (kontrak server)

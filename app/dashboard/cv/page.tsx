@@ -1,13 +1,14 @@
 'use client';
 
 import { useCvList } from '~/hooks/use-cv-list';
+import { Button } from '~/components/ui/button';
 import { Card, CardContent } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import { CTAButton } from '~/components/common/cta-button';
 import { CvCard } from '~/components/common/cv-card';
 
 const CvListPage = () => {
-  const { cvs, error, isLoading, updateStatus } = useCvList();
+  const { cvs, error, isLoading, isValidating, updateStatus, page, hasNext, goToPage } = useCvList();
 
   if (isLoading) {
     return (
@@ -31,6 +32,12 @@ const CvListPage = () => {
     );
   }
 
+  const isEmpty = cvs.length === 0;
+  // An empty later page means the URL points past the last page: the "no CVs
+  // yet" copy would be wrong, and hiding the controls would strand the user.
+  const isOutOfRange = isEmpty && page > 1;
+  const showPagination = !isEmpty || isOutOfRange;
+
   return (
     <>
       <div className="mb-8 flex justify-between">
@@ -42,19 +49,47 @@ const CvListPage = () => {
         <CTAButton />
       </div>
 
-      {cvs.length === 0 ? (
+      {isEmpty ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-sm">Belum ada CV. Buat CV pertama kamu.</p>
+            <p className="text-muted-foreground text-sm">
+              {isOutOfRange ? 'Halaman ini kosong.' : 'Belum ada CV. Buat CV pertama kamu.'}
+            </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4">
+        <div data-testid="cv-list" aria-busy={isValidating} className="grid gap-4">
           {cvs.map((cv) => (
             <CvCard key={cv.id} cv={cv} showStatusSelect onStatusChange={updateStatus} />
           ))}
         </div>
       )}
+
+      {showPagination ? (
+        <nav aria-label="Navigasi halaman CV" className="mt-6 flex items-center justify-between gap-4">
+          <Button
+            variant="outline"
+            className="min-h-11"
+            disabled={page === 1 || isValidating}
+            onClick={() => goToPage(page - 1)}
+          >
+            Sebelumnya
+          </Button>
+
+          <p aria-live="polite" className="text-muted-foreground text-sm">
+            Halaman {page}
+          </p>
+
+          <Button
+            variant="outline"
+            className="min-h-11"
+            disabled={!hasNext || isValidating}
+            onClick={() => goToPage(page + 1)}
+          >
+            Berikutnya
+          </Button>
+        </nav>
+      ) : null}
     </>
   );
 };

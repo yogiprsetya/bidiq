@@ -32,7 +32,7 @@ const buildKey = (limit?: number, page?: number) => {
 export const useCvList = (filter: Filter = {}) => {
   const { limit, initialPage } = filter;
   const [page, setPage] = useState(initialPage ?? 1);
-  const { data, error, isLoading, mutate } = useSWR<ApiEnvelope<CvListData>>(
+  const { data, error, isLoading, isValidating, mutate } = useSWR<ApiEnvelope<CvListData>>(
     buildKey(limit, page),
     swrEnvelopeFetcher,
     // Keeps the current page on screen while the next one loads, instead of
@@ -74,6 +74,10 @@ export const useCvList = (filter: Filter = {}) => {
     cvs,
     error,
     isLoading,
+    // `isLoading` stays false between pages because `keepPreviousData` keeps the
+    // old rows on screen. `isValidating` is what tells the page a fetch is in
+    // flight, so it can lock the controls while the content is stale.
+    isValidating,
     mutate,
     updateStatus,
     page,
