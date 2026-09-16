@@ -1,7 +1,7 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '~/config/db';
 import { cvsTable } from '~/db/schema';
-import { buildPaginationMeta, cvCreateSchema, paginationQuerySchema, zodFieldErrors } from '~/schema';
+import { buildPaginationMeta, cvCreateSchema, zodFieldErrors } from '~/schema';
 import {
   badRequestResponse,
   paginatedCollectionResponse,
@@ -9,6 +9,7 @@ import {
   unauthorizedResponse,
   validationErrorResponse,
 } from '~/utils/api-response';
+import { parsePaginationQuery } from '~/utils/pagination';
 import { getSessionUserId } from '~/utils/server-auth';
 
 export const GET = async (request: Request) => {
@@ -16,13 +17,11 @@ export const GET = async (request: Request) => {
 
   if (!userId) return unauthorizedResponse();
 
-  const searchParams = Object.fromEntries(new URL(request.url).searchParams);
-  const parsed = paginationQuerySchema.safeParse(searchParams);
+  const pagination = parsePaginationQuery(request);
 
-  if (!parsed.success) return validationErrorResponse('Invalid query params', zodFieldErrors(parsed.error));
+  if ('error' in pagination) return pagination.error;
 
-  const { page, limit } = parsed.data;
-  const offset = (page - 1) * limit;
+  const { page, limit, offset } = pagination;
 
   // Probe one extra row instead of running a COUNT query; `buildPaginationMeta`
   // drops it and derives `hasNext` from its presence.

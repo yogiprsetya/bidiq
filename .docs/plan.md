@@ -387,23 +387,26 @@ Error tidak berubah: `?limit=0`, `?limit=31`, `?page=0`, `?page=abc` → `400 VA
 - [x] Navigasi halaman CV list jalan; `pnpm test -- app/api/cv/route.spec.ts hooks/use-cv-list.spec.tsx app/dashboard/cv/page.spec.tsx app/dashboard/page.spec.tsx` hijau
 - [ ] Review manusia sebelum lanjut ke Phase berikutnya
 
-- [ ] **Task 43**: `GET /api/credit/history` paginated (kontrak server)
+- [x] **Task 43**: `GET /api/credit/history` paginated (kontrak server)
   - Acceptance: tanpa param → maks 10 baris + `meta.pagination`; `?page=2&limit=5` → `offset` 5; urut `createdAt DESC, id DESC`; tanpa sesi → 401; param invalid → 400; **kalkulasi balance di `/api/credit` tidak terpengaruh** (balance tetap `SUM` seluruh ledger, bukan hasil halaman)
   - Verify: `pnpm test -- app/api/credit/history/route.spec.ts app/api/credit/route.spec.ts`
   - Files: `app/api/credit/history/route.ts`, `app/api/credit/history/route.spec.ts`
   - Scope: M. Dependencies: Task 38, 39
+  - Catatan: pola route kini identik dengan `GET /api/cv` — `paginationQuerySchema` → probe `limit + 1` → `buildPaginationMeta` → `paginatedCollectionResponse`. `/api/credit` tidak disentuh, jadi balance tetap `SUM` seluruh ledger (spec-nya tetap hijau).
 
-- [ ] **Task 44**: `useCreditHistory` — parameter halaman + meta
+- [x] **Task 44**: `useCreditHistory` — parameter halaman + meta
   - Acceptance: `useCreditHistory()` tetap fetch `/api/credit/history`; `useCreditHistory({ page: 2, limit: 10 })` → `/api/credit/history?page=2&limit=10`; expose `page`, `hasNext`, `goToPage`; error → `history: []` dan `hasNext: false`
   - Verify: `pnpm test -- hooks/use-credit.spec.tsx`
   - Files: `hooks/use-credit.tsx`, `hooks/use-credit.spec.tsx`
   - Scope: S. Dependencies: Task 43
+  - Catatan: bentuknya disamakan dengan `useCvList` — filter `initialPage` (bukan `page`), `page=1` dihilangkan dari key, dan `swrEnvelopeFetcher` dipakai agar `meta.pagination` ikut terbaca. Ditambah `refreshFirstPage()` untuk reset + revalidasi halaman 1, karena bound `mutate` hanya menyasar halaman yang sedang tampil.
 
-- [ ] **Task 45**: Billing page — kontrol halaman histori
+- [x] **Task 45**: Billing page — kontrol halaman histori
   - Acceptance: Prev/Next pada kartu Histori; disabled sesuai `page`/`hasNext`; setelah topup sukses (`mutate()` + `mutateHistory()`) halaman kembali ke 1 dan entri baru tampil; `credit-balance` tetap `SUM` penuh; empty state tetap
   - Verify: `pnpm test -- app/dashboard/billing/page.spec.tsx`; manual topup sandbox → histori halaman 1 memuat entri baru
   - Files: `app/dashboard/billing/page.tsx`, `app/dashboard/billing/page.spec.tsx`
   - Scope: M. Dependencies: Task 44
+  - Catatan: kontrol nav memakai komponen bersama `PaginationControls` (diekstrak dari halaman CV list) — spec lama halaman CV tetap hijau tanpa perubahan, jadi ekstraksinya terbukti tidak mengubah perilaku.
 
 - [ ] **Task 46**: Sweep akhir + dokumentasi scope
   - Acceptance: semua endpoint koleksi dipastikan punya default limit; endpoint resource tunggal & biner diverifikasi tidak mengembalikan array tak terbatas; tabel audit di `plan.md` diperbarui jadi status akhir; `useCvList({ limit: 3 })` dashboard tetap hijau
@@ -413,10 +416,22 @@ Error tidak berubah: `?limit=0`, `?limit=31`, `?page=0`, `?page=abc` → `400 VA
 
 ### Checkpoint I: Complete
 
-- [ ] Semua endpoint koleksi punya `limit` (default 10, maks 30) + `page`, dengan `meta.pagination.hasNext`
-- [ ] Tidak ada endpoint yang bisa mengembalikan koleksi unbounded
-- [ ] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
+- [x] Semua endpoint koleksi punya `limit` (default 10, maks 30) + `page`, dengan `meta.pagination.hasNext`
+- [x] Tidak ada endpoint yang bisa mengembalikan koleksi unbounded
+- [x] `pnpm test` (500/500), `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
 - [ ] Review manusia + approval sebelum implementasi
+
+### Review follow-up (code review Task 43, 2026-09-16)
+
+Tiga temuan ditutup dalam changeset yang sama, bukan ditunda:
+
+| #         | Temuan                                                                                                          | Perbaikan                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| F1 (Imp.) | Histori terpotong 10 baris tanpa kontrol halaman setelah Task 43 mendarat sendirian                             | Task 44 + 45 dikerjakan sekaligus: `useCreditHistory` expose `page`/`hasNext`/`goToPage`, billing page dapat Prev/Next |
+| F2 (Opt.) | Blok parse+validasi+offset pagination terduplikasi di `app/api/cv/route.ts` & `app/api/credit/history/route.ts` | Diekstrak ke `utils/pagination.ts` (`parsePaginationQuery`), dipakai kedua route                                       |
+| F3 (Opt.) | `collectionResponse` di `utils/api-response.ts` jadi dead code (tanpa pemanggil produksi)                       | Dihapus, bersama test regresinya                                                                                       |
+
+Konsekuensi tambahan: markup nav Prev/Next yang tadinya inline di halaman CV list diekstrak ke `components/common/pagination-controls.tsx`, karena sekarang dipakai dua halaman. Spec halaman CV lama tidak diubah dan tetap hijau, jadi ekstraksinya terbukti tidak mengubah perilaku.
 
 ### Risks and Mitigations (Phase 11)
 

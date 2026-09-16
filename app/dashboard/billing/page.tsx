@@ -2,13 +2,22 @@
 
 import { CREDIT_PACKAGES, useCredit, useCreditHistory } from '~/hooks/use-credit';
 import { TopupCard } from '~/components/common/topup-card';
+import { PaginationControls } from '~/components/common/pagination-controls';
 import { Badge } from '~/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 
 const BillingPage = () => {
   const { balance, isLoading, mutate } = useCredit();
-  const { history, isLoading: historyLoading, mutate: mutateHistory } = useCreditHistory();
+  const {
+    history,
+    isLoading: historyLoading,
+    isValidating: historyValidating,
+    page,
+    hasNext,
+    goToPage,
+    refreshFirstPage,
+  } = useCreditHistory();
 
   if (isLoading || historyLoading) {
     return (
@@ -21,6 +30,13 @@ const BillingPage = () => {
       </>
     );
   }
+
+  const isEmpty = history.length === 0;
+  // An empty later page means the URL points past the last page: the "no
+  // history yet" copy would be wrong, and hiding the controls would strand the
+  // user on a dead page.
+  const isOutOfRange = isEmpty && page > 1;
+  const showPagination = !isEmpty || isOutOfRange;
 
   return (
     <>
@@ -53,7 +69,7 @@ const BillingPage = () => {
               key={pkg.id}
               pkg={pkg}
               featured={pkg.id === 'senior'}
-              onSuccess={() => (mutate(), mutateHistory())}
+              onSuccess={() => (mutate(), refreshFirstPage())}
             />
           ))}
         </div>
@@ -66,9 +82,11 @@ const BillingPage = () => {
         </CardHeader>
 
         <CardContent>
-          <div data-testid="credit-history" className="space-y-3">
-            {history.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Belum ada histori.</p>
+          <div data-testid="credit-history" aria-busy={historyValidating} className="space-y-3">
+            {isEmpty ? (
+              <p className="text-muted-foreground text-sm">
+                {isOutOfRange ? 'Halaman ini kosong.' : 'Belum ada histori.'}
+              </p>
             ) : (
               history.map((entry) => (
                 <div key={entry.id} className="flex items-center justify-between rounded-lg border px-4 py-3">
@@ -88,6 +106,16 @@ const BillingPage = () => {
               ))
             )}
           </div>
+
+          {showPagination ? (
+            <PaginationControls
+              label="Navigasi halaman histori"
+              page={page}
+              hasNext={hasNext}
+              busy={historyValidating}
+              onPageChange={goToPage}
+            />
+          ) : null}
         </CardContent>
       </Card>
     </>

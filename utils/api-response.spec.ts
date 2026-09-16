@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectionResponse, paginatedCollectionResponse, resourceResponse } from './api-response';
+import { paginatedCollectionResponse, resourceResponse } from './api-response';
 
 const cvs = [
   { id: '33333333-3333-4333-8333-333333333333', jobTitle: 'Frontend Engineer' },
@@ -58,19 +58,8 @@ describe('paginatedCollectionResponse', () => {
   });
 });
 
-describe('existing response helpers (regression)', () => {
-  it('collectionResponse stays unpaginated', async () => {
-    const response = collectionResponse('cvs', cvs);
-    const body = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(body.success).toBe(true);
-    expect(body.data).toEqual({ cvs });
-    expect(body.meta.pagination).toBeUndefined();
-    expect(body.meta.timestamp).toEqual(expect.any(String));
-  });
-
-  it('resourceResponse wraps a single resource', async () => {
+describe('resourceResponse', () => {
+  it('wraps a single resource', async () => {
     const response = resourceResponse('cv', cvs[0]);
     const body = await response.json();
 

@@ -1,11 +1,11 @@
 'use client';
 
 import { useCvList } from '~/hooks/use-cv-list';
-import { Button } from '~/components/ui/button';
 import { Card, CardContent } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import { CTAButton } from '~/components/common/cta-button';
 import { CvCard } from '~/components/common/cv-card';
+import { PaginationControls } from '~/components/common/pagination-controls';
 
 const CvListPage = () => {
   const { cvs, error, isLoading, isValidating, updateStatus, page, hasNext, goToPage } = useCvList();
@@ -66,29 +66,13 @@ const CvListPage = () => {
       )}
 
       {showPagination ? (
-        <nav aria-label="Navigasi halaman CV" className="mt-6 flex items-center justify-between gap-4">
-          <Button
-            variant="outline"
-            className="min-h-11"
-            disabled={page === 1 || isValidating}
-            onClick={() => goToPage(page - 1)}
-          >
-            Sebelumnya
-          </Button>
-
-          <p aria-live="polite" className="text-muted-foreground text-sm">
-            Halaman {page}
-          </p>
-
-          <Button
-            variant="outline"
-            className="min-h-11"
-            disabled={!hasNext || isValidating}
-            onClick={() => goToPage(page + 1)}
-          >
-            Berikutnya
-          </Button>
-        </nav>
+        <PaginationControls
+          label="Navigasi halaman CV"
+          page={page}
+          hasNext={hasNext}
+          busy={isValidating}
+          onPageChange={goToPage}
+        />
       ) : null}
     </>
   );

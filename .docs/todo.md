@@ -353,23 +353,27 @@
 - [x] Navigasi halaman CV list jalan; focused specs + `app/dashboard/page.spec.tsx` hijau
 - [ ] Review manusia sebelum lanjut
 
-- [ ] **Task 43**: `GET /api/credit/history` paginated (kontrak server)
+- [x] **Task 43**: `GET /api/credit/history` paginated (kontrak server)
   - Acceptance: tanpa param → maks 10 baris + `meta.pagination`; `?page=2&limit=5` → offset 5; urut `createdAt DESC, id DESC`; 401 tanpa sesi; 400 param invalid; balance `/api/credit` tetap `SUM` seluruh ledger (bukan hasil halaman)
   - Verify: `pnpm test -- app/api/credit/history/route.spec.ts app/api/credit/route.spec.ts`
   - Files: `app/api/credit/history/route.ts`, `app/api/credit/history/route.spec.ts`
   - Scope: M. Dependencies: Task 38, 39
+  - Catatan: route kini identik polanya dengan `GET /api/cv` (`paginationQuerySchema` → probe `limit+1` → `buildPaginationMeta` → `paginatedCollectionResponse`). Spec lama `orderBy` yang resolve langsung diganti mock chain `orderBy → limit → offset`; assertion urutan pakai `PgDialect.sqlToQuery` (`"credit_ledger"."created_at" desc`, `"credit_ledger"."id" desc`). `/api/credit` tidak disentuh — balance tetap `SUM` seluruh ledger, dibuktikan spec-nya tetap hijau.
+  - Review: Task 43 sempat bikin histori terpotong 10 baris **tanpa** kontrol halaman (regresi sementara). Ditutup dengan mengeksekusi Task 44 + 45 di changeset yang sama, bukan ditunda. Dua temuan struktural lain juga dibereskan: parse pagination diekstrak (F2) dan `collectionResponse` yang jadi dead code dihapus (F3).
 
-- [ ] **Task 44**: `useCreditHistory` — parameter halaman + meta
+- [x] **Task 44**: `useCreditHistory` — parameter halaman + meta
   - Acceptance: `useCreditHistory()` → `/api/credit/history`; `{ page: 2, limit: 10 }` → `/api/credit/history?page=2&limit=10`; expose `page`, `hasNext`, `goToPage`; error → `history: []`, `hasNext: false`
   - Verify: `pnpm test -- hooks/use-credit.spec.tsx`
   - Files: `hooks/use-credit.tsx`, `hooks/use-credit.spec.tsx`
   - Scope: S. Dependencies: Task 43
+  - Catatan: mengikuti bentuk `useCvList` — filter bernama `initialPage` (bukan `page`) supaya kedua hook identik, dan `page=1` dihilangkan dari key agar key lama `/api/credit/history` tidak berubah. Urutan param mengikuti konvensi hook CV (`?limit=10&page=2`). Pakai `swrEnvelopeFetcher` supaya `meta.pagination` tidak dibuang. Tambahan di luar acceptance: `refreshFirstPage()` — reset ke halaman 1 **dan** revalidasi key halaman 1 (bound `mutate` hanya menyasar halaman yang sedang tampil, jadi topup dari halaman 2 tidak akan pernah memunculkan entri baru di halaman 1).
 
-- [ ] **Task 45**: Billing page — kontrol halaman histori
+- [x] **Task 45**: Billing page — kontrol halaman histori
   - Acceptance: Prev/Next di kartu Histori; disabled sesuai `page`/`hasNext`; setelah topup sukses halaman kembali ke 1 dan entri baru tampil; `credit-balance` tetap `SUM` penuh; empty state tetap
   - Verify: `pnpm test -- app/dashboard/billing/page.spec.tsx`; manual topup sandbox → histori halaman 1 memuat entri baru
   - Files: `app/dashboard/billing/page.tsx`, `app/dashboard/billing/page.spec.tsx`
   - Scope: M. Dependencies: Task 44
+  - Catatan: `onSuccess` topup kini `mutate()` (balance) + `refreshFirstPage()` (histori). Kontrol halaman pakai komponen bersama `PaginationControls` (diekstrak dari `app/dashboard/cv/page.tsx`) supaya markup nav tidak diduplikasi; spec lama halaman CV tetap hijau tanpa diubah, jadi ekstraksinya terbukti behaviour-preserving. Halaman kosong di page >1 → copy "Halaman ini kosong." dan kontrol tetap tampil (mitigasi risiko Phase 11).
 
 - [ ] **Task 46**: Sweep akhir + dokumentasi scope
   - Acceptance: semua endpoint koleksi punya default limit; resource tunggal/biner diverifikasi tidak mengembalikan array tak terbatas; tabel audit di `plan.md` jadi status akhir; dashboard `{ limit: 3 }` tetap hijau
@@ -379,9 +383,9 @@
 
 ### Checkpoint I: Complete
 
-- [ ] Semua endpoint koleksi punya `limit` (default 10, maks 30) + `page` + `meta.pagination.hasNext`
-- [ ] Tidak ada endpoint yang bisa mengembalikan koleksi unbounded
-- [ ] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
+- [x] Semua endpoint koleksi punya `limit` (default 10, maks 30) + `page` + `meta.pagination.hasNext`
+- [x] Tidak ada endpoint yang bisa mengembalikan koleksi unbounded
+- [x] `pnpm test` (500/500), `pnpm lint`, `pnpm format:check`, `pnpm build` hijau
 - [ ] Approval manusia sebelum implementasi
 
 ### Risiko Phase 11

@@ -99,9 +99,6 @@ const createResponse = (requestId?: string | null, path?: string) => new Respons
 export const resourceResponse = <T>(name: string, data: T, status = 200) =>
   createResponse().success({ [name]: data }, status);
 
-export const collectionResponse = <T>(name: string, data: T, status = 200) =>
-  createResponse().success({ [name]: data }, status);
-
 export const paginatedCollectionResponse = <T>(
   name: string,
   data: T[],
