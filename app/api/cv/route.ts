@@ -1,14 +1,15 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '~/config/db';
 import { cvsTable } from '~/db/schema';
-import { cvCreateSchema, cvListQuerySchema, zodFieldErrors } from '~/schema';
+import { buildPaginationMeta, cvCreateSchema, zodFieldErrors } from '~/schema';
 import {
   badRequestResponse,
-  collectionResponse,
+  paginatedCollectionResponse,
   resourceResponse,
   unauthorizedResponse,
   validationErrorResponse,
 } from '~/utils/api-response';
+import { parsePaginationQuery } from '~/utils/pagination';
 import { getSessionUserId } from '~/utils/server-auth';
 
 export const GET = async (request: Request) => {
@@ -16,18 +17,25 @@ export const GET = async (request: Request) => {
 
   if (!userId) return unauthorizedResponse();
 
-  const searchParams = Object.fromEntries(new URL(request.url).searchParams);
-  const parsed = cvListQuerySchema.safeParse(searchParams);
+  const pagination = parsePaginationQuery(request);
 
-  if (!parsed.success) return validationErrorResponse('Invalid query params', zodFieldErrors(parsed.error));
+  if ('error' in pagination) return pagination.error;
 
-  const { limit } = parsed.data;
+  const { page, limit, offset } = pagination;
 
-  const query = db.select().from(cvsTable).where(eq(cvsTable.userId, userId)).orderBy(desc(cvsTable.createdAt));
+  // Probe one extra row instead of running a COUNT query; `buildPaginationMeta`
+  // drops it and derives `hasNext` from its presence.
+  const rows = await db
+    .select()
+    .from(cvsTable)
+    .where(eq(cvsTable.userId, userId))
+    .orderBy(desc(cvsTable.createdAt), desc(cvsTable.id))
+    .limit(limit + 1)
+    .offset(offset);
 
-  const rows = limit ? await query.limit(limit) : await query;
+  const { rows: cvs, meta } = buildPaginationMeta({ rows, page, limit });
 
-  return collectionResponse('cvs', rows);
+  return paginatedCollectionResponse('cvs', cvs, meta);
 };
 
 export const POST = async (request: Request) => {

@@ -4,8 +4,16 @@ const fetchMock = vi.fn();
 
 vi.stubGlobal('fetch', fetchMock);
 
-const { httpClient, swrFetcher, toActionFailure, getErrorMessage, getFieldErrors, isHttpError, createHttpError } =
-  await import('./http-client');
+const {
+  httpClient,
+  swrFetcher,
+  swrEnvelopeFetcher,
+  toActionFailure,
+  getErrorMessage,
+  getFieldErrors,
+  isHttpError,
+  createHttpError,
+} = await import('./http-client');
 
 import type { HttpError } from './http-client';
 
@@ -113,6 +121,67 @@ describe('httpClient', () => {
 
     expect(fetchMock).toHaveBeenCalledWith('/api/cv');
     expect(result).toEqual({ cvs: [] });
+  });
+
+  it('swrFetcher drops meta', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { cvs: [] },
+        meta: { pagination: { page: 2, limit: 10, hasNext: true } },
+      }),
+    });
+
+    const result = await swrFetcher<{ cvs: unknown[] }>('/api/cv');
+
+    expect(result).toEqual({ cvs: [] });
+  });
+
+  it('swrEnvelopeFetcher keeps data and meta.pagination', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { cvs: [] },
+        meta: { timestamp: '2026-09-16T00:00:00.000Z', pagination: { page: 2, limit: 10, hasNext: true } },
+      }),
+    });
+
+    const result = await swrEnvelopeFetcher<{ cvs: unknown[] }>('/api/cv?limit=10&page=2');
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/cv?limit=10&page=2');
+    expect(result.data).toEqual({ cvs: [] });
+    expect(result.meta?.pagination).toEqual({ page: 2, limit: 10, hasNext: true });
+  });
+
+  it('swrEnvelopeFetcher omits meta when the response has none', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, data: { cvs: [] } }),
+    });
+
+    const result = await swrEnvelopeFetcher<{ cvs: unknown[] }>('/api/cv');
+
+    expect(result.data).toEqual({ cvs: [] });
+    expect(result.meta).toBeUndefined();
+  });
+
+  it('swrEnvelopeFetcher throws HttpError on failure', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid query params' },
+      }),
+    });
+
+    const error = (await swrEnvelopeFetcher('/api/cv?limit=0').catch((err) => err)) as HttpError;
+
+    expect(isHttpError(error)).toBe(true);
+    expect(error.code).toBe('VALIDATION_ERROR');
+    expect(error.status).toBe(400);
   });
 });
 

@@ -186,7 +186,7 @@ describe('generateCvContent', () => {
     expect(userPrompt).toContain('JOB DESCRIPTION: React, TypeScript, design systems');
     expect(userPrompt).toContain('Nama: Yogi Prasetya');
     expect(userPrompt.replace(/\s+/g, ' ')).toContain(
-      'Skema: { summary: string (MAX 55 words), experience: [{ company, title, start, end?, bullets: string[] (max 3 point 500 character per point) }], education: {campus: string, city: string, jurusan: string, date: string }, skills: string[] }'
+      'Skema: { summary: string (MAX 55 words), experience: [{ company, title, start, end?, bullets: string[] (max 3 point 500 character per point) }], education: {campus: string, city: string, jurusan: string, date: string }, skills: string[] (entry-level: 5 to 8, mid-career: 8 to 12, senior/leadership: 10 to 15 of most relevant skills) }'
     );
   });
 });

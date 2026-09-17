@@ -8,6 +8,7 @@ import {
   Briefcase,
   Building2,
   ChevronDown,
+  Coins,
   ExternalLink,
   FileText,
   RefreshCw,
@@ -184,11 +185,16 @@ const CvDetailPage = () => {
     <div className="mx-auto w-full max-w-4xl space-y-6">
       <BackToListLink />
 
-      <div className="flex justify-between">
+      <div className="flex items-start justify-between">
         <div className="grow-0">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Badge variant={statusVariant} className="capitalize">
               {cv.status}
+            </Badge>
+
+            <Badge variant="secondary" data-testid="credit-balance">
+              <Coins className="size-3" aria-hidden="true" />
+              {creditLoading ? 'Memuat credit…' : `${balance} credit tersisa`}
             </Badge>
           </div>
 

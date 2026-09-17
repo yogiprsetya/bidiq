@@ -1,5 +1,5 @@
-import { relations } from 'drizzle-orm';
-import { integer, jsonb, pgTable, primaryKey, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { desc, relations } from 'drizzle-orm';
+import { index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const usersTable = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -56,32 +56,51 @@ export const profilesTable = pgTable('profiles', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-export const cvsTable = pgTable('cvs', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id')
-    .notNull()
-    .references(() => usersTable.id, { onDelete: 'cascade' }),
-  jobTitle: varchar('job_title', { length: 255 }).notNull(),
-  company: varchar('company', { length: 255 }).notNull(),
-  jobLink: text('job_link'),
-  jobRequirement: text('job_requirement').notNull(),
-  generatedContent: jsonb('generated_content').$type<CvGeneratedContent>(),
-  status: varchar('status', { length: 32 }).notNull().default('draft'),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const cvsTable = pgTable(
+  'cvs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => usersTable.id, { onDelete: 'cascade' }),
+    jobTitle: varchar('job_title', { length: 255 }).notNull(),
+    company: varchar('company', { length: 255 }).notNull(),
+    jobLink: text('job_link'),
+    jobRequirement: text('job_requirement').notNull(),
+    generatedContent: jsonb('generated_content').$type<CvGeneratedContent>(),
+    status: varchar('status', { length: 32 }).notNull().default('draft'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  // Serves `GET /api/cv`: equality on `user_id`, then the paginated ordering.
+  // The `id` tiebreak keeps offset pagination stable across equal timestamps.
+  (cv) => ({
+    userCreatedIdx: index('cvs_user_created_idx').on(cv.userId, desc(cv.createdAt), desc(cv.id)),
+  })
+);
 
-export const creditLedgerTable = pgTable('credit_ledger', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id')
-    .notNull()
-    .references(() => usersTable.id, { onDelete: 'cascade' }),
-  delta: integer('delta').notNull(),
-  reason: varchar('reason', { length: 64 }).notNull(),
-  refType: varchar('ref_type', { length: 64 }),
-  refId: uuid('ref_id'),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const creditLedgerTable = pgTable(
+  'credit_ledger',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => usersTable.id, { onDelete: 'cascade' }),
+    delta: integer('delta').notNull(),
+    reason: varchar('reason', { length: 64 }).notNull(),
+    refType: varchar('ref_type', { length: 64 }),
+    refId: uuid('ref_id'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  // Serves the paginated `GET /api/credit/history` read path.
+  (entry) => ({
+    userCreatedIdx: index('credit_ledger_user_created_idx').on(
+      entry.userId,
+      desc(entry.createdAt),
+      desc(entry.id)
+    ),
+  })
+);
 
 export const topupsTable = pgTable('topups', {
   id: uuid('id').primaryKey().defaultRandom(),

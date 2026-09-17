@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 import type { ReactNode } from 'react';
 
@@ -80,6 +80,135 @@ describe('useCreditHistory', () => {
     await waitFor(() => expect(result.current.error).toBeDefined());
 
     expect(result.current.history).toEqual([]);
+    expect(result.current.hasNext).toBe(false);
+  });
+});
+
+const paginatedHistory = (history: unknown[], pagination?: { page: number; limit: number; hasNext: boolean }) =>
+  ({
+    ok: true,
+    json: async () => ({ success: true, data: { history }, ...(pagination ? { meta: { pagination } } : {}) }),
+  }) as unknown as Response;
+
+describe('useCreditHistory pagination', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('omits the page param for page 1', async () => {
+    fetchMock.mockResolvedValueOnce(paginatedHistory([]));
+
+    const { result } = renderHook(() => useCreditHistory({ limit: 10, initialPage: 1 }), {
+      wrapper: withFreshCache,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/credit/history?limit=10');
+  });
+
+  it('fetches limit and page when page is above 1', async () => {
+    fetchMock.mockResolvedValueOnce(paginatedHistory([]));
+
+    const { result } = renderHook(() => useCreditHistory({ limit: 10, initialPage: 2 }), {
+      wrapper: withFreshCache,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/credit/history?limit=10&page=2');
+  });
+
+  it('defaults page to 1 and hasNext to false before data arrives', () => {
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+
+    const { result } = renderHook(() => useCreditHistory(), { wrapper: withFreshCache });
+
+    expect(result.current.page).toBe(1);
+    expect(result.current.hasNext).toBe(false);
+  });
+
+  it('exposes page and hasNext from meta.pagination', async () => {
+    fetchMock.mockResolvedValueOnce(paginatedHistory([], { page: 2, limit: 10, hasNext: true }));
+
+    const { result } = renderHook(() => useCreditHistory({ limit: 10, initialPage: 2 }), {
+      wrapper: withFreshCache,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.page).toBe(2);
+    expect(result.current.hasNext).toBe(true);
+  });
+
+  it('keeps hasNext false when the response has no pagination meta', async () => {
+    fetchMock.mockResolvedValueOnce(paginatedHistory([]));
+
+    const { result } = renderHook(() => useCreditHistory(), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.hasNext).toBe(false);
+  });
+
+  it('goToPage fetches the requested page', async () => {
+    fetchMock.mockResolvedValueOnce(paginatedHistory([], { page: 1, limit: 10, hasNext: true }));
+
+    const { result } = renderHook(() => useCreditHistory({ limit: 10 }), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    fetchMock.mockResolvedValueOnce(paginatedHistory([], { page: 2, limit: 10, hasNext: false }));
+
+    act(() => {
+      result.current.goToPage(2);
+    });
+
+    await waitFor(() => expect(result.current.page).toBe(2));
+    expect(fetchMock).toHaveBeenCalledWith('/api/credit/history?limit=10&page=2');
+  });
+
+  it('ignores a page below 1', async () => {
+    fetchMock.mockResolvedValueOnce(paginatedHistory([]));
+
+    const { result } = renderHook(() => useCreditHistory(), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.goToPage(0);
+    });
+
+    expect(result.current.page).toBe(1);
+  });
+
+  it('refreshFirstPage returns to page 1 and revalidates it', async () => {
+    fetchMock.mockResolvedValueOnce(paginatedHistory([], { page: 1, limit: 10, hasNext: true }));
+
+    const { result } = renderHook(() => useCreditHistory({ limit: 10 }), { wrapper: withFreshCache });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(fetchMock).toHaveBeenCalledWith('/api/credit/history?limit=10');
+
+    fetchMock.mockResolvedValueOnce(paginatedHistory([], { page: 2, limit: 10, hasNext: false }));
+
+    act(() => {
+      result.current.goToPage(2);
+    });
+
+    await waitFor(() => expect(result.current.page).toBe(2));
+
+    // Any further fetch resolves to the refreshed first page.
+    fetchMock.mockResolvedValue(paginatedHistory([], { page: 1, limit: 10, hasNext: true }));
+
+    await act(async () => {
+      await result.current.refreshFirstPage();
+    });
+
+    // The page-1 key is what gets refetched, so a new ledger entry shows up
+    // even though the user was browsing page 2.
+    expect(result.current.page).toBe(1);
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/credit/history?limit=10');
   });
 });
 

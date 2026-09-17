@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getTableConfig } from 'drizzle-orm/pg-core';
 import * as schema from './schema';
 
 const tables = {
@@ -18,5 +19,19 @@ describe('db/schema', () => {
 
   it('usersTable exposes the email column', () => {
     expect(schema.usersTable).toHaveProperty('email');
+  });
+
+  // Both tables are read as `WHERE user_id = ? ORDER BY created_at DESC, id DESC`
+  // by their paginated endpoints. Without these indexes the query seq-scans and
+  // sorts on every page request.
+  it.each([
+    ['cvs', schema.cvsTable, 'cvs_user_created_idx'],
+    ['credit_ledger', schema.creditLedgerTable, 'credit_ledger_user_created_idx'],
+  ])('indexes %s for the paginated read path', (_name, table, indexName) => {
+    const { indexes } = getTableConfig(table);
+    const index = indexes.find((entry) => entry.config.name === indexName);
+
+    expect(index).toBeDefined();
+    expect(index?.config.columns).toHaveLength(3);
   });
 });

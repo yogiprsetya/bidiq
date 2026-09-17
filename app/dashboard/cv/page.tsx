@@ -5,9 +5,11 @@ import { Card, CardContent } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import { CTAButton } from '~/components/common/cta-button';
 import { CvCard } from '~/components/common/cv-card';
+import { PaginationControls } from '~/components/common/pagination-controls';
+import { OUT_OF_RANGE_MESSAGE, resolvePageState } from '~/utils/collection-page';
 
 const CvListPage = () => {
-  const { cvs, error, isLoading, updateStatus } = useCvList();
+  const { cvs, error, isLoading, isValidating, updateStatus, page, hasNext, goToPage } = useCvList();
 
   if (isLoading) {
     return (
@@ -31,6 +33,8 @@ const CvListPage = () => {
     );
   }
 
+  const { isEmpty, isOutOfRange, showPagination } = resolvePageState(cvs.length, page);
+
   return (
     <>
       <div className="mb-8 flex justify-between">
@@ -42,19 +46,31 @@ const CvListPage = () => {
         <CTAButton />
       </div>
 
-      {cvs.length === 0 ? (
+      {isEmpty ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-sm">Belum ada CV. Buat CV pertama kamu.</p>
+            <p className="text-muted-foreground text-sm">
+              {isOutOfRange ? OUT_OF_RANGE_MESSAGE : 'Belum ada CV. Buat CV pertama kamu.'}
+            </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4">
+        <div data-testid="cv-list" aria-busy={isValidating} className="grid gap-4">
           {cvs.map((cv) => (
             <CvCard key={cv.id} cv={cv} showStatusSelect onStatusChange={updateStatus} />
           ))}
         </div>
       )}
+
+      {showPagination ? (
+        <PaginationControls
+          label="Navigasi halaman CV"
+          page={page}
+          hasNext={hasNext}
+          busy={isValidating}
+          onPageChange={goToPage}
+        />
+      ) : null}
     </>
   );
 };
