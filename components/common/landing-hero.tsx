@@ -1,52 +1,39 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import { Input } from '~/components/ui/input';
 import { buttonVariants } from '~/components/ui/button';
-import { cn } from '~/utils/css';
+
+// The three steps the product actually performs, in order. Rendered as a plain
+// line so the hero states the flow without pretending to be an input.
+const FLOW = ['Isi profil', 'Tempel lowongan', 'Download PDF'] as const;
 
 export const LandingHero = () => {
-  const [jobLink, setJobLink] = useState('');
-
   return (
-    <section data-testid="landing-hero" className="mx-auto w-full max-w-6xl px-4 pt-16 pb-12 md:px-6 md:pt-24">
+    <section data-testid="landing-hero" className="mx-auto w-full max-w-6xl px-4 pt-16 pb-12 md:px-9 md:pt-24">
       <div className="flex flex-col items-center gap-6 text-center">
-        <p
-          data-testid="landing-hero-eyebrow"
-          className="text-primary text-sm font-bold tracking-tighter uppercase"
-        >
-          Buat CV tailored per lowongan
-        </p>
-
-        <h1 className="max-w-4xl text-[clamp(44px,6vw,81.92px)] leading-none font-bold tracking-normal text-balance">
-          Bikin CV yang cocok sama lowongan{' '}
-          <em className="from-primary to-chart-4 bg-linear-to-br bg-clip-text text-transparent not-italic">
-            tanpa nulis ulang
-          </em>
+        <h1 className="max-w-4xl text-[clamp(44px,6vw,81.92px)] leading-[1.05] font-bold tracking-normal text-balance">
+          Bikin CV yang <span className="text-primary">cocok sama lowongan</span> tanpa nulis ulang
         </h1>
 
         <p className="text-muted-foreground max-w-xl text-base leading-relaxed md:text-lg">
           Isi profil sekali, tempel link lowongan, langsung jadi CV yang match requirement. Download PDF gratis.
         </p>
 
-        <div className="flex w-full max-w-xl flex-col gap-3 sm:flex-row">
-          <Input
-            value={jobLink}
-            onChange={(event) => setJobLink(event.target.value)}
-            placeholder="Tempel link lowongan di sini…"
-            aria-label="Link lowongan"
-            className="flex-1"
-          />
+        <Link href="/signin" data-testid="landing-hero-cta" className={buttonVariants({ size: 'lg' })}>
+          Buat CV Tailored
+        </Link>
 
-          <Link href="/signin" data-testid="landing-hero-cta" className={cn(buttonVariants({ size: 'lg' }))}>
-            Buat CV Tailored
-          </Link>
-        </div>
+        <ol className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+          {FLOW.map((step, index) => (
+            <li key={step} className="flex items-center gap-3">
+              {index > 0 ? (
+                <span aria-hidden="true" className="select-none">
+                  ·
+                </span>
+              ) : null}
 
-        <p className="text-muted-foreground text-sm">
-          1 profil jadi banyak versi CV • Download PDF gratis • Mulai dalam hitungan menit
-        </p>
+              {step}
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

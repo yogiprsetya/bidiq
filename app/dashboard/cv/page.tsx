@@ -1,7 +1,7 @@
 'use client';
 
 import { useCvList } from '~/hooks/use-cv-list';
-import { Card, CardContent } from '~/components/ui/card';
+import { Card, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import { CTAButton } from '~/components/common/cta-button';
 import { CvCard } from '~/components/common/cv-card';
@@ -14,7 +14,7 @@ const CvListPage = () => {
   if (isLoading) {
     return (
       <>
-        <div data-testid="cv-list-loading" className="space-y-4">
+        <div data-testid="cv-list-loading" className="flex flex-col gap-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-4 w-64" />
           <Skeleton className="h-24 w-full" />
@@ -26,9 +26,19 @@ const CvListPage = () => {
   if (error) {
     return (
       <>
-        <h1 className="text-3xl font-bold tracking-tight">CV</h1>
-        <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu.</p>
-        <p className="text-destructive mt-6 text-sm">Gagal memuat daftar CV.</p>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold tracking-tight">CV</h1>
+
+          <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu.</p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Gagal memuat daftar CV</CardTitle>
+
+            <CardDescription>Periksa koneksi kamu, lalu muat ulang halaman ini.</CardDescription>
+          </CardHeader>
+        </Card>
       </>
     );
   }
@@ -37,9 +47,12 @@ const CvListPage = () => {
 
   return (
     <>
-      <div className="mb-8 flex justify-between">
+      {/* `flex-wrap` is required: the CTA is full width below sm, and without
+          wrapping it would push the row 50px past the viewport. */}
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">CV</h1>
+
           <p className="text-muted-foreground mt-2 text-sm">Daftar CV kamu. Download ulang gratis kapan pun.</p>
         </div>
 
@@ -48,11 +61,15 @@ const CvListPage = () => {
 
       {isEmpty ? (
         <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-sm">
-              {isOutOfRange ? OUT_OF_RANGE_MESSAGE : 'Belum ada CV. Buat CV pertama kamu.'}
-            </p>
-          </CardContent>
+          <CardHeader>
+            <CardTitle>{isOutOfRange ? OUT_OF_RANGE_MESSAGE : 'Belum ada CV'}</CardTitle>
+
+            <CardDescription>
+              {isOutOfRange
+                ? 'Kembali ke halaman sebelumnya.'
+                : 'Pakai tombol Buat CV tailored di atas untuk generate yang pertama.'}
+            </CardDescription>
+          </CardHeader>
         </Card>
       ) : (
         <div data-testid="cv-list" aria-busy={isValidating} className="grid gap-4">

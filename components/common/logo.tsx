@@ -29,7 +29,9 @@ export const Logo = ({ href, variant = 'default', className }: LogoProps) => {
   return (
     <Link
       href={href}
-      className="focus-visible:ring-ring flex shrink-0 items-center focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      // DESIGN.md touch targets: the wordmark renders 32px tall, so the link
+      // pins a 44px minimum and keeps the mark centred inside it.
+      className="focus-visible:ring-ring flex min-h-11 shrink-0 items-center focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
     >
       {mark}
     </Link>

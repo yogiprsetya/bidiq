@@ -106,7 +106,7 @@ const toProfileInput = (values: ProfileFormValues): ProfileInput => ({
 });
 
 const FieldError = ({ message }: { message?: string }) =>
-  message ? <p className="text-destructive mt-1 text-sm">{message}</p> : null;
+  message ? <p className="text-destructive-ink mt-1 text-sm">{message}</p> : null;
 
 export const ProfileForm = () => {
   const { profile, isLoading } = useProfile();
@@ -151,7 +151,7 @@ export const ProfileForm = () => {
 
   if (isLoading) {
     return (
-      <div data-testid="profile-form-loading" className="space-y-6">
+      <div data-testid="profile-form-loading" className="flex flex-col gap-6">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-12 w-full" />
         <Skeleton className="h-12 w-full" />
@@ -161,12 +161,12 @@ export const ProfileForm = () => {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
       {serverError ? (
-        <div role="alert" className="border-destructive/30 bg-destructive/10 rounded-md border p-4">
-          <p className="text-destructive text-sm font-bold">{serverError}</p>
+        <div role="alert" className="border-destructive/30 bg-destructive/10 rounded-control border p-4">
+          <p className="text-destructive-ink text-sm font-bold">{serverError}</p>
           {Object.entries(fieldErrors).map(([field, message]) => (
-            <p key={field} className="text-destructive mt-1 text-sm">
+            <p key={field} className="text-destructive-ink mt-1 text-sm">
               {message}
             </p>
           ))}
@@ -174,7 +174,7 @@ export const ProfileForm = () => {
       ) : null}
 
       {saved ? (
-        <div role="status" className="rounded-md border p-4">
+        <div role="status" className="rounded-control border p-4">
           <p className="text-sm">Profil tersimpan.</p>
         </div>
       ) : null}
@@ -185,7 +185,7 @@ export const ProfileForm = () => {
           <CardDescription>Nama, headline, dan ringkasan profesional kamu.</CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="fullName">Nama Lengkap</Label>
@@ -214,7 +214,7 @@ export const ProfileForm = () => {
           <CardDescription>Email, telepon, lokasi, dan link.</CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="contact.email">Email</Label>
@@ -243,9 +243,9 @@ export const ProfileForm = () => {
           <CardDescription>Riwayat pekerjaan kamu.</CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="flex flex-col gap-4">
           {experienceArray.fields.map((field, index) => (
-            <div key={field.id} className="rounded-lg border p-4">
+            <div key={field.id} className="rounded-menu border max-md:py-2 md:p-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor={`experience.${index}.company`}>Perusahaan</Label>
@@ -320,9 +320,9 @@ export const ProfileForm = () => {
           <CardDescription>Riwayat pendidikan kamu.</CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="flex flex-col gap-4">
           {educationArray.fields.map((field, index) => (
-            <div key={field.id} className="rounded-lg border p-4">
+            <div key={field.id} className="rounded-menu border max-md:py-2 md:p-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor={`education.${index}.school`}>Sekolah / Universitas</Label>

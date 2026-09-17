@@ -13,15 +13,22 @@ export const STATUS_OPTIONS: CvStatus[] = cvStatusEnum.options.filter(
   (status) => status !== 'generated' && status !== 'draft'
 );
 
-export const STATUS_BADGE_VARIANT: Record<CvStatus, 'secondary' | 'info' | 'default' | 'destructive' | 'outline'> =
-  {
-    draft: 'secondary',
-    generated: 'secondary',
-    applied: 'info',
-    interview: 'default',
-    reject: 'destructive',
-    ghosting: 'outline',
-  };
+export const STATUS_BADGE_VARIANT: Record<
+  CvStatus,
+  'secondary' | 'info' | 'default' | 'destructive' | 'outline' | 'accent' | 'ghost'
+> = {
+  // Ramp ordered by what the user has to do about it. "draft" and "generated"
+  // used to share one badge, so the list could not show which CV still needs a
+  // generate. Purple is DESIGN.md's badge accent, spent here on the one
+  // good-news state; "ghosting" drops all chrome because it is a closed state
+  // that asks nothing of the user.
+  draft: 'outline',
+  generated: 'secondary',
+  applied: 'info',
+  interview: 'accent',
+  reject: 'destructive',
+  ghosting: 'ghost',
+};
 
 type CvCardProps = {
   cv: Pick<Cv, 'id' | 'jobTitle' | 'company' | 'status'> & { jobLink?: string | null };
@@ -41,7 +48,7 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
   return (
     <Card
       data-testid={`recent-cv-${cv.id}`}
-      className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+      className="hover:border-highlight hover:shadow-floating flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
     >
       <CardHeader className="flex-1">
         <CardTitle className="flex flex-wrap items-center gap-2">
@@ -66,7 +73,7 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
               rel="noopener noreferrer"
               aria-label={`Lihat lowongan ${cv.jobTitle}`}
               title={`Lihat lowongan ${cv.jobTitle}`}
-              className={buttonVariants({ variant: 'link', size: 'icon-xs', className: 'px-1' })}
+              className={buttonVariants({ variant: 'link', size: 'icon-sm', className: 'min-h-11 min-w-11' })}
             >
               <ExternalLink aria-hidden="true" />
             </Link>
@@ -77,7 +84,7 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
       <CardContent className="flex flex-wrap items-end gap-2 sm:justify-end">
         {showStatusSelect ? (
           <Select value={cv.status} onValueChange={handleStatusChange} disabled={isDraft}>
-            <SelectTrigger size="xs" aria-label={`Ubah status ${cv.jobTitle}`} className="w-36">
+            <SelectTrigger size="sm" aria-label={`Ubah status ${cv.jobTitle}`} className="min-h-11 w-36">
               <SelectValue className="capitalize" />
             </SelectTrigger>
 
@@ -92,11 +99,14 @@ export const CvCard = ({ cv, showStatusSelect = false, onStatusChange }: CvCardP
         ) : null}
 
         {isDraft ? (
-          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ size: 'sm' })}>
+          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ size: 'sm', className: 'min-h-11' })}>
             Generate
           </Link>
         ) : (
-          <Link href={`/dashboard/cv/${cv.id}`} className={buttonVariants({ variant: 'secondary', size: 'xs' })}>
+          <Link
+            href={`/dashboard/cv/${cv.id}`}
+            className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'min-h-11' })}
+          >
             Edit & Download
           </Link>
         )}

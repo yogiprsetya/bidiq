@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 
 const { LandingHero } = await import('./landing-hero');
 
@@ -17,34 +16,21 @@ describe('LandingHero', () => {
     expect(screen.getByText(/isi profil sekali/i)).toBeDefined();
   });
 
-  it('renders decorative job link input', () => {
+  it('states the flow without an interactive control', () => {
     render(<LandingHero />);
 
-    const input = screen.getByRole('textbox', { name: /link lowongan/i });
+    // The hero used to render a job-link input whose value was never used.
+    expect(screen.queryByRole('textbox')).toBeNull();
 
-    expect(input).toBeDefined();
+    const flow = screen.getByRole('list');
+
+    expect(flow).toHaveTextContent(/isi profil/i);
+    expect(flow).toHaveTextContent(/tempel lowongan/i);
+    expect(flow).toHaveTextContent(/download pdf/i);
   });
 
-  it('accepts typing in the decorative input', async () => {
-    const user = userEvent.setup();
-
+  it('links the only CTA to /signin', () => {
     render(<LandingHero />);
-
-    const input = screen.getByRole('textbox', { name: /link lowongan/i });
-
-    await user.type(input, 'https://jobs.example.com/1');
-
-    expect(input).toHaveValue('https://jobs.example.com/1');
-  });
-
-  it('renders CTA linking to /signin regardless of input value', async () => {
-    const user = userEvent.setup();
-
-    render(<LandingHero />);
-
-    const input = screen.getByRole('textbox', { name: /link lowongan/i });
-
-    await user.type(input, 'https://jobs.example.com/1');
 
     const cta = screen.getByTestId('landing-hero-cta');
 

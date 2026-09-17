@@ -311,16 +311,11 @@ describe('CvListPage', () => {
     expect(screen.getByTestId('cv-list').getAttribute('aria-busy')).toBe('false');
   });
 
-  it('renders badge variant per status', () => {
-    const cases: Array<[string, RegExp]> = [
-      ['draft', /bg-secondary/],
-      ['applied', /bg-info text-info-foreground/],
-      ['interview', /bg-primary text-primary-foreground/],
-      ['reject', /bg-destructive/],
-      ['ghosting', /border-border/],
-    ];
+  it('renders a distinct badge variant per status', () => {
+    const statuses = ['draft', 'generated', 'applied', 'interview', 'reject', 'ghosting'] as const;
+    const classByStatus = new Map<string, string>();
 
-    for (const [status, pattern] of cases) {
+    for (const status of statuses) {
       cleanup();
       useCvListMock.mockReturnValue(
         mockList({
@@ -335,7 +330,14 @@ describe('CvListPage', () => {
       const badge = screen.getByTestId('cv-status-badge-33333333-3333-4333-8333-333333333333');
 
       expect(badge).toHaveTextContent(status);
-      expect(badge.className).toMatch(pattern);
+      classByStatus.set(status, badge.className);
     }
+
+    // Every status has to be tellable apart at a glance: draft and generated
+    // used to share one badge, so the list could not show which CV still needs
+    // a generate.
+    expect(new Set(classByStatus.values()).size).toBe(statuses.length);
+    expect(classByStatus.get('reject')).toMatch(/bg-destructive/);
+    expect(classByStatus.get('interview')).toMatch(/bg-accent/);
   });
 });

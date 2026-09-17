@@ -23,7 +23,7 @@ const BillingPage = () => {
   if (isLoading || historyLoading) {
     return (
       <>
-        <div data-testid="billing-loading" className="space-y-4">
+        <div data-testid="billing-loading" className="flex flex-col gap-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-4 w-64" />
           <Skeleton className="h-24 w-full" />
@@ -45,19 +45,22 @@ const BillingPage = () => {
 
       <Card className="mb-8">
         <CardHeader>
-          <CardTitle className="flex items-center gap-3">
-            Sisa credit
-            <Badge variant="secondary" data-testid="credit-balance">
-              {balance} credit
-            </Badge>
-          </CardTitle>
+          <CardTitle>Sisa credit</CardTitle>
 
-          <CardDescription>Credit digunakan untuk generate CV. 1 generate = 1 credit.</CardDescription>
+          <CardDescription>1 generate = 1 credit. Download PDF gratis.</CardDescription>
         </CardHeader>
+
+        <CardContent>
+          <p data-testid="credit-balance" className="flex items-baseline gap-2">
+            <span className="text-4xl font-bold tabular-nums">{balance}</span>
+
+            <span className="text-muted-foreground text-sm">credit</span>
+          </p>
+        </CardContent>
       </Card>
 
       <div className="mb-8">
-        <h2 className="mb-4 text-3xl font-bold">Pilih paket</h2>
+        <h2 className="mb-4 text-2xl font-bold tracking-tight">Pilih paket</h2>
 
         <div className="grid gap-6 pt-3 md:grid-cols-3">
           {CREDIT_PACKAGES.map((pkg) => (
@@ -81,14 +84,17 @@ const BillingPage = () => {
         </CardHeader>
 
         <CardContent>
-          <div data-testid="credit-history" aria-busy={historyValidating} className="space-y-3">
+          <div data-testid="credit-history" aria-busy={historyValidating} className="flex flex-col gap-3">
             {isEmpty ? (
               <p className="text-muted-foreground text-sm">
-                {isOutOfRange ? OUT_OF_RANGE_MESSAGE : 'Belum ada histori.'}
+                {isOutOfRange ? OUT_OF_RANGE_MESSAGE : 'Belum ada topup atau pemakaian credit.'}
               </p>
             ) : (
               history.map((entry) => (
-                <div key={entry.id} className="flex items-center justify-between rounded-lg border px-4 py-3">
+                <div
+                  key={entry.id}
+                  className="rounded-menu flex items-center justify-between border py-2 md:px-4 md:py-3"
+                >
                   <div className="flex items-center gap-3">
                     <Badge variant={entry.delta > 0 ? 'success' : 'destructive'}>
                       {entry.delta > 0 ? '+' : ''}
