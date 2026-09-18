@@ -3,12 +3,14 @@
 import { HelpCircle, Printer } from 'lucide-react';
 import { Button } from '~/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui/tooltip';
+import { cn } from '~/utils/css';
 
 type DownloadPdfButtonProps = {
   filename?: string;
+  className?: string;
 };
 
-export const DownloadPdfButton = ({ filename }: DownloadPdfButtonProps) => {
+export const DownloadPdfButton = ({ filename, className }: DownloadPdfButtonProps) => {
   const handlePrint = () => {
     const originalTitle = document.title;
 
@@ -20,8 +22,8 @@ export const DownloadPdfButton = ({ filename }: DownloadPdfButtonProps) => {
   };
 
   return (
-    <div className="flex items-center gap-1">
-      <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={handlePrint}>
+    <div className={cn('flex items-center gap-1', className)}>
+      <Button type="button" variant="outline" size="sm" className="min-h-11 max-md:w-full" onClick={handlePrint}>
         <Printer aria-hidden="true" />
         Download
       </Button>
@@ -29,11 +31,12 @@ export const DownloadPdfButton = ({ filename }: DownloadPdfButtonProps) => {
       <Tooltip>
         <TooltipTrigger
           render={
-            // `aria-label` is required: the icon is `aria-hidden` and there is
-            // no text, so the trigger would otherwise be an unnamed button in
-            // the tab order. `aria-readonly` is not allowed on `role="button"`
-            // and does not block activation either.
-            <Button variant="ghost" size="icon-sm" aria-label="Info download PDF" className="cursor-default">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Info download PDF"
+              className="cursor-default max-sm:hidden"
+            >
               <HelpCircle aria-hidden="true" />
             </Button>
           }

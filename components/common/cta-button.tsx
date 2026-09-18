@@ -10,7 +10,11 @@ export const CTAButton = () => {
   const ctaHref = !isLoading && !error && balance <= 0 ? '/dashboard/billing' : '/dashboard/cv/new';
 
   return (
-    <Link href={ctaHref} data-testid="dashboard-cta" className={buttonVariants({ size: 'lg' })}>
+    <Link
+      href={ctaHref}
+      data-testid="dashboard-cta"
+      className={buttonVariants({ size: 'lg', className: 'w-full sm:w-auto' })}
+    >
       Buat CV tailored
     </Link>
   );

@@ -92,7 +92,7 @@ const UploadPage = () => {
           <CardDescription>Pilih file PDF, lalu parse untuk preview sebelum simpan.</CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="flex flex-col gap-4">
           <div>
             <Label htmlFor="cv-file">File CV</Label>
             <Input
@@ -114,7 +114,7 @@ const UploadPage = () => {
           </Button>
 
           {error ? (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-destructive-ink text-sm">
               {error}
             </p>
           ) : null}
@@ -137,7 +137,7 @@ const UploadPage = () => {
             <CardDescription>Periksa hasil sebelum simpan ke profil.</CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-3">
+          <CardContent className="flex flex-col gap-3">
             {typeof parsed.fullName === 'string' ? <p className="text-sm font-medium">{parsed.fullName}</p> : null}
             {typeof parsed.headline === 'string' ? (
               <p className="text-muted-foreground text-sm">{parsed.headline}</p>

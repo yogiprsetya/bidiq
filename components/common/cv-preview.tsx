@@ -60,6 +60,9 @@ const autoSize = (value: string | null | undefined, min: number): number =>
 
 const SectionHeading = ({ title }: { title: string }) => (
   <>
+    {/* Tracked uppercase is the CV's own document convention, not page
+        decoration: the preview is the artefact the user sends to employers, and
+        letter-spaced section labels are what a printed resumé looks like. */}
     <h3 className="text-foreground text-xs font-bold tracking-widest uppercase">{title}</h3>
     <div className="border-muted-foreground border-t" />
   </>
@@ -193,7 +196,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
 
   return (
     <div data-testid="cv-preview" className="cv-preview mx-auto w-full max-w-full min-w-0">
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 md:p-6">
         <section>
           <input
             aria-label="Nama lengkap"
@@ -359,7 +362,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                           <textarea
                             aria-label={`Poin ${bulletIndex + 1} pengalaman ${index + 1}`}
                             data-cv-field={`exp-bullet-${index}-${bulletIndex}`}
-                            placeholder="Accomplishment or responsibility — lead with a verb, add a result."
+                            placeholder="Accomplishment or responsibility: lead with a verb, add a result."
                             rows={1}
                             value={bullet}
                             onChange={(event) => updateBullet(index, bulletIndex, event.target.value)}

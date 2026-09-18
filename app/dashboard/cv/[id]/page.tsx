@@ -3,17 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import {
-  ArrowLeft,
-  Briefcase,
-  Building2,
-  ChevronDown,
-  Coins,
-  ExternalLink,
-  FileText,
-  RefreshCw,
-  Save,
-} from 'lucide-react';
+import { ArrowLeft, ChevronDown, ExternalLink, RefreshCw, Save } from 'lucide-react';
 import { generateCv, saveCvContent, useCv } from '~/hooks/use-cv';
 import { useCredit } from '~/hooks/use-credit';
 import { upsertProfile, useProfile } from '~/hooks/use-profile';
@@ -83,29 +73,32 @@ const CvDetailPage = () => {
       <div
         data-testid="cv-detail-loading"
         aria-label="Memuat detail CV"
-        className="mx-auto w-full max-w-4xl space-y-6"
+        className="mx-auto flex w-full max-w-4xl flex-col gap-6"
       >
         <Skeleton className="h-9 w-40" />
         <Skeleton className="h-9 w-2/3" />
         <Skeleton className="h-5 w-1/3" />
-        <Skeleton className="h-56 w-full rounded-4xl" />
-        <Skeleton className="h-64 w-full rounded-4xl" />
+        <Skeleton className="rounded-panel h-56 w-full" />
+        <Skeleton className="rounded-panel h-64 w-full" />
       </div>
     );
   }
 
   if (error || !cv) {
     return (
-      <div className="mx-auto w-full max-w-4xl space-y-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <BackToListLink />
 
         <h1 className="text-3xl font-bold tracking-tight">Detail CV</h1>
 
         <Card>
-          <CardContent className="space-y-4 py-12 text-center">
-            <p className="text-destructive text-sm font-medium">Gagal memuat CV.</p>
-            <p className="text-muted-foreground text-sm">Periksa koneksi kamu lalu coba muat ulang.</p>
+          <CardHeader>
+            <CardTitle>Gagal memuat CV</CardTitle>
 
+            <CardDescription>Periksa koneksi kamu, lalu coba muat ulang.</CardDescription>
+          </CardHeader>
+
+          <CardContent>
             <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => mutate()}>
               Coba lagi
             </Button>
@@ -182,52 +175,50 @@ const CvDetailPage = () => {
   const statusVariant = STATUS_BADGE_VARIANT[cv.status as CvStatus] ?? 'secondary';
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <BackToListLink />
 
-      <div className="flex items-start justify-between">
-        <div className="grow-0">
+      <div className="flex max-md:flex-col md:items-start md:justify-between">
+        <div className="grow-0 max-md:mb-6">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Badge variant={statusVariant} className="capitalize">
               {cv.status}
             </Badge>
 
             <Badge variant="secondary" data-testid="credit-balance">
-              <Coins className="size-3" aria-hidden="true" />
               {creditLoading ? 'Memuat credit…' : `${balance} credit tersisa`}
             </Badge>
           </div>
 
           <h1 className="text-3xl font-bold tracking-tight text-balance">{cv.jobTitle}</h1>
 
-          <p className="text-muted-foreground mt-2 flex items-center gap-1.5 text-sm">
-            <Building2 className="size-4 shrink-0" aria-hidden="true" />
-            {cv.company}
-          </p>
+          <p className="text-muted-foreground mt-2 text-sm">{cv.company}</p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex gap-3 sm:flex-row sm:items-center md:flex-col">
           <Button
             type="button"
             disabled={isGenerating}
             onClick={handleGenerate}
             aria-busy={isGenerating}
-            className="min-h-11 w-full sm:w-auto"
+            className="min-h-11 max-md:w-full max-md:flex-1"
           >
             <RefreshCw className={cn('size-4', isGenerating && 'animate-spin')} aria-hidden="true" />
             {generateLabel}
           </Button>
 
-          {hasResult && <DownloadPdfButton filename={`cv-${cv.jobTitle}-${cv.company}.pdf`} />}
+          {hasResult && (
+            <DownloadPdfButton
+              filename={`cv-${cv.jobTitle}-${cv.company}.pdf`}
+              className="max-md:w-full max-md:flex-1"
+            />
+          )}
         </div>
       </div>
 
       <Card data-testid="job-card">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Briefcase className="size-5 shrink-0" aria-hidden="true" />
-            Lowongan dituju
-          </CardTitle>
+          <CardTitle>Lowongan dituju</CardTitle>
 
           <CardDescription>Generate memakai 1 credit. Generate ulang memakai 1 credit lagi.</CardDescription>
 
@@ -250,7 +241,7 @@ const CvDetailPage = () => {
         </CardHeader>
 
         {isJobCardOpen && (
-          <CardContent id="job-card-content" className="space-y-4">
+          <CardContent id="job-card-content" className="flex flex-col gap-4">
             <p className="text-sm leading-relaxed whitespace-pre-line">{cv.jobRequirement}</p>
 
             {cv.jobLink && (
@@ -269,7 +260,7 @@ const CvDetailPage = () => {
       </Card>
 
       {hasResult && editorValue ? (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-muted-foreground text-xs">
               Klik kolom mana pun untuk mengedit. Perubahan tersimpan otomatis ke server saat kamu klik Simpan.
@@ -297,17 +288,14 @@ const CvDetailPage = () => {
         </div>
       ) : (
         <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <span className="bg-secondary text-secondary-foreground rounded-full p-3">
-              <FileText className="size-6" aria-hidden="true" />
-            </span>
+          <CardHeader>
+            <CardTitle>Belum ada hasil generate</CardTitle>
 
-            <p className="font-semibold">Belum ada hasil generate</p>
-
-            <p className="text-muted-foreground max-w-md text-sm">
-              Klik Generate CV pada lowongan di atas untuk mulai. Hasilnya bisa disunting sebelum diunduh.
-            </p>
-          </CardContent>
+            <CardDescription>
+              Pakai tombol Generate CV di atas untuk menyusun versi tailored dari profil kamu, lalu sunting sebelum
+              diunduh.
+            </CardDescription>
+          </CardHeader>
         </Card>
       )}
     </div>

@@ -66,7 +66,7 @@ const NewCvPage = () => {
           </Badge>
 
           {!creditLoading && balance <= 0 ? (
-            <p className="text-destructive text-sm">Credit habis - topup dulu sebelum generate.</p>
+            <p className="text-destructive-ink text-sm">Credit habis - topup dulu sebelum generate.</p>
           ) : null}
         </div>
       </div>
@@ -78,7 +78,7 @@ const NewCvPage = () => {
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
               <Label htmlFor="jobTitle">Judul Job</Label>
 
@@ -126,7 +126,7 @@ const NewCvPage = () => {
             </div>
 
             {error ? (
-              <p role="alert" className="text-destructive text-sm">
+              <p role="alert" className="text-destructive-ink text-sm">
                 {error}
               </p>
             ) : null}

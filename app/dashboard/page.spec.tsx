@@ -100,7 +100,9 @@ describe('DashboardPage', () => {
 
     const warning = screen.getByTestId('profile-warning');
 
-    expect(warning.getAttribute('href')).toBe('/dashboard/profile');
+    // Points at upload, not the form: parsing an existing CV is the one-step
+    // path, and the upload page links on to the form.
+    expect(warning.getAttribute('href')).toBe('/dashboard/profile/upload');
   });
 
   it('shows profile warning when experience is empty', () => {

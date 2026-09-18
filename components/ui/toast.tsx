@@ -138,7 +138,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   }
 
   if (type === 'error') {
-    icon = <OctagonXIcon aria-hidden="true" className="text-destructive" />;
+    icon = <OctagonXIcon aria-hidden="true" className="text-destructive-ink" />;
   }
 
   if (type === 'loading') {

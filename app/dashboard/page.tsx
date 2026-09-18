@@ -5,7 +5,8 @@ import { useCredit } from '~/hooks/use-credit';
 import { useCvList } from '~/hooks/use-cv-list';
 import { useProfile } from '~/hooks/use-profile';
 import { Badge } from '~/components/ui/badge';
-import { Card, CardContent } from '~/components/ui/card';
+import { buttonVariants } from '~/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import { CTAButton } from '~/components/common/cta-button';
 import { CvCard } from '~/components/common/cv-card';
@@ -28,44 +29,56 @@ const DashboardPage = () => {
       </div>
 
       <Card className="mb-6">
-        <CardContent className="flex flex-wrap items-center justify-between gap-4 py-6">
-          <div className="flex items-center gap-3">
-            {creditLoading ? (
-              <div data-testid="dashboard-loading" className="space-y-2">
-                <Skeleton className="h-6 w-24" />
-              </div>
-            ) : creditError ? (
-              <p className="text-sm">
-                Gagal memuat credit.{' '}
-                <Link
-                  href="/dashboard/billing"
-                  className="text-primary font-bold underline-offset-4 hover:underline"
-                >
-                  Topup
-                </Link>
+        {/* No `CardAction` here on purpose: it forces the header into a
+            `grid-cols-[1fr_auto]`, so on a phone the title and description get
+            squeezed into whatever the button leaves behind. The action lives in
+            the footer instead, where it also gets the full width below sm. */}
+        <CardHeader>
+          <CardTitle>Credit</CardTitle>
+
+          <CardDescription>1 generate = 1 credit. Download PDF gratis.</CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          {creditLoading ? (
+            <div data-testid="dashboard-loading" className="flex flex-col gap-2">
+              <Skeleton className="h-6 w-24" />
+            </div>
+          ) : creditError ? (
+            <p className="text-sm">
+              Gagal memuat credit.{' '}
+              <Link
+                href="/dashboard/billing"
+                className="text-primary font-bold underline-offset-4 hover:underline"
+              >
+                Topup
+              </Link>
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-4">
+              <p data-testid="credit-balance" className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-bold tabular-nums">{balance}</span>
+
+                <span className="text-muted-foreground text-sm">credit tersisa</span>
               </p>
-            ) : (
-              <>
-                <Badge variant="secondary" data-testid="credit-balance">
-                  {balance} credit
-                </Badge>
 
-                <Link
-                  href="/dashboard/billing"
-                  className="text-primary text-sm font-bold underline-offset-4 hover:underline"
-                >
-                  Topup
-                </Link>
-              </>
-            )}
-          </div>
-
-          <CTAButton />
+              <Link
+                href="/dashboard/billing"
+                className={buttonVariants({ variant: 'outline', size: 'sm', className: 'min-h-11' })}
+              >
+                Topup credit
+              </Link>
+            </div>
+          )}
         </CardContent>
+
+        <CardFooter>
+          <CTAButton />
+        </CardFooter>
       </Card>
 
       {profileLoading ? (
-        <div data-testid="dashboard-loading" className="mb-6 space-y-2">
+        <div data-testid="dashboard-loading" className="mb-6 flex flex-col gap-2">
           <Skeleton className="h-4 w-64" />
         </div>
       ) : profileError ? (
@@ -78,12 +91,15 @@ const DashboardPage = () => {
       ) : null}
 
       {!profileLoading && !profileError && isProfileIncomplete ? (
+        // Leads to upload rather than the form: parsing an existing CV fills the
+        // profile in one step, and the upload page links on to the form for
+        // anyone without a file handy.
         <Link
-          href="/dashboard/profile"
+          href="/dashboard/profile/upload"
           data-testid="profile-warning"
-          className="text-muted-foreground mb-6 block text-sm underline-offset-4 hover:underline"
+          className="text-destructive-ink mb-6 block text-sm underline-offset-4 hover:underline"
         >
-          Lengkapi profil untuk hasil generate lebih baik.
+          Lengkapi profil dulu biar hasil generate maksimal.
         </Link>
       ) : null}
 
@@ -91,7 +107,7 @@ const DashboardPage = () => {
         <Link
           href="/dashboard/profile"
           data-testid="profile-complete"
-          className="focus-visible:ring-ring hover:bg-secondary mb-6 flex min-h-11 items-center justify-between gap-4 rounded-4xl px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="focus-visible:ring-ring hover:bg-secondary hover:border-highlight rounded-panel mb-6 flex min-h-11 items-center justify-between gap-4 border border-transparent px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <span className="flex flex-col">
             <span className="text-sm font-medium">{profile?.fullName}</span>
@@ -110,27 +126,32 @@ const DashboardPage = () => {
       ) : null}
 
       {cvLoading ? (
-        <div data-testid="dashboard-loading" className="space-y-4">
+        <div data-testid="dashboard-loading" className="flex flex-col gap-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-4 w-64" />
           <Skeleton className="h-24 w-full" />
         </div>
       ) : cvError ? (
         <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-sm">
-              Gagal memuat daftar CV.{' '}
-              <Link href="/dashboard/cv" className="font-medium underline-offset-4 hover:underline">
-                Lihat semua CV
-              </Link>
-            </p>
+          <CardHeader>
+            <CardTitle>Gagal memuat daftar CV</CardTitle>
+
+            <CardDescription>Periksa koneksi kamu, lalu buka halaman CV untuk mencoba lagi.</CardDescription>
+          </CardHeader>
+
+          <CardContent>
+            <Link href="/dashboard/cv" className="text-primary font-bold underline-offset-4 hover:underline">
+              Lihat semua CV
+            </Link>
           </CardContent>
         </Card>
       ) : cvs.length === 0 ? (
         <Card data-testid="dashboard-empty">
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-sm">Belum ada CV. Buat CV tailored pertama kamu.</p>
-          </CardContent>
+          <CardHeader>
+            <CardTitle>Belum ada CV</CardTitle>
+
+            <CardDescription>Pakai tombol Buat CV tailored di atas untuk generate yang pertama.</CardDescription>
+          </CardHeader>
         </Card>
       ) : (
         <div data-testid="dashboard-recent" className="grid gap-4">

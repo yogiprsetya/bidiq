@@ -122,7 +122,7 @@ describe('BillingPage', () => {
 
     render(<BillingPage />);
 
-    expect(screen.getByText(/belum ada histori/i)).toBeDefined();
+    expect(screen.getByText(/belum ada topup atau pemakaian credit/i)).toBeDefined();
   });
 
   it('refreshes credit after successful topup', async () => {

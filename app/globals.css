@@ -42,6 +42,16 @@
   --color-info-foreground: var(--info-foreground);
   --color-info-soft: var(--info-soft);
   --color-info-soft-foreground: var(--info-soft-foreground);
+  --color-highlight: var(--highlight);
+  --color-premium-surface: var(--premium-surface);
+  --color-destructive-ink: var(--destructive-ink);
+  /* Radius scale named after DESIGN.md §5 roles, so a caller picks the role
+     instead of guessing between sm/md/lg/xl: 6px icon buttons, 12px menus and
+     nested panels, 14px form controls, 44px cards and page panels. */
+  --radius-chip: 0.375rem;
+  --radius-menu: 0.75rem;
+  --radius-control: 0.875rem;
+  --radius-panel: 2.75rem;
   --radius-sm: calc(var(--radius) * 0.375);
   --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
@@ -63,7 +73,11 @@
   --secondary: #e9f2fe;
   --secondary-foreground: #1868db;
   --muted: #e9f2fe;
-  --muted-foreground: #6c6f77;
+  /* DESIGN.md pairs secondary text (#6C6F77) with the light blue surfaces
+     (#E9F2FE, #F8EEFE), where that pair measures 4.45:1 and misses WCAG AA.
+     The token is the nearest same-hue value that passes on every surface this
+     app uses: 6.10:1 on white, 5.40:1 on #E9F2FE, 5.42:1 on #F8EEFE. */
+  --muted-foreground: #5f626a;
   --accent: #f8eefe;
   --accent-foreground: #292a2e;
   --destructive: #ff613d;
@@ -74,6 +88,14 @@
   --info-foreground: #ffffff;
   --info-soft: #e9f2fe;
   --info-soft-foreground: #1868db;
+  /* DESIGN.md Blue Border Accent: premium card borders and highlight frames. */
+  --highlight: #8fb8f6;
+  /* DESIGN.md premium card surface, the highlighted pricing tier. */
+  --premium-surface: #cfe1fd;
+  /* DESIGN.md Orange (#FF613D) is a fill, tint and border colour. As text it
+     lands at 2.99:1 on white, below WCAG AA, so error copy uses this darker
+     shade of the same hue: 5.38:1 on white, 4.77:1 on #E9F2FE. */
+  --destructive-ink: #c03c18;
   --border: #e9f2fe;
   --input: #7d818a;
   --ring: #1868db;
@@ -124,6 +146,46 @@
   box-shadow:
     0 2px 8px rgb(0 0 0 / 0.05),
     0 12px 32px rgb(0 0 0 / 0.1);
+}
+
+/* Mobile adjustments to the panel/card design tokens. Both are values from
+   DESIGN.md §5 that assume the 1440px container, and both are documented to
+   collapse at the same breakpoint: the radius because 44px is ~15% of a 288px
+   card, the padding because DESIGN.md's collapsing strategy says card padding
+   "reduces from 36px to 24px on mobile".
+
+   Deliberately unlayered: `@theme inline` inlines literals into Tailwind's
+   `@layer utilities` copy of these classes (the built CSS has
+   `.rounded-panel{border-radius:2.75rem}`, and `--radius-panel` is not emitted
+   at all), so overriding the theme variables in a media query would do
+   nothing. An unlayered rule wins over the layered one, so the desktop values
+   stay in the theme and the mobile overrides live here.
+
+   The radius rules cover every `.rounded-*-panel` caller: Card, CardHeader,
+   CardFooter, the loading skeletons and the landing panel. */
+@media (width < 48rem) {
+  .rounded-panel {
+    border-radius: 1.5rem;
+  }
+
+  .rounded-t-panel {
+    border-top-left-radius: 1.5rem;
+    border-top-right-radius: 1.5rem;
+  }
+
+  .rounded-b-panel {
+    border-bottom-right-radius: 1.5rem;
+    border-bottom-left-radius: 1.5rem;
+  }
+
+  /* `--card-spacing` is inherited, so setting it on the card reaches the
+     padding of CardHeader, CardContent and CardFooter and the card's own
+     `gap-` at once. `:not([data-size='sm'])` keeps an explicit `size="sm"`
+     request intact on mobile instead of silently flattening it onto the
+     default size. */
+  [data-slot='card']:not([data-size='sm']) {
+    --card-spacing: calc(var(--spacing) * 6);
+  }
 }
 
 .cv-preview textarea {
