@@ -2,12 +2,12 @@ import { db } from '~/config/db';
 import { topupsTable } from '~/db/schema';
 import { zodFieldErrors } from '~/schema';
 import {
-  badRequestResponse,
   errorResponse,
   resourceResponse,
   unauthorizedResponse,
   validationErrorResponse,
 } from '~/utils/api-response';
+import { parseJsonBody } from '~/utils/parse-json-body';
 import { createSandboxInvoice } from '~/utils/payment/client';
 import { TOPUP_PACKAGES, topupRequestSchema } from '~/utils/payment/schema';
 import { getSessionUserId } from '~/utils/server-auth';
@@ -17,15 +17,11 @@ export const POST = async (request: Request) => {
 
   if (!userId) return unauthorizedResponse();
 
-  let body: unknown;
+  const parsedBody = await parseJsonBody(request);
 
-  try {
-    body = await request.json();
-  } catch {
-    return badRequestResponse('Invalid JSON body');
-  }
+  if ('error' in parsedBody) return parsedBody.error;
 
-  const parsed = topupRequestSchema.safeParse(body ?? {});
+  const parsed = topupRequestSchema.safeParse(parsedBody.body);
 
   if (!parsed.success) return validationErrorResponse('Invalid topup data', zodFieldErrors(parsed.error));
 

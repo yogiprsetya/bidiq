@@ -2,12 +2,8 @@ import { eq } from 'drizzle-orm';
 import { db } from '~/config/db';
 import { profilesTable } from '~/db/schema';
 import { profileSchema, zodFieldErrors } from '~/schema';
-import {
-  badRequestResponse,
-  resourceResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from '~/utils/api-response';
+import { resourceResponse, unauthorizedResponse, validationErrorResponse } from '~/utils/api-response';
+import { parseJsonBody } from '~/utils/parse-json-body';
 import { getSessionUserId } from '~/utils/server-auth';
 
 export const GET = async () => {
@@ -25,15 +21,11 @@ export const PUT = async (request: Request) => {
 
   if (!userId) return unauthorizedResponse();
 
-  let body: unknown;
+  const parsedBody = await parseJsonBody(request);
 
-  try {
-    body = await request.json();
-  } catch {
-    return badRequestResponse('Invalid JSON body');
-  }
+  if ('error' in parsedBody) return parsedBody.error;
 
-  const parsed = profileSchema.safeParse(body ?? {});
+  const parsed = profileSchema.safeParse(parsedBody.body);
 
   if (!parsed.success) return validationErrorResponse('Invalid profile data', zodFieldErrors(parsed.error));
 
