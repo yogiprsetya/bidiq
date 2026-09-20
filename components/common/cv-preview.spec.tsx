@@ -10,6 +10,7 @@ const baseContent = {
     {
       company: 'Acme',
       title: 'Frontend Engineer',
+      location: 'Jakarta',
       start: '2022-01',
       end: '2023-01',
       bullets: ['Built X', 'Improved Y'],
@@ -97,7 +98,7 @@ describe('CvPreview', () => {
 
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({
-        experience: [...baseContent.experience, { company: '', title: '', start: '', bullets: [] }],
+        experience: [...baseContent.experience, { company: '', title: '', location: '', start: '', bullets: [] }],
       })
     );
   });

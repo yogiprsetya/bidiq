@@ -1,6 +1,6 @@
 import type { Cv, Profile, ProfileContact, ProfileEducation, ProfileExperience } from '~/db/schema';
 
-export const GENERATE_CV_PROMPT_VERSION = 'v2' as const;
+export const GENERATE_CV_PROMPT_VERSION = 'v3' as const;
 
 export type GenerateCvPromptInput = {
   profile: Profile | null;
@@ -16,7 +16,7 @@ const formatExperience = (experience: ProfileExperience[]): string =>
       const period = item.end ? `${item.start} - ${item.end}` : item.start;
       const bullets = (item.bullets ?? []).map((bullet) => `    - ${bullet}`).join('\n');
 
-      return `- ${item.title} @ ${item.company} (${period})\n${bullets}`;
+      return `- ${item.title} @ ${item.company} · ${item.location} (${period})\n${bullets}`;
     })
     .join('\n');
 

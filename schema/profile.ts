@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const profileExperienceSchema = z.object({
   company: z.string().min(1, 'Company is required').max(255),
   title: z.string().min(1, 'Title is required').max(255),
+  location: z.string().min(1, 'Location is required').max(255),
   start: z.string().min(1, 'Start is required').max(32),
   end: z.string().max(32).optional(),
   bullets: z.array(z.string().min(1).max(500)).max(20).default([]),

@@ -195,13 +195,13 @@ const CvDetailPage = () => {
           <p className="text-muted-foreground mt-2 text-sm">{cv.company}</p>
         </div>
 
-        <div className="flex gap-3 sm:flex-row sm:items-center md:flex-col">
+        <div className="flex gap-2 sm:flex-row sm:items-center md:flex-col">
           <Button
             type="button"
             disabled={isGenerating}
             onClick={handleGenerate}
             aria-busy={isGenerating}
-            className="min-h-11 max-md:w-full max-md:flex-1"
+            className="max-md:w-full max-md:flex-1"
           >
             <RefreshCw className={cn('size-4', isGenerating && 'animate-spin')} aria-hidden="true" />
             {generateLabel}

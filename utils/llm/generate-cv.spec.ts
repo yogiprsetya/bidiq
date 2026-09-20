@@ -15,6 +15,7 @@ const PROFILE = {
     {
       company: 'Telkom',
       title: 'Senior Frontend Engineer',
+      location: 'Bandung',
       start: '2020',
       end: '2022',
       bullets: ['Led design system'],
@@ -68,6 +69,7 @@ describe('generateCvContent', () => {
         {
           company: 'Telkom',
           title: 'Senior Frontend Engineer',
+          location: 'Jakarta',
           start: '2020',
           end: '2022',
           bullets: ['Led design system'],
@@ -93,6 +95,7 @@ describe('generateCvContent', () => {
           {
             company: 'Telkom',
             title: 'Senior Frontend Engineer',
+            location: 'Jakarta',
             start: '2020',
             end: '2022',
             bullets: ['Led design system'],

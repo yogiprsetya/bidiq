@@ -11,6 +11,7 @@ const cvGeneratedContentSchema = z.object({
       z.object({
         company: z.string().min(1).max(255),
         title: z.string().min(1).max(255),
+        location: z.string().min(1, 'Location is required').max(255),
         start: z.string().min(1).max(32),
         end: z.string().max(32).optional(),
         bullets: z.array(z.string().min(1).max(500)).max(20).default([]),
@@ -47,6 +48,7 @@ const schemaLlmResponse = `
     {
       "company": "string",
       "title": "string",
+      "location": "string, required, city or country where the role was based",
       "start": "string, e.g. 2020",
       "end": "string, optional, e.g. 2022",
       "bullets": ["string, max 500 characters", "..."]
@@ -80,6 +82,7 @@ const sanitizeExperienceItem = (item: unknown): Record<string, unknown> | null =
 
   exp.company = toTrimmed(exp.company);
   exp.title = toTrimmed(exp.title);
+  exp.location = toTrimmed(exp.location);
   exp.start = toTrimmed(exp.start);
 
   const end = toTrimmed(exp.end);
@@ -89,7 +92,7 @@ const sanitizeExperienceItem = (item: unknown): Record<string, unknown> | null =
 
   exp.bullets = cleanStrings(exp.bullets);
 
-  if (!exp.company || !exp.title || !exp.start) return null;
+  if (!exp.company || !exp.title || !exp.location || !exp.start) return null;
 
   return exp;
 };

@@ -155,6 +155,7 @@ export const topupsRelations = relations(topupsTable, ({ one }) => ({
 export type ProfileExperience = {
   company: string;
   title: string;
+  location: string;
   start: string;
   end?: string;
   bullets: string[];

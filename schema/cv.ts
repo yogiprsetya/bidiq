@@ -16,6 +16,7 @@ export const cvGeneratedContentSchema = z.object({
       z.object({
         company: z.string().min(1).max(255),
         title: z.string().min(1).max(255),
+        location: z.string().min(1, 'Location is required').max(255),
         start: z.string().min(1).max(32),
         end: z.string().max(32).optional(),
         bullets: z.array(z.string().min(1).max(500)).max(20).default([]),

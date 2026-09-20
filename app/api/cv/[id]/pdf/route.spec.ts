@@ -39,6 +39,7 @@ const generatedContent = {
     {
       company: 'Acme',
       title: 'Frontend Engineer',
+      location: 'Jakarta',
       start: '2022-01',
       bullets: ['Built X'],
     },
@@ -139,6 +140,7 @@ describe('buildCvPdf', () => {
       {
         company: 'Acme',
         title: 'Frontend Engineer',
+        location: 'Jakarta',
         start: '2022-01',
         end: 'Present',
         bullets: [longBullet, 'Built X'],

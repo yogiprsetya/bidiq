@@ -3,7 +3,7 @@
 import { HelpCircle, Printer } from 'lucide-react';
 import { Button } from '~/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui/tooltip';
-import { cn } from '~/utils/css';
+import { ButtonGroup } from '../ui/button-group';
 
 type DownloadPdfButtonProps = {
   filename?: string;
@@ -22,8 +22,8 @@ export const DownloadPdfButton = ({ filename, className }: DownloadPdfButtonProp
   };
 
   return (
-    <div className={cn('flex items-center gap-1', className)}>
-      <Button type="button" variant="outline" size="sm" className="min-h-11 max-md:w-full" onClick={handlePrint}>
+    <ButtonGroup className={className}>
+      <Button type="button" variant="outline" className="max-md:w-full" onClick={handlePrint}>
         <Printer aria-hidden="true" />
         Download
       </Button>
@@ -32,8 +32,8 @@ export const DownloadPdfButton = ({ filename, className }: DownloadPdfButtonProp
         <TooltipTrigger
           render={
             <Button
-              variant="ghost"
-              size="icon-sm"
+              variant="outline"
+              size="icon"
               aria-label="Info download PDF"
               className="cursor-default max-sm:hidden"
             >
@@ -45,6 +45,6 @@ export const DownloadPdfButton = ({ filename, className }: DownloadPdfButtonProp
           <p>Buka dialog cetak browser, lalu pilih “Simpan sebagai PDF”.</p>
         </TooltipContent>
       </Tooltip>
-    </div>
+    </ButtonGroup>
   );
 };

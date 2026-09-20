@@ -12,6 +12,7 @@ const PROFILE = {
     {
       company: 'Telkom',
       title: 'Senior Frontend Engineer',
+      location: 'Jakarta',
       start: '2020',
       end: '2022',
       bullets: ['Led design system'],
@@ -59,7 +60,7 @@ describe('buildGenerateCvPrompt', () => {
     const prompt = buildGenerateCvPrompt({ profile: PROFILE, cv: CV, schemaHint: '{}' });
 
     expect(prompt).toContain('Pengalaman:');
-    expect(prompt).toContain('- Senior Frontend Engineer @ Telkom (2020 - 2022)');
+    expect(prompt).toContain('- Senior Frontend Engineer @ Telkom · Jakarta (2020 - 2022)');
     expect(prompt).toContain('    - Led design system');
     expect(prompt).toContain('Pendidikan:');
     expect(prompt).toContain('- Informatics @ Esa Unggul University (2016 - 2021)');

@@ -6,6 +6,7 @@ describe('profileExperienceSchema', () => {
     const result = profileExperienceSchema.safeParse({
       company: 'Acme',
       title: 'Engineer',
+      location: 'Jakarta',
       start: '2022-01',
       bullets: ['Built X'],
     });
@@ -17,6 +18,19 @@ describe('profileExperienceSchema', () => {
     const result = profileExperienceSchema.safeParse({
       company: '',
       title: 'Engineer',
+      location: 'Jakarta',
+      start: '2022-01',
+      bullets: [],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects missing location', () => {
+    const result = profileExperienceSchema.safeParse({
+      company: 'Acme',
+      title: 'Engineer',
+      location: '',
       start: '2022-01',
       bullets: [],
     });
@@ -28,6 +42,7 @@ describe('profileExperienceSchema', () => {
     const result = profileExperienceSchema.safeParse({
       company: 'Acme',
       title: 'Engineer',
+      location: 'Jakarta',
       start: '2022-01',
       end: '2023-01',
       bullets: [],
@@ -110,7 +125,7 @@ describe('profileSchema', () => {
       fullName: 'Budi',
       headline: 'Engineer',
       summary: 'Summary text',
-      experience: [{ company: 'Acme', title: 'Eng', start: '2020', bullets: ['Did X'] }],
+      experience: [{ company: 'Acme', title: 'Eng', location: 'Jakarta', start: '2020', bullets: ['Did X'] }],
       education: [{ school: 'UI', degree: 'S1', start: '2016', end: '2020' }],
       skills: ['TS', 'React'],
       contact: { email: 'budi@example.com' },

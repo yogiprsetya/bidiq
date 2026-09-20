@@ -126,7 +126,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   const addExperience = () => {
     onChange({
       ...value,
-      experience: [...value.experience, { company: '', title: '', start: '', bullets: [] }],
+      experience: [...value.experience, { company: '', title: '', location: '', start: '', bullets: [] }],
     });
   };
 
@@ -343,7 +343,8 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                         aria-label={`Lokasi perusahaan ${index + 1}`}
                         data-cv-field={`exp-location-${index}`}
                         placeholder="City, State"
-                        defaultValue=""
+                        value={exp.location}
+                        onChange={(event) => updateExperience(index, { ...exp, location: event.target.value })}
                         className={cn(fieldClass, 'text-muted-foreground text-right text-xs')}
                       />
                     </div>
