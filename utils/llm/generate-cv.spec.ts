@@ -64,6 +64,7 @@ describe('generateCvContent', () => {
     stubLlmEnv();
 
     mockLlmContent({
+      headline: 'Frontend Engineer | React',
       summary: 'Frontend engineer with React expertise',
       experience: [
         {
@@ -80,9 +81,74 @@ describe('generateCvContent', () => {
 
     const result = await generateCvContent({ profile: PROFILE as never, cv: CV as never });
 
+    expect(result.headline).toBe('Frontend Engineer | React');
     expect(result.summary).toBe('Frontend engineer with React expertise');
     expect(result.experience).toHaveLength(1);
     expect(result.skills).toEqual(['React', 'TypeScript']);
+  });
+
+  it('returns content without headline when LLM omits it', async () => {
+    stubLlmEnv();
+
+    mockLlmContent({
+      summary: 'Frontend engineer with React expertise',
+      experience: [],
+      skills: ['React'],
+    });
+
+    const result = await generateCvContent({ profile: PROFILE as never, cv: CV as never });
+
+    expect(result.headline).toBeUndefined();
+  });
+
+  it('strips headline when LLM returns blank string', async () => {
+    stubLlmEnv();
+
+    mockLlmContent({
+      headline: '   ',
+      summary: 'Frontend engineer with React expertise',
+      experience: [],
+      skills: ['React'],
+    });
+
+    const result = await generateCvContent({ profile: PROFILE as never, cv: CV as never });
+
+    expect(result.headline).toBeUndefined();
+  });
+
+  it('rejects headline longer than 32 characters', async () => {
+    stubLlmEnv();
+
+    mockLlmContent({
+      headline: 'A'.repeat(33),
+      summary: 'Frontend engineer with React expertise',
+      experience: [],
+      skills: ['React'],
+    });
+
+    await expect(generateCvContent({ profile: PROFILE as never, cv: CV as never })).rejects.toThrow(
+      /tidak sesuai skema/i
+    );
+  });
+
+  it('headline in prompt instructs LLM to always generate fresh, not copy profile', async () => {
+    stubLlmEnv();
+
+    mockLlmContent({
+      headline: 'Frontend Engineer | React',
+      summary: 'Frontend engineer with React expertise',
+      experience: [],
+      skills: ['React'],
+    });
+
+    await generateCvContent({ profile: PROFILE as never, cv: CV as never });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(String(init.body)) as { messages: { role: string; content: string }[] };
+    const userPrompt = body.messages.find((m) => m.role === 'user')?.content ?? '';
+
+    expect(userPrompt).toContain('Headline');
+    expect(userPrompt).toContain('always write a new');
   });
 
   it('unwraps { resume: {...} } wrapper from LLM and returns valid content', async () => {

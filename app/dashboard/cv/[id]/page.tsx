@@ -61,7 +61,7 @@ const CvDetailPage = () => {
   const serverContent = cv?.generatedContent as CvGeneratedContentParsed | null | undefined;
   const hasResult = Boolean(serverContent);
   const isJobCardOpen = jobCardOverride ?? !hasResult;
-  const generateLabel = isGenerating ? 'Menyusun CV...' : hasResult ? 'Generate ulang' : 'Generate CV';
+  const generateLabel = isGenerating ? 'Menyusun CV' : hasResult ? 'Generate ulang' : 'Generate CV';
 
   // Local edits only — null means "no edits, show server data".
   // This avoids syncing server data into state via effects.

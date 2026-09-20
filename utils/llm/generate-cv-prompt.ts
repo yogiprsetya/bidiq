@@ -76,6 +76,7 @@ export const buildGenerateCvPrompt: GenerateCvPromptBuilder = ({ profile, cv, sc
     - Note the gaps honestly. Do not fill them with invented facts.
 
     STEP 3: Write the Resume
+    - Headline: always write a new, role-specific headline (e.g. "Senior Backend Engineer | Distributed Systems"). Ignore any headline already in the profile — generate a fresh one tailored to this job.
     - Use strong action verbs and quantify results wherever the profile provides data (%, $, time saved, scale).
     - Prioritize and reorder bullets to align with Step 1; drop weak or irrelevant ones.
     - Professional summary: max 55 words, tailored to this role.

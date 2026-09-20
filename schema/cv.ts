@@ -10,6 +10,7 @@ export const cvCreateSchema = z.object({
 });
 
 export const cvGeneratedContentSchema = z.object({
+  headline: z.string().min(1).max(32).optional(),
   summary: z.string().min(1).max(5000),
   experience: z
     .array(

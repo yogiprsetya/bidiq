@@ -1,7 +1,59 @@
 import { describe, expect, it } from 'vitest';
-import { cvPatchSchema, cvStatusEnum } from './cv';
+import { cvGeneratedContentSchema, cvPatchSchema, cvStatusEnum } from './cv';
 
 const validStatuses = ['draft', 'generated', 'applied', 'interview', 'reject', 'ghosting'] as const;
+
+const BASE_GENERATED_CONTENT = {
+  summary: 'Experienced frontend engineer',
+  experience: [],
+  skills: ['React'],
+};
+
+describe('cvGeneratedContentSchema — headline', () => {
+  it('accepts content without headline (optional)', () => {
+    const result = cvGeneratedContentSchema.safeParse(BASE_GENERATED_CONTENT);
+
+    expect(result.success).toBe(true);
+    expect(result.data?.headline).toBeUndefined();
+  });
+
+  it('accepts a valid headline up to 32 characters', () => {
+    const result = cvGeneratedContentSchema.safeParse({
+      ...BASE_GENERATED_CONTENT,
+      headline: 'Frontend Engineer | React',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.data?.headline).toBe('Frontend Engineer | React');
+  });
+
+  it('rejects headline longer than 32 characters', () => {
+    const result = cvGeneratedContentSchema.safeParse({
+      ...BASE_GENERATED_CONTENT,
+      headline: 'A'.repeat(33),
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects empty string headline', () => {
+    const result = cvGeneratedContentSchema.safeParse({
+      ...BASE_GENERATED_CONTENT,
+      headline: '',
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts headline exactly 32 characters', () => {
+    const result = cvGeneratedContentSchema.safeParse({
+      ...BASE_GENERATED_CONTENT,
+      headline: 'A'.repeat(32),
+    });
+
+    expect(result.success).toBe(true);
+  });
+});
 
 describe('cvStatusEnum', () => {
   it('accepts all 6 valid statuses', () => {

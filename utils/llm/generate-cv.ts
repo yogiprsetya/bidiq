@@ -1,28 +1,9 @@
-import { z } from 'zod';
-
 import { getErrorMessage, httpClient } from '~/config/http-client';
 import type { Cv, Profile } from '~/db/schema';
+import { cvGeneratedContentSchema, type CvGeneratedContentParsed } from '~/schema/cv';
 import { buildGenerateCvPrompt } from './generate-cv-prompt';
 
-const cvGeneratedContentSchema = z.object({
-  summary: z.string().min(1).max(5000),
-  experience: z
-    .array(
-      z.object({
-        company: z.string().min(1).max(255),
-        title: z.string().min(1).max(255),
-        location: z.string().min(1, 'Location is required').max(255),
-        start: z.string().min(1).max(32),
-        end: z.string().max(32).optional(),
-        bullets: z.array(z.string().min(1).max(500)).max(20).default([]),
-      })
-    )
-    .max(20)
-    .default([]),
-  skills: z.array(z.string().min(1).max(64)).max(50).default([]),
-});
-
-export type CvGeneratedContent = z.infer<typeof cvGeneratedContentSchema>;
+export type CvGeneratedContent = CvGeneratedContentParsed;
 
 type ChatCompletionResponse = {
   choices?: { message?: { content?: string } }[];
@@ -43,6 +24,7 @@ const getLlmConfig = (): { apiKey: string; baseUrl: string; model: string } => {
 
 const schemaLlmResponse = `
 {
+  "headline": "string, max 32 characters, a short professional headline for this specific role (always generate a new one tailored to the job, never copy from profile)",
   "summary": "string, max 55 words",
   "experience": [
     {
@@ -117,6 +99,7 @@ const sanitizeGeneratedJson = (json: unknown): unknown => {
 
   const obj = unwrapped as Record<string, unknown>;
 
+  obj.headline = toTrimmed(obj.headline) || undefined;
   obj.summary = toTrimmed(obj.summary);
 
   obj.experience = Array.isArray(obj.experience)

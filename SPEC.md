@@ -61,11 +61,14 @@ Prompt generate CV harus dapat diubah (dioptimasi) dengan mudah tanpa mengubah o
   - Penambahan field output baru (berdampak ke PDF + editor).
 - **Never:**
   - Menyimpan prompt di DB atau config runtime.
+  - Menyalin `headline` dari profil — LLM wajib generate baru setiap kali, tailored ke job.
 
 ### Success Criteria (testable)
 
 - Perubahan copy/instruksi prompt tidak mengubah bentuk output yang dikonsumsi sistem.
 - Setiap perubahan prompt tercatat dengan versi baru yang bisa dibandingkan hasil generate-nya.
+- Setiap generate menghasilkan `headline` baru yang tailored ke job, bukan salinan dari profil.
+- `headline` yang dihasilkan LLM lolos validasi Zod: string 1–32 karakter.
 
 ## Module: cv-list — Daftar CV + Status Lamaran
 

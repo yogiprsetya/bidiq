@@ -211,7 +211,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
             aria-label="Judul profesional"
             data-cv-field="headline"
             placeholder="Your professional title"
-            value={prof.headline ?? ''}
+            value={value.headline ?? prof.headline ?? ''}
             onChange={(event) => updateProfile({ headline: event.target.value })}
             className={cn(fieldClass, 'text-muted-foreground text-sm')}
           />
