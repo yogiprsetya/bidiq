@@ -197,10 +197,6 @@
 }
 
 @media print {
-  /* body * {
-    visibility: hidden;
-  } */
-
   @page {
     size: Letter;
     margin: 0.45in;
@@ -208,9 +204,9 @@
 
   body iframe {
     display: none !important;
-    visibility: visible;
-    width: 0;
-    height: 0;
+    visibility: visible !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 
   .cv-preview {

@@ -276,10 +276,12 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
               </span>
             ))}
 
-            <AddButton onClick={addLink} className="min-h-6 px-2 py-0.5">
-              <Plus className="size-3" aria-hidden="true" />
-              Link
-            </AddButton>
+            {(prof.contact.links ?? []).length < 2 && (
+              <AddButton onClick={addLink} className="min-h-6 px-2 py-0.5">
+                <Plus className="size-3" aria-hidden="true" />
+                Link
+              </AddButton>
+            )}
           </div>
         </section>
 

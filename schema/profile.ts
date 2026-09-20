@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const profileExperienceSchema = z.object({
   company: z.string().min(1, 'Company is required').max(255),
   title: z.string().min(1, 'Title is required').max(255),
-  location: z.string().min(1, 'Location is required').max(255),
+  location: z.string().max(255).optional(),
   start: z.string().min(1, 'Start is required').max(32),
   end: z.string().max(32).optional(),
   bullets: z.array(z.string().min(1).max(500)).max(20).default([]),
@@ -12,7 +12,7 @@ export const profileExperienceSchema = z.object({
 export const profileEducationSchema = z.object({
   school: z.string().min(1, 'School is required').max(255),
   degree: z.string().min(1, 'Degree is required').max(255),
-  location: z.string().min(1, 'Location is required').max(255),
+  location: z.string().max(255).optional(),
   start: z.string().min(1, 'Start is required').max(32),
   end: z.string().max(32).optional(),
 });
@@ -22,7 +22,7 @@ export const profileContactSchema = z
     email: z.string().email().optional(),
     phone: z.string().max(32).optional(),
     location: z.string().max(255).optional(),
-    links: z.array(z.string().url()).max(10).optional(),
+    links: z.array(z.string().url()).max(2).optional(),
   })
   .default({});
 

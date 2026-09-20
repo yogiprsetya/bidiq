@@ -26,16 +26,15 @@ describe('profileExperienceSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects missing location', () => {
+  it('accepts missing location', () => {
     const result = profileExperienceSchema.safeParse({
       company: 'Acme',
       title: 'Engineer',
-      location: '',
       start: '2022-01',
       bullets: [],
     });
 
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 
   it('accepts optional end', () => {
@@ -76,15 +75,14 @@ describe('profileEducationSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects missing location', () => {
+  it('accepts missing location', () => {
     const result = profileEducationSchema.safeParse({
       school: 'UI',
       degree: 'S1',
-      location: '',
       start: '2018',
     });
 
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 });
 
@@ -108,6 +106,14 @@ describe('profileContactSchema', () => {
 
   it('rejects invalid url in links', () => {
     const result = profileContactSchema.safeParse({ links: ['not-a-url'] });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects more than 2 links', () => {
+    const result = profileContactSchema.safeParse({
+      links: ['https://a.com', 'https://b.com', 'https://c.com'],
+    });
 
     expect(result.success).toBe(false);
   });
