@@ -38,7 +38,10 @@ const toProfileInput = (profile: Profile): ProfileInput => ({
 });
 
 const BackToListLink = () => (
-  <Link href="/dashboard/cv" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit' })}>
+  <Link
+    href="/dashboard/cv"
+    className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit print:hidden' })}
+  >
     <ArrowLeft aria-hidden="true" />
     Kembali ke daftar
   </Link>
@@ -73,7 +76,7 @@ const CvDetailPage = () => {
       <div
         data-testid="cv-detail-loading"
         aria-label="Memuat detail CV"
-        className="mx-auto flex w-full max-w-4xl flex-col gap-6"
+        className="mx-auto flex w-full flex-col gap-6"
       >
         <Skeleton className="h-9 w-40" />
         <Skeleton className="h-9 w-2/3" />
@@ -86,7 +89,7 @@ const CvDetailPage = () => {
 
   if (error || !cv) {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <div className="mx-auto flex w-full flex-col gap-6">
         <BackToListLink />
 
         <h1 className="text-3xl font-bold tracking-tight">Detail CV</h1>
@@ -175,10 +178,10 @@ const CvDetailPage = () => {
   const statusVariant = STATUS_BADGE_VARIANT[cv.status as CvStatus] ?? 'secondary';
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex w-full flex-col gap-6">
       <BackToListLink />
 
-      <div className="flex max-md:flex-col md:items-start md:justify-between">
+      <div className="flex max-md:flex-col md:items-start md:justify-between print:hidden">
         <div className="grow-0 max-md:mb-6">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Badge variant={statusVariant} className="capitalize">
@@ -216,7 +219,7 @@ const CvDetailPage = () => {
         </div>
       </div>
 
-      <Card data-testid="job-card">
+      <Card data-testid="job-card" className="print:hidden">
         <CardHeader>
           <CardTitle>Lowongan dituju</CardTitle>
 
@@ -260,8 +263,8 @@ const CvDetailPage = () => {
       </Card>
 
       {hasResult && editorValue ? (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="cv-shell flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
             <p className="text-muted-foreground text-xs">
               Klik kolom mana pun untuk mengedit. Perubahan tersimpan otomatis ke server saat kamu klik Simpan.
             </p>

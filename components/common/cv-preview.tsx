@@ -83,7 +83,7 @@ const AddButton = ({
   className?: string;
   children: ReactNode;
 }) => (
-  <Button variant="cv-add" className={cn('cv-no-print', className)} onClick={onClick}>
+  <Button variant="cv-add" className={cn('print:hidden', className)} onClick={onClick}>
     {children}
   </Button>
 );
@@ -99,7 +99,7 @@ const RemoveButton = ({
   className?: string;
   iconClassName?: string;
 }) => (
-  <Button variant="cv-remove" className={cn('cv-no-print', className)} aria-label={label} onClick={onClick}>
+  <Button variant="cv-remove" className={cn('print:hidden', className)} aria-label={label} onClick={onClick}>
     <X className={iconClassName} aria-hidden="true" />
   </Button>
 );
@@ -195,8 +195,8 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   return (
-    <div data-testid="cv-preview" className="cv-preview mx-auto w-full max-w-full min-w-0 p-4">
-      <div className="space-y-4 md:p-6">
+    <div data-testid="cv-preview" className="cv-preview">
+      <div className="space-y-4">
         <section>
           <input
             aria-label="Nama lengkap"

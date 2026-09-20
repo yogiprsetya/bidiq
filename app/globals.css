@@ -188,26 +188,41 @@
   }
 }
 
+.cv-preview {
+  @apply px-4 pt-8;
+}
+
 .cv-preview textarea {
   field-sizing: content;
 }
 
 @media print {
-  body * {
+  /* body * {
     visibility: hidden;
+  } */
+
+  @page {
+    size: Letter;
+    margin: 0.45in;
   }
 
-  .cv-preview,
-  .cv-preview * {
+  body iframe {
+    display: none !important;
     visibility: visible;
+    width: 0;
+    height: 0;
   }
 
   .cv-preview {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
     position: absolute;
     inset: 0 auto auto 0;
     width: 100%;
     max-width: none;
-    box-shadow: none;
+    box-shadow: none !important;
   }
 
   .cv-preview textarea,
@@ -222,12 +237,8 @@
     outline: none;
   }
 
-  .cv-preview .cv-no-print {
-    display: none;
-  }
-
-  @page {
-    size: A4;
-    margin: 0;
+  .cv-shell {
+    background: #fff !important;
+    padding: 0 !important;
   }
 }
