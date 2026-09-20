@@ -26,7 +26,7 @@ describe('profileExperienceSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('accepts missing location', () => {
+  it('rejects missing location', () => {
     const result = profileExperienceSchema.safeParse({
       company: 'Acme',
       title: 'Engineer',
@@ -34,7 +34,7 @@ describe('profileExperienceSchema', () => {
       bullets: [],
     });
 
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
   });
 
   it('accepts optional end', () => {
@@ -75,14 +75,14 @@ describe('profileEducationSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('accepts missing location', () => {
+  it('rejects missing location', () => {
     const result = profileEducationSchema.safeParse({
       school: 'UI',
       degree: 'S1',
       start: '2018',
     });
 
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
   });
 });
 

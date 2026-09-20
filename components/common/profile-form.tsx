@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Plus, Trash2 } from 'lucide-react';
 import { useProfile, upsertProfile } from '~/hooks/use-profile';
-import { type ProfileInput } from '~/schema';
+import { profileSchema, zodFieldErrors, type ProfileInput } from '~/schema';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Input } from '~/components/ui/input';
@@ -162,7 +162,15 @@ export const ProfileForm = () => {
     setFieldErrors({});
     setSaved(false);
 
-    const result = await upsertProfile(toProfileInput(values) as ProfileInput);
+    const parsed = profileSchema.safeParse(toProfileInput(values));
+
+    if (!parsed.success) {
+      setServerError('Periksa kembali isian form.');
+      setFieldErrors(zodFieldErrors(parsed.error));
+      return;
+    }
+
+    const result = await upsertProfile(parsed.data);
 
     if (!result.success) {
       setServerError(result.error);
