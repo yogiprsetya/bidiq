@@ -12,12 +12,21 @@ const PROFILE = {
     {
       company: 'Telkom',
       title: 'Senior Frontend Engineer',
+      location: 'Jakarta',
       start: '2020',
       end: '2022',
       bullets: ['Led design system'],
     },
   ],
-  education: [{ school: 'Esa Unggul University', degree: 'Informatics', start: '2016', end: '2021' }],
+  education: [
+    {
+      school: 'Esa Unggul University',
+      degree: 'Informatics',
+      location: 'Jakarta Barat',
+      start: '2016',
+      end: '2021',
+    },
+  ],
   skills: ['React', 'TypeScript'],
   contact: { email: 'yogi@test.com', phone: '+62 812 3456 7890' },
   updatedAt: new Date('2024-01-01T00:00:00Z'),
@@ -59,10 +68,10 @@ describe('buildGenerateCvPrompt', () => {
     const prompt = buildGenerateCvPrompt({ profile: PROFILE, cv: CV, schemaHint: '{}' });
 
     expect(prompt).toContain('Pengalaman:');
-    expect(prompt).toContain('- Senior Frontend Engineer @ Telkom (2020 - 2022)');
+    expect(prompt).toContain('- Senior Frontend Engineer @ Telkom · Jakarta (2020 - 2022)');
     expect(prompt).toContain('    - Led design system');
     expect(prompt).toContain('Pendidikan:');
-    expect(prompt).toContain('- Informatics @ Esa Unggul University (2016 - 2021)');
+    expect(prompt).toContain('- Informatics @ Esa Unggul University · Jakarta Barat (2016 - 2021)');
     expect(prompt).toContain('Skills: React, TypeScript');
     expect(prompt).not.toContain('"company"');
   });

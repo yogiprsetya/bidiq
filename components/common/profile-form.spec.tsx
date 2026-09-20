@@ -111,7 +111,7 @@ describe('ProfileForm', () => {
     const company = await screen.findByLabelText(/perusahaan/i);
     await userEvent.click(container.querySelector('button[type="submit"]') as Element);
 
-    await waitFor(() => expect(screen.getByText(/company is required/i)).toBeDefined());
+    await waitFor(() => expect(screen.getByText(/perusahaan wajib diisi/i)).toBeDefined());
     expect(company).toBeDefined();
   });
 

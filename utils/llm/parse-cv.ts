@@ -665,10 +665,14 @@ type ChatCompletionResponse = {
 
 const buildPrompt = (cvText: string): string =>
   [
-    'Ekstrak CV berikut menjadi JSON profil.',
-    'Kembalikan HANYA JSON valid tanpa markdown, tanpa penjelasan.',
-    'Skema: { fullName?, headline?, summary?, experience: [{ company, title, start, end?, bullets: string[] }], education: [{ school, degree, start, end? }], skills: string[], contact: { email?, phone?, location?, links?: string[] } }.',
-    'Aturan: Jangan kembalikan null. Jika field tidak ada, gunakan string kosong "". Untuk contact.links, hanya kembalikan URL valid (https://...), jika tidak ada URL valid kembalikan [].',
+    'Extract the following CV into a structured JSON profile.',
+    'Return ONLY valid JSON — no markdown, no explanation.',
+    'Schema: { fullName?, headline?, summary?, experience: [{ company, title, start, end?, location?, bullets: string[] }], education: [{ school, degree, start, end?, location? }], skills: string[], contact: { email?, phone?, location?, links?: string[] } }.',
+    'Rules:',
+    '- Never return null. Use empty string "" for missing required fields.',
+    '- location in experience and education is optional — include only if present in the CV.',
+    '- For contact.links, extract LinkedIn (linkedin.com) and GitHub (github.com) URLs from the CV header or profile section. Only return valid URLs with https:// protocol; return [] if none found.',
+    '- Maximum 2 URLs in contact.links, prioritise LinkedIn then GitHub.',
     '',
     'CV:',
     cvText,
@@ -749,7 +753,8 @@ const sanitizeProfileJson = (json: unknown): unknown => {
           } catch {
             return false;
           }
-        });
+        })
+        .slice(0, 2);
     } else {
       contact.links = [];
     }
@@ -762,20 +767,25 @@ const sanitizeProfileJson = (json: unknown): unknown => {
 
         const exp = { ...(item as Record<string, unknown>) };
 
-        for (const k of ['company', 'title', 'start', 'end'] as const) {
+        for (const k of ['company', 'title', 'start', 'end', 'location'] as const) {
           const v = exp[k];
 
           if (v == null) {
-            if (k === 'end') delete exp[k];
-            else exp[k] = '';
+            delete exp[k];
           } else if (typeof v !== 'string') {
-            exp[k] = String(v).trim();
-          } else {
-            exp[k] = v.trim();
-          }
+            const trimmed = String(v).trim();
 
-          if (exp[k] === '' && k === 'end') delete exp[k];
+            if (trimmed) exp[k] = trimmed;
+            else delete exp[k];
+          } else {
+            const trimmed = v.trim();
+
+            if (trimmed) exp[k] = trimmed;
+            else delete exp[k];
+          }
         }
+
+        if (!exp.company || !exp.title || !exp.start) return null;
 
         if (!Array.isArray(exp.bullets)) exp.bullets = [];
         else
@@ -785,16 +795,7 @@ const sanitizeProfileJson = (json: unknown): unknown => {
 
         return exp;
       })
-      .filter(
-        (item) =>
-          item != null &&
-          typeof (item as Record<string, unknown>).company === 'string' &&
-          ((item as Record<string, unknown>).company as string).trim() !== '' &&
-          typeof (item as Record<string, unknown>).title === 'string' &&
-          ((item as Record<string, unknown>).title as string).trim() !== '' &&
-          typeof (item as Record<string, unknown>).start === 'string' &&
-          ((item as Record<string, unknown>).start as string).trim() !== ''
-      );
+      .filter((item) => item != null);
   }
 
   if (Array.isArray(obj.education)) {
@@ -804,33 +805,29 @@ const sanitizeProfileJson = (json: unknown): unknown => {
 
         const edu = { ...(item as Record<string, unknown>) };
 
-        for (const k of ['school', 'degree', 'start', 'end'] as const) {
+        for (const k of ['school', 'degree', 'start', 'end', 'location'] as const) {
           const v = edu[k];
 
           if (v == null) {
-            if (k === 'end') delete edu[k];
-            else edu[k] = '';
+            delete edu[k];
           } else if (typeof v !== 'string') {
-            edu[k] = String(v).trim();
-          } else {
-            edu[k] = v.trim();
-          }
+            const trimmed = String(v).trim();
 
-          if (edu[k] === '' && k === 'end') delete edu[k];
+            if (trimmed) edu[k] = trimmed;
+            else delete edu[k];
+          } else {
+            const trimmed = v.trim();
+
+            if (trimmed) edu[k] = trimmed;
+            else delete edu[k];
+          }
         }
+
+        if (!edu.school || !edu.degree || !edu.start) return null;
 
         return edu;
       })
-      .filter(
-        (item) =>
-          item != null &&
-          typeof (item as Record<string, unknown>).school === 'string' &&
-          ((item as Record<string, unknown>).school as string).trim() !== '' &&
-          typeof (item as Record<string, unknown>).degree === 'string' &&
-          ((item as Record<string, unknown>).degree as string).trim() !== '' &&
-          typeof (item as Record<string, unknown>).start === 'string' &&
-          ((item as Record<string, unknown>).start as string).trim() !== ''
-      );
+      .filter((item) => item != null);
   }
 
   return obj;
@@ -873,7 +870,7 @@ export const parseCvText = async (cvText: string): Promise<ProfileParsed> => {
         temperature: 0,
         response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: 'Kamu ekstraktor CV ke JSON. Balas hanya JSON valid.' },
+          { role: 'system', content: 'You are a CV-to-JSON extractor. Reply with valid JSON only.' },
           { role: 'user', content: buildPrompt(cvText) },
         ],
       },

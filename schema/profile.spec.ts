@@ -6,6 +6,7 @@ describe('profileExperienceSchema', () => {
     const result = profileExperienceSchema.safeParse({
       company: 'Acme',
       title: 'Engineer',
+      location: 'Jakarta',
       start: '2022-01',
       bullets: ['Built X'],
     });
@@ -16,6 +17,18 @@ describe('profileExperienceSchema', () => {
   it('rejects missing company', () => {
     const result = profileExperienceSchema.safeParse({
       company: '',
+      title: 'Engineer',
+      location: 'Jakarta',
+      start: '2022-01',
+      bullets: [],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects missing location', () => {
+    const result = profileExperienceSchema.safeParse({
+      company: 'Acme',
       title: 'Engineer',
       start: '2022-01',
       bullets: [],
@@ -28,6 +41,7 @@ describe('profileExperienceSchema', () => {
     const result = profileExperienceSchema.safeParse({
       company: 'Acme',
       title: 'Engineer',
+      location: 'Jakarta',
       start: '2022-01',
       end: '2023-01',
       bullets: [],
@@ -43,6 +57,7 @@ describe('profileEducationSchema', () => {
     const result = profileEducationSchema.safeParse({
       school: 'UI',
       degree: 'S1',
+      location: 'Jakarta',
       start: '2018',
     });
 
@@ -52,6 +67,17 @@ describe('profileEducationSchema', () => {
   it('rejects missing school', () => {
     const result = profileEducationSchema.safeParse({
       school: '',
+      degree: 'S1',
+      location: 'Jakarta',
+      start: '2018',
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects missing location', () => {
+    const result = profileEducationSchema.safeParse({
+      school: 'UI',
       degree: 'S1',
       start: '2018',
     });
@@ -84,6 +110,14 @@ describe('profileContactSchema', () => {
     expect(result.success).toBe(false);
   });
 
+  it('rejects more than 2 links', () => {
+    const result = profileContactSchema.safeParse({
+      links: ['https://a.com', 'https://b.com', 'https://c.com'],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it('defaults to empty object', () => {
     const result = profileContactSchema.safeParse(undefined);
 
@@ -110,8 +144,8 @@ describe('profileSchema', () => {
       fullName: 'Budi',
       headline: 'Engineer',
       summary: 'Summary text',
-      experience: [{ company: 'Acme', title: 'Eng', start: '2020', bullets: ['Did X'] }],
-      education: [{ school: 'UI', degree: 'S1', start: '2016', end: '2020' }],
+      experience: [{ company: 'Acme', title: 'Eng', location: 'Jakarta', start: '2020', bullets: ['Did X'] }],
+      education: [{ school: 'UI', degree: 'S1', location: 'Depok', start: '2016', end: '2020' }],
       skills: ['TS', 'React'],
       contact: { email: 'budi@example.com' },
     });

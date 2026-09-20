@@ -83,7 +83,7 @@ const AddButton = ({
   className?: string;
   children: ReactNode;
 }) => (
-  <Button variant="cv-add" className={cn('cv-no-print', className)} onClick={onClick}>
+  <Button variant="cv-add" className={cn('print:hidden', className)} onClick={onClick}>
     {children}
   </Button>
 );
@@ -99,7 +99,7 @@ const RemoveButton = ({
   className?: string;
   iconClassName?: string;
 }) => (
-  <Button variant="cv-remove" className={cn('cv-no-print', className)} aria-label={label} onClick={onClick}>
+  <Button variant="cv-remove" className={cn('print:hidden', className)} aria-label={label} onClick={onClick}>
     <X className={iconClassName} aria-hidden="true" />
   </Button>
 );
@@ -126,7 +126,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   const addExperience = () => {
     onChange({
       ...value,
-      experience: [...value.experience, { company: '', title: '', start: '', bullets: [] }],
+      experience: [...value.experience, { company: '', title: '', location: '', start: '', bullets: [] }],
     });
   };
 
@@ -175,7 +175,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   const addEducation = () => {
-    updateProfile({ education: [...prof.education, { school: '', degree: '', start: '' }] });
+    updateProfile({ education: [...prof.education, { school: '', degree: '', location: '', start: '' }] });
   };
 
   const removeEducation = (index: number) => {
@@ -195,8 +195,8 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   return (
-    <div data-testid="cv-preview" className="cv-preview mx-auto w-full max-w-full min-w-0">
-      <div className="space-y-4 md:p-6">
+    <div data-testid="cv-preview" className="cv-preview">
+      <div className="space-y-4">
         <section>
           <input
             aria-label="Nama lengkap"
@@ -211,7 +211,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
             aria-label="Judul profesional"
             data-cv-field="headline"
             placeholder="Your professional title"
-            value={prof.headline ?? ''}
+            value={value.headline ?? prof.headline ?? ''}
             onChange={(event) => updateProfile({ headline: event.target.value })}
             className={cn(fieldClass, 'text-muted-foreground text-sm')}
           />
@@ -276,10 +276,12 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
               </span>
             ))}
 
-            <AddButton onClick={addLink} className="min-h-6 px-2 py-0.5">
-              <Plus className="size-3" aria-hidden="true" />
-              Link
-            </AddButton>
+            {(prof.contact.links ?? []).length < 2 && (
+              <AddButton onClick={addLink} className="min-h-6 px-2 py-0.5">
+                <Plus className="size-3" aria-hidden="true" />
+                Link
+              </AddButton>
+            )}
           </div>
         </section>
 
@@ -343,7 +345,8 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                         aria-label={`Lokasi perusahaan ${index + 1}`}
                         data-cv-field={`exp-location-${index}`}
                         placeholder="City, State"
-                        defaultValue=""
+                        value={exp.location}
+                        onChange={(event) => updateExperience(index, { ...exp, location: event.target.value })}
                         className={cn(fieldClass, 'text-muted-foreground text-right text-xs')}
                       />
                     </div>
@@ -442,7 +445,8 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                       aria-label={`Lokasi sekolah ${index + 1}`}
                       data-cv-field={`edu-location-${index}`}
                       placeholder="City, State"
-                      defaultValue=""
+                      value={edu.location ?? ''}
+                      onChange={(event) => updateEducation(index, { ...edu, location: event.target.value })}
                       className={cn(fieldClass, 'text-muted-foreground text-right text-xs')}
                     />
                   </div>

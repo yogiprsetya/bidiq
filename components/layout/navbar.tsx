@@ -37,7 +37,7 @@ export const Navbar = () => {
   const creditLabel = isLoading ? 'Memuat credit…' : `Sisa credit: ${balance} credit`;
 
   return (
-    <header className="bg-background shadow-raised sticky top-0 z-30 border-b">
+    <header className="bg-background shadow-raised sticky top-0 z-30 border-b print:hidden">
       <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-2 md:h-20 md:px-4">
         <Logo href="/dashboard" />
 

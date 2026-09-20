@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Plus, Trash2 } from 'lucide-react';
 import { useProfile, upsertProfile } from '~/hooks/use-profile';
 import { profileSchema, zodFieldErrors, type ProfileInput } from '~/schema';
@@ -11,16 +13,41 @@ import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import { Skeleton } from '~/components/ui/skeleton';
 import { Textarea } from '~/components/ui/textarea';
+import { toast } from '../ui/toast';
 
-type ProfileFormValues = {
-  fullName: string;
-  headline: string;
-  summary: string;
-  experience: { company: string; title: string; start: string; end: string; bullets: string }[];
-  education: { school: string; degree: string; start: string; end: string }[];
-  skills: string;
-  contact: { email: string; phone: string; location: string; links: string };
-};
+const profileFormSchema = z.object({
+  fullName: z.string(),
+  headline: z.string(),
+  summary: z.string(),
+  experience: z.array(
+    z.object({
+      company: z.string().min(1, 'Perusahaan wajib diisi'),
+      title: z.string().min(1, 'Jabatan wajib diisi'),
+      location: z.string().min(1, 'Lokasi wajib diisi'),
+      start: z.string().min(1, 'Tanggal mulai wajib diisi'),
+      end: z.string(),
+      bullets: z.string(),
+    })
+  ),
+  education: z.array(
+    z.object({
+      school: z.string().min(1, 'Institusi wajib diisi'),
+      degree: z.string().min(1, 'Gelar wajib diisi'),
+      location: z.string().min(1, 'Lokasi wajib diisi'),
+      start: z.string().min(1, 'Tanggal mulai wajib diisi'),
+      end: z.string(),
+    })
+  ),
+  skills: z.string(),
+  contact: z.object({
+    email: z.string(),
+    phone: z.string(),
+    location: z.string(),
+    links: z.string(),
+  }),
+});
+
+type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 const emptyProfile: ProfileFormValues = {
   fullName: '',
@@ -56,6 +83,7 @@ const toFormValues = (profile: unknown): ProfileFormValues => {
       ? (p.experience as Record<string, unknown>[]).map((e) => ({
           company: asString(e.company),
           title: asString(e.title),
+          location: asString(e.location),
           start: asString(e.start),
           end: asString(e.end),
           bullets: joinList(e.bullets, '\n'),
@@ -65,6 +93,7 @@ const toFormValues = (profile: unknown): ProfileFormValues => {
       ? (p.education as Record<string, unknown>[]).map((e) => ({
           school: asString(e.school),
           degree: asString(e.degree),
+          location: asString(e.location),
           start: asString(e.start),
           end: asString(e.end),
         }))
@@ -86,6 +115,7 @@ const toProfileInput = (values: ProfileFormValues): ProfileInput => ({
   experience: values.experience.map((e) => ({
     company: e.company,
     title: e.title,
+    location: e.location,
     start: e.start,
     end: e.end || undefined,
     bullets: splitList(e.bullets, '\n'),
@@ -93,6 +123,7 @@ const toProfileInput = (values: ProfileFormValues): ProfileInput => ({
   education: values.education.map((e) => ({
     school: e.school,
     degree: e.degree,
+    location: e.location,
     start: e.start,
     end: e.end || undefined,
   })),
@@ -115,6 +146,7 @@ export const ProfileForm = () => {
   const [saved, setSaved] = useState(false);
 
   const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileFormSchema),
     defaultValues: emptyProfile,
   });
 
@@ -133,8 +165,8 @@ export const ProfileForm = () => {
     const parsed = profileSchema.safeParse(toProfileInput(values));
 
     if (!parsed.success) {
-      setFieldErrors(zodFieldErrors(parsed.error));
       setServerError('Periksa kembali isian form.');
+      setFieldErrors(zodFieldErrors(parsed.error));
       return;
     }
 
@@ -146,6 +178,7 @@ export const ProfileForm = () => {
       return;
     }
 
+    toast.add({ description: 'Berhasil disimpan', type: 'success' });
     setSaved(true);
   };
 
@@ -260,6 +293,12 @@ export const ProfileForm = () => {
                 </div>
 
                 <div>
+                  <Label htmlFor={`experience.${index}.location`}>Lokasi</Label>
+                  <Input id={`experience.${index}.location`} {...form.register(`experience.${index}.location`)} />
+                  <FieldError message={form.formState.errors.experience?.[index]?.location?.message} />
+                </div>
+
+                <div>
                   <Label htmlFor={`experience.${index}.start`}>Mulai</Label>
                   <Input
                     id={`experience.${index}.start`}
@@ -306,7 +345,9 @@ export const ProfileForm = () => {
           <Button
             type="button"
             variant="outline"
-            onClick={() => experienceArray.append({ company: '', title: '', start: '', end: '', bullets: '' })}
+            onClick={() =>
+              experienceArray.append({ company: '', title: '', location: '', start: '', end: '', bullets: '' })
+            }
           >
             <Plus data-icon="inline-start" />
             Tambah Pengalaman
@@ -334,6 +375,12 @@ export const ProfileForm = () => {
                   <Label htmlFor={`education.${index}.degree`}>Gelar</Label>
                   <Input id={`education.${index}.degree`} {...form.register(`education.${index}.degree`)} />
                   <FieldError message={form.formState.errors.education?.[index]?.degree?.message} />
+                </div>
+
+                <div>
+                  <Label htmlFor={`education.${index}.location`}>Lokasi</Label>
+                  <Input id={`education.${index}.location`} {...form.register(`education.${index}.location`)} />
+                  <FieldError message={form.formState.errors.education?.[index]?.location?.message} />
                 </div>
 
                 <div>
@@ -373,7 +420,7 @@ export const ProfileForm = () => {
           <Button
             type="button"
             variant="outline"
-            onClick={() => educationArray.append({ school: '', degree: '', start: '', end: '' })}
+            onClick={() => educationArray.append({ school: '', degree: '', location: '', start: '', end: '' })}
           >
             <Plus data-icon="inline-start" />
             Tambah Pendidikan

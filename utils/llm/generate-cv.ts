@@ -1,27 +1,9 @@
-import { z } from 'zod';
-
 import { getErrorMessage, httpClient } from '~/config/http-client';
 import type { Cv, Profile } from '~/db/schema';
+import { cvGeneratedContentSchema, type CvGeneratedContentParsed } from '~/schema/cv';
 import { buildGenerateCvPrompt } from './generate-cv-prompt';
 
-const cvGeneratedContentSchema = z.object({
-  summary: z.string().min(1).max(5000),
-  experience: z
-    .array(
-      z.object({
-        company: z.string().min(1).max(255),
-        title: z.string().min(1).max(255),
-        start: z.string().min(1).max(32),
-        end: z.string().max(32).optional(),
-        bullets: z.array(z.string().min(1).max(500)).max(20).default([]),
-      })
-    )
-    .max(20)
-    .default([]),
-  skills: z.array(z.string().min(1).max(64)).max(50).default([]),
-});
-
-export type CvGeneratedContent = z.infer<typeof cvGeneratedContentSchema>;
+export type CvGeneratedContent = CvGeneratedContentParsed;
 
 type ChatCompletionResponse = {
   choices?: { message?: { content?: string } }[];
@@ -42,11 +24,13 @@ const getLlmConfig = (): { apiKey: string; baseUrl: string; model: string } => {
 
 const schemaLlmResponse = `
 {
+  "headline": "string, max 32 characters, a short professional headline for this specific role (always generate a new one tailored to the job, never copy from profile)",
   "summary": "string, max 55 words",
   "experience": [
     {
       "company": "string",
       "title": "string",
+      "location": "string, required, city or country where the role was based",
       "start": "string, e.g. 2020",
       "end": "string, optional, e.g. 2022",
       "bullets": ["string, max 500 characters", "..."]
@@ -80,6 +64,7 @@ const sanitizeExperienceItem = (item: unknown): Record<string, unknown> | null =
 
   exp.company = toTrimmed(exp.company);
   exp.title = toTrimmed(exp.title);
+  exp.location = toTrimmed(exp.location);
   exp.start = toTrimmed(exp.start);
 
   const end = toTrimmed(exp.end);
@@ -89,7 +74,7 @@ const sanitizeExperienceItem = (item: unknown): Record<string, unknown> | null =
 
   exp.bullets = cleanStrings(exp.bullets);
 
-  if (!exp.company || !exp.title || !exp.start) return null;
+  if (!exp.company || !exp.title || !exp.location || !exp.start) return null;
 
   return exp;
 };
@@ -114,6 +99,7 @@ const sanitizeGeneratedJson = (json: unknown): unknown => {
 
   const obj = unwrapped as Record<string, unknown>;
 
+  obj.headline = toTrimmed(obj.headline) || undefined;
   obj.summary = toTrimmed(obj.summary);
 
   obj.experience = Array.isArray(obj.experience)
