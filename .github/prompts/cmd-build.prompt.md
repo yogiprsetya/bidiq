@@ -8,7 +8,7 @@ Conditional: anti-slop (frontend) | api-and-interface-design (backend) | swr (AP
 On any step failure: switch to debugging-and-error-recovery, then resume.
 On full success: run code-simplification before finishing.
 
-Source: .docs/plan.md (start from line 273), .docs/todo.md (start from line 293)
+Source: .docs/plan.md, .docs/todo.md.
 
 Workflow — Implement the next pending task, then stop (careful, one slice at a time).
 

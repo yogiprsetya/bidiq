@@ -175,7 +175,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   const addEducation = () => {
-    updateProfile({ education: [...prof.education, { school: '', degree: '', start: '' }] });
+    updateProfile({ education: [...prof.education, { school: '', degree: '', location: '', start: '' }] });
   };
 
   const removeEducation = (index: number) => {
@@ -195,7 +195,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
   };
 
   return (
-    <div data-testid="cv-preview" className="cv-preview mx-auto w-full max-w-full min-w-0">
+    <div data-testid="cv-preview" className="cv-preview mx-auto w-full max-w-full min-w-0 p-4">
       <div className="space-y-4 md:p-6">
         <section>
           <input
@@ -443,7 +443,8 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                       aria-label={`Lokasi sekolah ${index + 1}`}
                       data-cv-field={`edu-location-${index}`}
                       placeholder="City, State"
-                      defaultValue=""
+                      value={edu.location ?? ''}
+                      onChange={(event) => updateEducation(index, { ...edu, location: event.target.value })}
                       className={cn(fieldClass, 'text-muted-foreground text-right text-xs')}
                     />
                   </div>

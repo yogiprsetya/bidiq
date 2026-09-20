@@ -12,6 +12,7 @@ export const profileExperienceSchema = z.object({
 export const profileEducationSchema = z.object({
   school: z.string().min(1, 'School is required').max(255),
   degree: z.string().min(1, 'Degree is required').max(255),
+  location: z.string().min(1, 'Location is required').max(255),
   start: z.string().min(1, 'Start is required').max(32),
   end: z.string().max(32).optional(),
 });

@@ -25,7 +25,7 @@ const formatEducation = (education: ProfileEducation[]): string =>
     .map((item) => {
       const period = item.end ? `${item.start} - ${item.end}` : item.start;
 
-      return `- ${item.degree} @ ${item.school} (${period})`;
+      return `- ${item.degree} @ ${item.school} · ${item.location} (${period})`;
     })
     .join('\n');
 

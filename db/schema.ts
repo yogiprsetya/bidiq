@@ -164,6 +164,7 @@ export type ProfileExperience = {
 export type ProfileEducation = {
   school: string;
   degree: string;
+  location: string;
   start: string;
   end?: string;
 };

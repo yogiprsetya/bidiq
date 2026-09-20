@@ -33,6 +33,7 @@ const profileFormSchema = z.object({
     z.object({
       school: z.string().min(1, 'Institusi wajib diisi'),
       degree: z.string().min(1, 'Gelar wajib diisi'),
+      location: z.string().min(1, 'Lokasi wajib diisi'),
       start: z.string().min(1, 'Tanggal mulai wajib diisi'),
       end: z.string(),
     })
@@ -92,6 +93,7 @@ const toFormValues = (profile: unknown): ProfileFormValues => {
       ? (p.education as Record<string, unknown>[]).map((e) => ({
           school: asString(e.school),
           degree: asString(e.degree),
+          location: asString(e.location),
           start: asString(e.start),
           end: asString(e.end),
         }))
@@ -121,6 +123,7 @@ const toProfileInput = (values: ProfileFormValues): ProfileInput => ({
   education: values.education.map((e) => ({
     school: e.school,
     degree: e.degree,
+    location: e.location,
     start: e.start,
     end: e.end || undefined,
   })),
@@ -367,6 +370,12 @@ export const ProfileForm = () => {
                 </div>
 
                 <div>
+                  <Label htmlFor={`education.${index}.location`}>Lokasi</Label>
+                  <Input id={`education.${index}.location`} {...form.register(`education.${index}.location`)} />
+                  <FieldError message={form.formState.errors.education?.[index]?.location?.message} />
+                </div>
+
+                <div>
                   <Label htmlFor={`education.${index}.start`}>Mulai</Label>
                   <Input
                     id={`education.${index}.start`}
@@ -403,7 +412,7 @@ export const ProfileForm = () => {
           <Button
             type="button"
             variant="outline"
-            onClick={() => educationArray.append({ school: '', degree: '', start: '', end: '' })}
+            onClick={() => educationArray.append({ school: '', degree: '', location: '', start: '', end: '' })}
           >
             <Plus data-icon="inline-start" />
             Tambah Pendidikan

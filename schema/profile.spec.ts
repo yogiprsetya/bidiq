@@ -58,6 +58,7 @@ describe('profileEducationSchema', () => {
     const result = profileEducationSchema.safeParse({
       school: 'UI',
       degree: 'S1',
+      location: 'Jakarta',
       start: '2018',
     });
 
@@ -68,6 +69,18 @@ describe('profileEducationSchema', () => {
     const result = profileEducationSchema.safeParse({
       school: '',
       degree: 'S1',
+      location: 'Jakarta',
+      start: '2018',
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects missing location', () => {
+    const result = profileEducationSchema.safeParse({
+      school: 'UI',
+      degree: 'S1',
+      location: '',
       start: '2018',
     });
 
@@ -126,7 +139,7 @@ describe('profileSchema', () => {
       headline: 'Engineer',
       summary: 'Summary text',
       experience: [{ company: 'Acme', title: 'Eng', location: 'Jakarta', start: '2020', bullets: ['Did X'] }],
-      education: [{ school: 'UI', degree: 'S1', start: '2016', end: '2020' }],
+      education: [{ school: 'UI', degree: 'S1', location: 'Depok', start: '2016', end: '2020' }],
       skills: ['TS', 'React'],
       contact: { email: 'budi@example.com' },
     });
