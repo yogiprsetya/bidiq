@@ -1,7 +1,7 @@
 'use client';
 
 import useSWR from 'swr';
-import { httpClient, swrFetcher, toActionFailure, type FieldErrors } from '~/config/http-client';
+import { httpClient, swrFetcher, toActionFailure, type ActionResult } from '~/config/http-client';
 import type { Profile } from '~/db/schema';
 import type { ProfileInput } from '~/schema';
 
@@ -11,8 +11,7 @@ export const useProfile = () => {
   return { profile: data?.profile ?? null, error, isLoading, mutate };
 };
 
-export type UpsertProfileResult =
-  { success: true; profile: Profile } | { success: false; error: string; fieldErrors?: FieldErrors };
+export type UpsertProfileResult = ActionResult<{ profile: Profile }>;
 
 export const upsertProfile = async (input: ProfileInput): Promise<UpsertProfileResult> => {
   try {

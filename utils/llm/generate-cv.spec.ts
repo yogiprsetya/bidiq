@@ -180,13 +180,17 @@ describe('generateCvContent', () => {
     const userPrompt = body.messages.find((m) => m.role === 'user')?.content ?? '';
 
     expect(userPrompt).toContain('Act as a senior hiring manager and professional resume writer');
-    expect(userPrompt).toContain('STEP 1 — Analyze the Job');
-    expect(userPrompt).toContain('STEP 5 — Output');
+    expect(userPrompt).toContain('STEP 1: Analyze the Job');
+    expect(userPrompt).toContain('STEP 3: Write the Resume');
     expect(userPrompt).toContain('JOB TITLE: Frontend Engineer at Acme');
     expect(userPrompt).toContain('JOB DESCRIPTION: React, TypeScript, design systems');
     expect(userPrompt).toContain('Nama: Yogi Prasetya');
-    expect(userPrompt.replace(/\s+/g, ' ')).toContain(
-      'Skema: { summary: string (MAX 55 words), experience: [{ company, title, start, end?, bullets: string[] (max 3 point 500 character per point) }], education: {campus: string, city: string, jurusan: string, date: string }, skills: string[] (entry-level: 5 to 8, mid-career: 8 to 12, senior/leadership: 10 to 15 of most relevant skills) }'
-    );
+    expect(userPrompt).toContain('WRITING RULES');
+    expect(userPrompt).toContain('must read like a human wrote it, not an AI');
+    expect(userPrompt).toContain('OUTPUT: Return ONLY valid JSON that matches the schema below exactly');
+    expect(userPrompt).toContain('Schema:');
+    expect(userPrompt).toContain('"experience"');
+    expect(userPrompt).not.toContain('STEP 4');
+    expect(userPrompt).not.toContain('STEP 5');
   });
 });

@@ -41,13 +41,19 @@ const getLlmConfig = (): { apiKey: string; baseUrl: string; model: string } => {
 };
 
 const schemaLlmResponse = `
-  {
-    summary: string (MAX 55 words),
-    experience: [{ company, title, start, end?, bullets: string[] (max 3 point 500 character per point) }],
-    education: {campus: string, city: string, jurusan: string, date: string },
-    skills: string[] (entry-level: 5 to 8, mid-career: 8 to 12, senior/leadership: 10 to 15 of most relevant skills)
-  }
-`;
+{
+  "summary": "string, max 55 words",
+  "experience": [
+    {
+      "company": "string",
+      "title": "string",
+      "start": "string, e.g. 2020",
+      "end": "string, optional, e.g. 2022",
+      "bullets": ["string, max 500 characters", "..."]
+    }
+  ],
+  "skills": ["string", "..."]
+}`;
 
 const toTrimmed = (value: unknown): string => String(value ?? '').trim();
 

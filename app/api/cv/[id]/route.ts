@@ -9,6 +9,7 @@ import {
   unauthorizedResponse,
   validationErrorResponse,
 } from '~/utils/api-response';
+import { parseJsonBody } from '~/utils/parse-json-body';
 import { getSessionUserId } from '~/utils/server-auth';
 
 type RouteContext = {
@@ -43,15 +44,11 @@ export const PATCH = async (request: Request, context: RouteContext) => {
 
   if (!id) return badRequestResponse('Invalid CV id');
 
-  let body: unknown;
+  const parsedBody = await parseJsonBody(request);
 
-  try {
-    body = await request.json();
-  } catch {
-    return badRequestResponse('Invalid JSON body');
-  }
+  if ('error' in parsedBody) return parsedBody.error;
 
-  const parsed = cvPatchSchema.safeParse(body ?? {});
+  const parsed = cvPatchSchema.safeParse(parsedBody.body);
 
   if (!parsed.success) return validationErrorResponse('Invalid CV data', zodFieldErrors(parsed.error));
 

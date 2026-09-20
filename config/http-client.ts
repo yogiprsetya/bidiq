@@ -66,6 +66,9 @@ export type ActionFailure = {
   fieldErrors?: FieldErrors;
 };
 
+/** Discriminated result of a caller-driven action: either the payload or an `ActionFailure`. */
+export type ActionResult<T> = ({ success: true } & T) | ActionFailure;
+
 export const toActionFailure = (error: unknown, fallback = 'Request failed'): ActionFailure => {
   const fieldErrors = getFieldErrors(error);
 

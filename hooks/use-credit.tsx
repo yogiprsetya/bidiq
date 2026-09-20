@@ -7,8 +7,8 @@ import {
   swrEnvelopeFetcher,
   swrFetcher,
   toActionFailure,
+  type ActionResult,
   type ApiEnvelope,
-  type FieldErrors,
 } from '~/config/http-client';
 import { buildCollectionKey, readPageMeta, type CollectionFilter } from '~/utils/collection-page';
 import { TOPUP_PACKAGES, type TopupMethod, type TopupPackageId } from '~/utils/payment/schema';
@@ -113,8 +113,7 @@ export type CreateTopupInput = {
   method: TopupMethod;
 };
 
-export type CreateTopupResult =
-  { success: true; topup: unknown } | { success: false; error: string; fieldErrors?: FieldErrors };
+export type CreateTopupResult = ActionResult<{ topup: unknown }>;
 
 export const createTopup = async (input: CreateTopupInput): Promise<CreateTopupResult> => {
   try {

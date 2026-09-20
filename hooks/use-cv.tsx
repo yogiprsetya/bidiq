@@ -1,7 +1,7 @@
 'use client';
 
 import useSWR from 'swr';
-import { httpClient, swrFetcher, toActionFailure, type FieldErrors } from '~/config/http-client';
+import { httpClient, swrFetcher, toActionFailure, type ActionResult } from '~/config/http-client';
 import type { Cv } from '~/db/schema';
 import type { CvCreateInput, CvGeneratedContentParsed } from '~/schema';
 
@@ -12,8 +12,7 @@ export const useCv = (id: string) => {
   return { cv: data?.cv ?? null, error, isLoading: key ? isLoading : false, mutate };
 };
 
-export type CreateCvResult =
-  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: FieldErrors };
+export type CreateCvResult = ActionResult<{ cv: Cv }>;
 
 export const createCv = async (input: CvCreateInput): Promise<CreateCvResult> => {
   try {
@@ -25,8 +24,7 @@ export const createCv = async (input: CvCreateInput): Promise<CreateCvResult> =>
   }
 };
 
-export type GenerateCvResult =
-  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: FieldErrors };
+export type GenerateCvResult = ActionResult<{ cv: Cv }>;
 
 export const generateCv = async (id: string): Promise<GenerateCvResult> => {
   try {
@@ -38,8 +36,7 @@ export const generateCv = async (id: string): Promise<GenerateCvResult> => {
   }
 };
 
-export type SaveCvContentResult =
-  { success: true; cv: Cv } | { success: false; error: string; fieldErrors?: FieldErrors };
+export type SaveCvContentResult = ActionResult<{ cv: Cv }>;
 
 export const saveCvContent = async (
   id: string,

@@ -3,12 +3,12 @@ import { db } from '~/config/db';
 import { cvsTable } from '~/db/schema';
 import { buildPaginationMeta, cvCreateSchema, zodFieldErrors } from '~/schema';
 import {
-  badRequestResponse,
   paginatedCollectionResponse,
   resourceResponse,
   unauthorizedResponse,
   validationErrorResponse,
 } from '~/utils/api-response';
+import { parseJsonBody } from '~/utils/parse-json-body';
 import { parsePaginationQuery } from '~/utils/pagination';
 import { getSessionUserId } from '~/utils/server-auth';
 
@@ -43,15 +43,11 @@ export const POST = async (request: Request) => {
 
   if (!userId) return unauthorizedResponse();
 
-  let body: unknown;
+  const parsedBody = await parseJsonBody(request);
 
-  try {
-    body = await request.json();
-  } catch {
-    return badRequestResponse('Invalid JSON body');
-  }
+  if ('error' in parsedBody) return parsedBody.error;
 
-  const parsed = cvCreateSchema.safeParse(body ?? {});
+  const parsed = cvCreateSchema.safeParse(parsedBody.body);
 
   if (!parsed.success) return validationErrorResponse('Invalid CV data', zodFieldErrors(parsed.error));
 
