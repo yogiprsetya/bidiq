@@ -1,8 +1,16 @@
 import { z } from 'zod';
 
+// Methods a client may request from `POST /api/topup`. Deliberately narrower than
+// `topupStoredMethodEnum`: the gateway only speaks QRIS, so what a client may ask for and what
+// the `topups.method` column may store are two different vocabularies. Adding a value here
+// would make the public endpoint accept a method the gateway cannot create.
 export const topupMethodEnum = z.enum(['qris']);
 
 export const topupPackageEnum = z.enum(['freshgrad', 'junior', 'senior']);
+
+// What the `topups.method` column may store — a superset of the requestable methods. A bonus
+// grant has no payment channel, so it is recorded as 'manual'.
+export const topupStoredMethodEnum = z.enum(['qris', 'manual']);
 
 // Where a topup's credits came from: a paid gateway topup, or a granted bonus. Mirrors the
 // `topups.source` column and its `'topup'` default in `db/schema.ts`.
@@ -10,6 +18,12 @@ export const topupSourceEnum = z.enum(['topup', 'bonus']);
 
 /** Source for every topup created by the paid QRIS flow. */
 export const DEFAULT_TOPUP_SOURCE: TopupSource = 'topup';
+
+/** Source for a granted bonus, written by `grantBonus` (`utils/credit/grant-bonus.ts`). */
+export const BONUS_TOPUP_SOURCE: TopupSource = 'bonus';
+
+/** Method recorded for a bonus: granted by a human, not through the gateway. */
+export const BONUS_TOPUP_METHOD: TopupStoredMethod = 'manual';
 
 export const topupRequestSchema = z.object({
   packageId: topupPackageEnum,
@@ -113,6 +127,7 @@ export const isCompletedEvent = (eventType: string, status: string): boolean => 
 
 export type TopupMethod = z.infer<typeof topupMethodEnum>;
 export type TopupPackageId = z.infer<typeof topupPackageEnum>;
+export type TopupStoredMethod = z.infer<typeof topupStoredMethodEnum>;
 export type TopupSource = z.infer<typeof topupSourceEnum>;
 export type TopupRequestInput = z.input<typeof topupRequestSchema>;
 export type TopupRequestParsed = z.output<typeof topupRequestSchema>;
