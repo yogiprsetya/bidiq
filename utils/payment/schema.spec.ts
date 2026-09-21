@@ -1,5 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { extractEventType, isCompletedEvent, isTestEvent, webhookEventSchema } from './schema';
+import {
+  DEFAULT_TOPUP_SOURCE,
+  extractEventType,
+  isCompletedEvent,
+  isTestEvent,
+  topupSourceEnum,
+  webhookEventSchema,
+} from './schema';
+
+describe('topupSourceEnum', () => {
+  it('accepts the two documented sources', () => {
+    expect(topupSourceEnum.safeParse('topup').success).toBe(true);
+    expect(topupSourceEnum.safeParse('bonus').success).toBe(true);
+  });
+
+  it('rejects undocumented sources', () => {
+    expect(topupSourceEnum.safeParse('refund').success).toBe(false);
+    expect(topupSourceEnum.safeParse('').success).toBe(false);
+  });
+
+  it('exposes a default the enum accepts', () => {
+    expect(topupSourceEnum.safeParse(DEFAULT_TOPUP_SOURCE).success).toBe(true);
+  });
+});
 
 describe('extractEventType', () => {
   it('reads event_type from the root', () => {
