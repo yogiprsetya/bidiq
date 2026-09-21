@@ -4,6 +4,13 @@ export const topupMethodEnum = z.enum(['qris']);
 
 export const topupPackageEnum = z.enum(['freshgrad', 'junior', 'senior']);
 
+// Where a topup's credits came from: a paid gateway topup, or a granted bonus. Mirrors the
+// `topups.source` column and its `'topup'` default in `db/schema.ts`.
+export const topupSourceEnum = z.enum(['topup', 'bonus']);
+
+/** Source for every topup created by the paid QRIS flow. */
+export const DEFAULT_TOPUP_SOURCE: TopupSource = 'topup';
+
 export const topupRequestSchema = z.object({
   packageId: topupPackageEnum,
   method: topupMethodEnum,
@@ -106,6 +113,7 @@ export const isCompletedEvent = (eventType: string, status: string): boolean => 
 
 export type TopupMethod = z.infer<typeof topupMethodEnum>;
 export type TopupPackageId = z.infer<typeof topupPackageEnum>;
+export type TopupSource = z.infer<typeof topupSourceEnum>;
 export type TopupRequestInput = z.input<typeof topupRequestSchema>;
 export type TopupRequestParsed = z.output<typeof topupRequestSchema>;
 export type WebhookEvent = z.output<typeof webhookEventSchema>;

@@ -15,6 +15,13 @@
       "when": 1789562385878,
       "tag": "0001_brave_starbolt",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789992359042,
+      "tag": "0002_add_topup_source",
+      "breakpoints": true
     }
   ]
 }

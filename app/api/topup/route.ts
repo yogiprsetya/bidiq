@@ -9,7 +9,7 @@ import {
 } from '~/utils/api-response';
 import { parseJsonBody } from '~/utils/parse-json-body';
 import { createSandboxInvoice } from '~/utils/payment/client';
-import { TOPUP_PACKAGES, topupRequestSchema } from '~/utils/payment/schema';
+import { DEFAULT_TOPUP_SOURCE, TOPUP_PACKAGES, topupRequestSchema } from '~/utils/payment/schema';
 import { getSessionUserId } from '~/utils/server-auth';
 
 export const POST = async (request: Request) => {
@@ -49,6 +49,7 @@ export const POST = async (request: Request) => {
       amountIdr: pkg.amountIdr,
       credits: pkg.credits,
       method: parsed.data.method,
+      source: DEFAULT_TOPUP_SOURCE,
       status: 'pending',
       paymentUrl: invoice.paymentUrl,
       qrPayload: invoice.qrPayload,

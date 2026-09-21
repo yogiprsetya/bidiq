@@ -21,6 +21,16 @@ describe('db/schema', () => {
     expect(schema.usersTable).toHaveProperty('email');
   });
 
+  // `source` separates paid topups from granted bonuses. The default is both the backfill for
+  // pre-existing rows and the safety net for inserts from deploys older than this column.
+  it('topupsTable keeps source not null and defaults it to topup', () => {
+    const { columns } = getTableConfig(schema.topupsTable);
+    const source = columns.find((column) => column.name === 'source');
+
+    expect(source?.notNull).toBe(true);
+    expect(source?.default).toBe('topup');
+  });
+
   // Both tables are read as `WHERE user_id = ? ORDER BY created_at DESC, id DESC`
   // by their paginated endpoints. Without these indexes the query seq-scans and
   // sorts on every page request.

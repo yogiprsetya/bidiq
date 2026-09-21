@@ -111,6 +111,10 @@ export const topupsTable = pgTable('topups', {
   amountIdr: integer('amount_idr').notNull(),
   credits: integer('credits').notNull(),
   method: varchar('method', { length: 32 }).notNull(),
+  // 'topup' | 'bonus' — the vocabulary lives in `topupSourceEnum` (`utils/payment/schema.ts`).
+  // The default is the correct backfill for rows that predate this column (every one of them is a
+  // paid QRIS topup), and it keeps inserts from deploys older than this column valid mid-release.
+  source: varchar('source', { length: 32 }).notNull().default('topup'),
   status: varchar('status', { length: 32 }).notNull().default('pending'),
   paymentUrl: text('payment_url'),
   qrPayload: text('qr_payload'),

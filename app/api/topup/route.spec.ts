@@ -35,11 +35,13 @@ const jsonRequest = (body: unknown) =>
   });
 
 const mockInsertReturning = (row: unknown) => {
-  dbMock.insert.mockReturnValueOnce({
-    values: vi.fn().mockReturnValueOnce({
-      returning: vi.fn().mockResolvedValueOnce([row]),
-    }),
+  const values = vi.fn().mockReturnValueOnce({
+    returning: vi.fn().mockResolvedValueOnce([row]),
   });
+
+  dbMock.insert.mockReturnValueOnce({ values });
+
+  return values;
 };
 
 const mockInvoice = (overrides: Record<string, unknown> = {}) => ({
@@ -164,10 +166,10 @@ describe('POST /api/topup', () => {
     );
   });
 
-  it('saves topup row with pending status', async () => {
+  it('saves topup row with pending status and topup source', async () => {
     mockSession(USER_ID);
     createSandboxInvoiceMock.mockResolvedValueOnce(mockInvoice());
-    mockInsertReturning({
+    const values = mockInsertReturning({
       id: 'c',
       userId: USER_ID,
       invoiceId: 'BIDIQ-FRESHGRAD-11111111-123',
@@ -180,6 +182,9 @@ describe('POST /api/topup', () => {
     const table = dbMock.insert.mock.calls[0][0];
 
     expect(table).toBeDefined();
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: USER_ID, status: 'pending', source: 'topup' })
+    );
   });
 
   it('returns 500 when SumoPod client fails', async () => {
