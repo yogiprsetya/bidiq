@@ -489,7 +489,7 @@ Konsekuensi R1: label `"Info download PDF"` membuat query lama `getByRole('butto
   - Files: `hooks/use-profile.tsx`, `hooks/use-profile.spec.tsx`, `schema/profile.ts`
   - Scope: S. Dependencies: none
 
-- [ ] **Task 48**: Halaman Onboarding `/dashboard/onboarding` (3 opsi tindakan)
+- [x] **Task 48**: Halaman Onboarding `/dashboard/onboarding` (3 opsi tindakan)
   - Tampilkan 3 card opsi: Unggah CV (jalur cepat AI), Isi Manual (form esensial), Lewati Dulu (link/button ke `/dashboard`).
   - Guard redirect: jika profil user sudah ada / lengkap, redirect otomatis ke `/dashboard`.
   - Styling mengikuti `DESIGN.md`: Card radius 16px, pill buttons, Sky Blue highlight pada opsi unggah CV, responsive $\ge 360$px.
