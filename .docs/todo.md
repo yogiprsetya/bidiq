@@ -394,3 +394,63 @@
 - Offset drift saat insert bersamaan → tiebreak `id DESC`; cursor ditunda.
 - Probe `limit+1` bikin mock chain spec lama gagal → Task 40/43 update mock `orderBy → limit → offset` sekaligus.
 - Halaman di luar range (`?page=99`) → `data: []` + `hasNext: false`, UI tampilkan "Halaman ini kosong".
+
+## Phase 12: Onboarding — Jalur Cepat ke Profil Pertama (`.docs/ideas/jalur-cepat-profil-pertama.md`)
+
+> Modul `onboarding` dari SPEC.md. Membantu user baru tanpa profil untuk segera memiliki profil pertama yang berguna setelah registrasi/login, dengan 3 opsi: Unggah CV (AI extraction), Isi Manual, atau Lewati Dulu.
+
+### Task List (Phase 12)
+
+- [ ] **Task 47**: Helper kelengkapan profil ramah fresh graduate & hook status onboarding
+  - Evaluasi status profil di helper client: `isProfileComplete` (fullName + salah satu dari pengalaman, pendidikan, atau skill), `isProfileEmpty`.
+  - Pastikan fresh graduate dengan pendidikan/skill tidak keliru dianggap incomplete jika sudah ada data.
+  - Verify: `pnpm test -- hooks/use-profile.spec.tsx`
+  - Files: `hooks/use-profile.tsx`, `hooks/use-profile.spec.tsx`, `schema/profile.ts`
+  - Scope: S. Dependencies: none
+
+- [ ] **Task 48**: Halaman Onboarding `/dashboard/onboarding` (3 opsi tindakan)
+  - Tampilkan 3 card opsi: Unggah CV (jalur cepat AI), Isi Manual (form esensial), Lewati Dulu (link/button ke `/dashboard`).
+  - Guard redirect: jika profil user sudah ada / lengkap, redirect otomatis ke `/dashboard`.
+  - Styling mengikuti `DESIGN.md`: Card radius 16px, pill buttons, Sky Blue highlight pada opsi unggah CV, responsive $\ge 360$px.
+  - Verify: `pnpm test -- app/dashboard/onboarding/page.spec.tsx`
+  - Files: `app/dashboard/onboarding/page.tsx`, `app/dashboard/onboarding/page.spec.tsx`
+  - Scope: M. Dependencies: Task 47
+
+- [ ] **Task 49**: Integrasi flow Upload CV ke Onboarding (`app/dashboard/profile/upload/page.tsx`)
+  - Pastikan flow upload & parse CV (`POST /api/profile/parse`) menyediakan preview & review form yang jelas sebelum simpan.
+  - Pasca-simpan berhasil: redirect langsung ke `/dashboard` dengan feedback status tersimpan.
+  - Sediakan tombol "Kembali ke pilihan onboarding" atau "Batal" yang jelas.
+  - Verify: `pnpm test -- app/dashboard/profile/upload/page.spec.tsx`
+  - Files: `app/dashboard/profile/upload/page.tsx`, `app/dashboard/profile/upload/page.spec.tsx`
+  - Scope: S. Dependencies: Task 48
+
+- [ ] **Task 50**: Integrasi Dashboard Prompt & Navigasi
+  - Update banner profil di `/dashboard` agar link mengarah ke opsi onboarding atau profil dengan copy yang ramah fresh graduate.
+  - Sediakan entry point yang jelas bagi user yang sebelumnya memilih "Lewati Dulu".
+  - Verify: `pnpm test -- app/dashboard/page.spec.tsx`
+  - Files: `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
+  - Scope: S. Dependencies: Task 48, 49
+
+- [ ] **Task 51**: Verifikasi & Boundary Sweep Phase 12
+  - Audit boundaries: opsi "Lewati Dulu" berfungsi tanpa blocking, tidak ada simpan PDF di storage, tidak ada analitik isi CV.
+  - Test suite penuh, lint, format check, dan build.
+  - Verify: `pnpm lint && pnpm format:check && pnpm test && pnpm build`
+  - Files: `.docs/plan.md`, `.docs/todo.md`
+  - Scope: S. Dependencies: Task 47-50
+
+### Checkpoint L: Onboarding Complete
+
+- [ ] User baru tanpa profil disajikan 3 opsi jelas (Unggah CV, Isi Manual, Lewati Dulu) di `/dashboard/onboarding`
+- [ ] Opsi "Lewati Dulu" mengantar ke `/dashboard` tanpa halangan (no hard lock)
+- [ ] Fresh graduate dengan pendidikan/skill diakomodasi tanpa warning palsu
+- [ ] Upload CV → parse LLM → review → simpan profil → dashboard berfungsi mulus
+- [ ] Semua test suite (`pnpm test`), lint (`pnpm lint`), format (`pnpm format:check`), build (`pnpm build`) lulus 100%
+
+### Risks and Mitigations (Phase 12)
+
+| Risk                                                          | Impact             | Mitigation                                                                                                                          |
+| ------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| User drop-off karena onboarding terasa wajib/memaksa          | Konversi drop      | Opsi "Lewati Dulu" selalu terlihat jelas dan dapat diklik kapan saja tanpa blocking                                                 |
+| Ekstraksi LLM salah atau parser gagal                         | Data profil rusak  | Selalu tampilkan review form agar user dapat mengoreksi sebelum submit `POST /api/profile`                                          |
+| Fresh graduate tanpa pengalaman kerja dianggap incomplete     | Friction / bingung | Helper kelengkapan menganggap profil valid jika `fullName` + (`experience` ATAU `education` ATAU `skills`) terisi                   |
+| Loop redirect antara `/dashboard` dan `/dashboard/onboarding` | Halaman macet      | Guard hanya redirect ke onboarding jika profil null dan user belum pernah memilih lewati di sesi aktif / atau rute diakses langsung |

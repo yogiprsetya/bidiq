@@ -128,6 +128,47 @@ User stories:
 - Approval headline final ID-casual.
 - Copy metadata title/description ID.
 
+## Module: onboarding — Jalur Cepat ke Profil Pertama
+
+> Module id: `onboarding` | Depends on: `identity`, `profile` | Build order: setelah `profile`
+
+### Objective
+
+Membantu user baru yang baru mendaftar (Google OAuth) untuk segera memiliki profil pertama yang berguna tanpa friksi form panjang atau rasa dipaksa. Menyediakan antarmuka onboarding dengan 3 opsi jelas:
+
+1. **Unggah CV** — parse dengan LLM (`/api/profile/parse`), tinjau & edit hasil sebelum simpan.
+2. **Isi Manual** — arahkan ke form profil esensial (`/dashboard/profile`).
+3. **Lewati Dulu** — langsung ke `/dashboard` tanpa halangan; peringatan profil tetap tersedia di dashboard.
+
+**User stories:**
+
+- Sebagai user baru tanpa profil, saya disajikan pilihan cara membuat profil (Unggah CV vs Isi Manual vs Lewati Dulu) agar cepat mulai.
+- Sebagai user yang memilih "Unggah CV", saya dapat mengunggah file CV, melihat hasil parsing LLM, mengoreksi data jika perlu, lalu menyimpannya ke profil saya.
+- Sebagai user yang memilih "Isi Manual", saya diarahkan ke form profil esensial.
+- Sebagai user yang belum siap mengisi, saya bisa klik "Lewati dulu" dan langsung masuk ke dashboard dengan opsi melengkapi profil nanti.
+
+### Business Rules
+
+- **Always:**
+  - Tampilkan opsi "Lewati dulu" agar tidak menjadi hard gate atau blocker navigasi.
+  - Tinjau dan izinkan edit hasil parsing CV sebelum menyimpan data ke `POST /api/profile`.
+  - Gunakan endpoint parser yang sudah ada (`POST /api/profile/parse`).
+  - Responsif mobile (tanpa overflow horizontal di 360px).
+- **Never:**
+  - Jangan memblokir atau memaksa user mengisi profil sebelum bisa melihat dashboard.
+  - Jangan simpan file CV yang diunggah ke storage permanen.
+  - Jangan log isi CV atau data profil ke event analitik.
+
+### Success Criteria (testable)
+
+- Komponen/halaman onboarding menampilkan 3 opsi (Unggah CV, Isi Manual, Lewati Dulu).
+- Flow "Unggah CV" mengarahkan ke upload & parse dengan review/edit sebelum simpan.
+- Flow "Isi Manual" mengarahkan ke `/dashboard/profile`.
+- Flow "Lewati Dulu" mengarahkan ke `/dashboard`.
+- User yang sudah punya profil lengkap tidak terganggu/terjebak onboarding loop.
+- Test coverage untuk navigasi & rendering onboarding flow.
+- `pnpm lint`, `pnpm format:check`, `pnpm test` lulus.
+
 ## Open Questions
 
 - Spesifikasi API sandbox sumopod (create invoice, callback URL, signature verification)?
