@@ -13,13 +13,10 @@ import { CvCard } from '~/components/common/cv-card';
 
 const DashboardPage = () => {
   const { balance, error: creditError, isLoading: creditLoading } = useCredit();
-  const { profile, error: profileError, isLoading: profileLoading } = useProfile();
+  const { profile, error: profileError, isLoading: profileLoading, isProfileComplete } = useProfile();
   const { cvs, error: cvError, isLoading: cvLoading } = useCvList({ limit: 3 });
 
-  const isProfileIncomplete =
-    !profileLoading && !profileError && (!profile?.fullName || (profile?.experience ?? []).length === 0);
-  const isProfileComplete =
-    !profileLoading && !profileError && !!profile?.fullName && (profile?.experience ?? []).length > 0;
+  const isProfileIncomplete = !profileLoading && !profileError && !isProfileComplete;
 
   return (
     <>

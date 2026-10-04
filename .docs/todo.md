@@ -401,7 +401,7 @@
 
 ### Task List (Phase 12)
 
-- [ ] **Task 47**: Helper kelengkapan profil ramah fresh graduate & hook status onboarding
+- [x] **Task 47**: Helper kelengkapan profil ramah fresh graduate & hook status onboarding
   - Evaluasi status profil di helper client: `isProfileComplete` (fullName + salah satu dari pengalaman, pendidikan, atau skill), `isProfileEmpty`.
   - Pastikan fresh graduate dengan pendidikan/skill tidak keliru dianggap incomplete jika sudah ada data.
   - Verify: `pnpm test -- hooks/use-profile.spec.tsx`

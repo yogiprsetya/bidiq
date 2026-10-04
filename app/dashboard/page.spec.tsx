@@ -27,8 +27,8 @@ const mockCredit = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const mockProfile = (overrides: Record<string, unknown> = {}) => ({
-  profile: {
+const mockProfile = (overrides: Record<string, unknown> = {}) => {
+  const profile = {
     userId: '11111111-1111-4111-8111-111111111111',
     fullName: 'Budi Santoso',
     headline: null,
@@ -37,12 +37,34 @@ const mockProfile = (overrides: Record<string, unknown> = {}) => ({
     education: [],
     skills: [],
     contact: {},
-  },
-  error: undefined,
-  isLoading: false,
-  mutate: vi.fn(),
-  ...overrides,
-});
+  };
+
+  const defaultValues = {
+    profile,
+    isProfileEmpty: false,
+    isProfileComplete: true,
+    error: undefined,
+    isLoading: false,
+    mutate: vi.fn(),
+  };
+
+  const combined = { ...defaultValues, ...overrides };
+  if (overrides.profile !== undefined) {
+    const prof = overrides.profile as typeof profile | null;
+    if (prof === null) {
+      combined.isProfileEmpty = true;
+      combined.isProfileComplete = false;
+    } else {
+      const hasExp = (prof.experience ?? []).length > 0;
+      const hasEdu = (prof.education ?? []).length > 0;
+      const hasSkills = (prof.skills ?? []).length > 0;
+      combined.isProfileComplete = !!prof.fullName && (hasExp || hasEdu || hasSkills);
+      combined.isProfileEmpty = !prof.fullName && !hasExp && !hasEdu && !hasSkills;
+    }
+  }
+
+  return { ...combined, ...overrides };
+};
 
 const mockCvList = (overrides: Record<string, unknown> = {}) => ({
   cvs: [],
