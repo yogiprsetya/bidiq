@@ -125,6 +125,9 @@ describe('DashboardPage', () => {
     // Points at upload, not the form: parsing an existing CV is the one-step
     // path, and the upload page links on to the form.
     expect(warning.getAttribute('href')).toBe('/dashboard/profile/upload');
+    expect(screen.getByTestId('profile-warning-onboarding-link').getAttribute('href')).toBe(
+      '/dashboard/onboarding'
+    );
   });
 
   it('shows profile warning when experience is empty', () => {
@@ -133,12 +136,31 @@ describe('DashboardPage', () => {
     render(<DashboardPage />);
 
     expect(screen.getByTestId('profile-warning')).toBeDefined();
+    expect(screen.getByTestId('profile-warning-card')).toBeDefined();
+  });
+
+  it('hides profile warning when profile has education instead of experience (fresh graduate)', () => {
+    useProfileMock.mockReturnValue(
+      mockProfile({
+        profile: {
+          fullName: 'Budi Freshgrad',
+          experience: [],
+          education: [{ institution: 'ITB', degree: 'S1', start: '2020', end: '2024' }],
+        },
+      })
+    );
+
+    render(<DashboardPage />);
+
+    expect(screen.queryByTestId('profile-warning')).toBeNull();
+    expect(screen.queryByTestId('profile-warning-card')).toBeNull();
   });
 
   it('hides profile warning when profile is complete', () => {
     render(<DashboardPage />);
 
     expect(screen.queryByTestId('profile-warning')).toBeNull();
+    expect(screen.queryByTestId('profile-warning-card')).toBeNull();
   });
 
   it('shows profile-complete UI when profile is complete', () => {

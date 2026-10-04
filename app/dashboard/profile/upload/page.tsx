@@ -81,9 +81,14 @@ const UploadPage = () => {
           </p>
         </div>
 
-        <Link href="/dashboard/profile" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-          Lihat Profil
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard/onboarding" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+            Pilihan Onboarding
+          </Link>
+          <Link href="/dashboard/profile" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            Lihat Profil
+          </Link>
+        </div>
       </div>
 
       <Card>
@@ -148,9 +153,49 @@ const UploadPage = () => {
               <p className="text-sm">Skills: {(parsed.skills as string[]).join(', ')}</p>
             ) : null}
 
-            <Button onClick={handleSave} disabled={saving} type="button">
-              {saving ? 'Menyimpan...' : 'Simpan ke Profil'}
-            </Button>
+            {Array.isArray(parsed.experience) && parsed.experience.length > 0 ? (
+              <div className="text-sm">
+                <span className="font-medium">Pengalaman ({parsed.experience.length}):</span>
+                <ul className="text-muted-foreground mt-1 list-disc space-y-1 pl-4">
+                  {parsed.experience.map((exp, idx) => (
+                    <li key={idx}>
+                      <span className="text-foreground font-medium">{exp.title}</span> di {exp.company}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {Array.isArray(parsed.education) && parsed.education.length > 0 ? (
+              <div className="text-sm">
+                <span className="font-medium">Pendidikan ({parsed.education.length}):</span>
+                <ul className="text-muted-foreground mt-1 list-disc space-y-1 pl-4">
+                  {parsed.education.map((edu, idx) => (
+                    <li key={idx}>
+                      <span className="text-foreground font-medium">{edu.degree}</span> di {edu.school}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <Button onClick={handleSave} disabled={saving} type="button" className="flex-1">
+                {saving ? 'Menyimpan...' : 'Simpan ke Profil'}
+              </Button>
+              <Button
+                variant="outline"
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  setParsed(null);
+                  setFile(null);
+                  setError(null);
+                }}
+              >
+                Batal
+              </Button>
+            </div>
           </CardContent>
         </Card>
       ) : null}

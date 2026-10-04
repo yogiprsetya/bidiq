@@ -137,4 +137,22 @@ describe('UploadPage', () => {
     expect(upsertProfileMock).toHaveBeenCalledWith(expect.objectContaining({ fullName: 'Budi Santoso' }));
     expect(await screen.findByText(/tersimpan/i)).toBeDefined();
   });
+
+  it('allows canceling parsed preview to reset state', async () => {
+    const user = userEvent.setup();
+    mockParseSuccess();
+
+    render(<UploadPage />);
+
+    const pdfFile = new File([new TextEncoder().encode('%PDF-1.4')], 'cv.pdf', { type: 'application/pdf' });
+
+    await user.upload(screen.getByLabelText(/file cv/i), pdfFile);
+    await user.click(screen.getByRole('button', { name: /parse/i }));
+
+    expect(await screen.findByTestId('parse-preview')).toBeDefined();
+    const cancelButton = screen.getByRole('button', { name: /batal/i });
+    await user.click(cancelButton);
+
+    expect(screen.queryByTestId('parse-preview')).toBeNull();
+  });
 });
