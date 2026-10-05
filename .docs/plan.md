@@ -63,3 +63,46 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 | Ekstraksi LLM salah atau parser gagal                         | Data profil rusak  | Selalu tampilkan review form agar user dapat mengoreksi sebelum submit `POST /api/profile`                                          |
 | Fresh graduate tanpa pengalaman kerja dianggap incomplete     | Friction / bingung | Helper kelengkapan menganggap profil valid jika `fullName` + (`experience` ATAU `education` ATAU `skills`) terisi                   |
 | Loop redirect antara `/dashboard` dan `/dashboard/onboarding` | Halaman macet      | Guard hanya redirect ke onboarding jika profil null dan user belum pernah memilih lewati di sesi aktif / atau rute diakses langsung |
+
+## Phase 13: Profile Redirect Guard — Redirect User Tanpa Profil di DB ke Onboarding
+
+> Modul `profile-redirect` dari SPEC.md. Otomatis mengarahkan user yang belum memiliki record profil (`profile === null`) ke `/dashboard/onboarding` saat membuka dashboard / rute kerja, dengan pengecualian untuk rute pembuatan profil agar tidak terjadi loop.
+
+### Task List (Phase 13)
+
+- [x] **Task 52: Buat Client-side Profile Guard Component & Test**
+  - Implementasi komponen guard atau hook evaluator yang memeriksa apakah profile `null` setelah loading selesai.
+  - Whitelist rute aman: `/dashboard/onboarding`, `/dashboard/profile`, `/dashboard/profile/upload`.
+  - Trigger `router.replace('/dashboard/onboarding')` jika `!isLoading && profile === null` dan pathname bukan salah satu whitelist.
+  - Verify: `pnpm test -- components/guard/profile-guard.spec.tsx`
+  - Files: `components/guard/profile-guard.tsx`, `components/guard/profile-guard.spec.tsx`
+  - Scope: S. Dependencies: none
+
+- [ ] **Task 53: Integrasikan Profile Guard ke Client Area / Dashboard Layout & Test Dashboard Flow**
+  - Pasang guard pada layout dashboard (`app/dashboard/layout.tsx`) atau bungkus konten utama dashboard.
+  - Pastikan halaman onboarding dan dashboard page berjalan mulus dengan navigasi terintegrasi.
+  - Verify: `pnpm test -- app/dashboard/layout.spec.tsx app/dashboard/page.spec.tsx`
+  - Files: `app/dashboard/layout.tsx`, `app/dashboard/layout.spec.tsx`, `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
+  - Scope: S. Dependencies: Task 52
+
+- [ ] **Task 54: Verifikasi Kualitas & Boundary Check Phase 13**
+  - Verifikasi: tidak ada redirect loop, tidak ada flash redirect saat loading, rute whitelist tidak terblokir.
+  - Jalankan linting, format check, full test suite, dan build.
+  - Verify: `pnpm lint && pnpm format:check && pnpm test && pnpm build`
+  - Files: `.docs/plan.md`, `.docs/todo.md`
+  - Scope: S. Dependencies: Task 52-53
+
+### Checkpoint M: Profile Redirect Complete
+
+- [ ] User terautentikasi tanpa profile di DB langsung diarahkan ke `/dashboard/onboarding` saat mengunjungi `/dashboard`
+- [ ] User dengan profile di DB tetap dapat mengakses `/dashboard` tanpa redirect
+- [ ] Rute onboarding (`/dashboard/onboarding`), profile edit (`/dashboard/profile`), dan upload (`/dashboard/profile/upload`) dapat diakses tanpa infinite loop
+- [ ] Full test suite (`pnpm test`), lint (`pnpm lint`), format (`pnpm format:check`), build (`pnpm build`) lulus 100%
+
+### Risks and Mitigations (Phase 13)
+
+| Risk                                                     | Impact                   | Mitigation                                                                                                                                                 |
+| -------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Infinite redirect loop pada halaman onboarding / profile | Halaman crash / freeze   | Evaluasi pathname saat ini terhadap whitelist (`/dashboard/onboarding`, `/dashboard/profile`, `/dashboard/profile/upload`) sebelum memicu `router.replace` |
+| Flash redirect / glitch sebelum profile dimuat dari DB   | UX buruk / kedipan layar | Guard hanya mengevaluasi kondisi redirect ketika `isLoading === false`                                                                                     |
+| User yang sudah isi profil ter-redirect ulang            | Navigasi rusak           | Hanya redirect jika `profile === null` (belum ada record DB sama sekali), bukan berbasis form kelengkapan                                                  |

@@ -169,6 +169,83 @@ Membantu user baru yang baru mendaftar (Google OAuth) untuk segera memiliki prof
 - Test coverage untuk navigasi & rendering onboarding flow.
 - `pnpm lint`, `pnpm format:check`, `pnpm test` lulus.
 
+## Module: profile-redirect — Redirect User Tanpa Profil di DB ke Onboarding
+
+> Module id: `profile-redirect` | Depends on: `identity`, `profile`, `onboarding` | Build order: setelah `onboarding`
+
+### 1. Objective
+
+Mengarahkan pengguna yang telah terautentikasi namun belum memiliki data profil di database (`profilesTable` kosong / `profile === null`) secara otomatis ke halaman onboarding (`/dashboard/onboarding`) untuk membuat profil pertama kali. Halaman pembuatan profil (`/dashboard/onboarding`, `/dashboard/profile`, `/dashboard/profile/upload`) dikecualikan dari pengalihan agar tidak terjadi loop navigasi.
+
+**User stories:**
+
+- Sebagai pengguna baru yang belum memiliki data profil di DB, ketika mengakses dashboard atau fitur CV, saya otomatis dialihkan ke `/dashboard/onboarding` agar terpandu membuat profil terlebih dahulu.
+- Sebagai pengguna yang sudah memiliki record profil di DB, saya dapat langsung mengakses seluruh halaman dashboard tanpa pengalihan.
+- Sebagai pengguna yang sedang berada di halaman pembuatan profil (`/dashboard/onboarding`, `/dashboard/profile`, `/dashboard/profile/upload`), saya tidak mengalami infinite redirect loop.
+
+### 2. Commands
+
+- Dev: `pnpm dev`
+- Test: `pnpm test` (`vitest run`)
+- Test watch: `pnpm test:watch`
+- Lint: `pnpm lint`
+- Lint fix: `pnpm lint:fix`
+- Build: `pnpm build`
+
+### 3. Project Structure
+
+```
+app/
+  dashboard/
+    layout.tsx                      # Dashboard layout
+    page.tsx                        # Dashboard home
+    onboarding/
+      page.tsx                      # Onboarding destination page
+      page.spec.tsx
+    profile/
+      page.tsx                      # Manual profile edit (bypass redirect)
+      upload/
+        page.tsx                    # CV upload (bypass redirect)
+components/
+  guard/
+    profile-guard.tsx               # Client-side guard logic / component
+    profile-guard.spec.tsx
+hooks/
+  use-profile.tsx                   # SWR profile hook
+  use-profile.spec.tsx
+```
+
+### 4. Code Style & Conventions
+
+- Named exports only (tanpa default exports), kecuali halaman Next.js (`page.tsx`/`layout.tsx`) dan `components/ui/*`.
+- Early return pattern di hooks dan komponen.
+- Path aliases: `~/...`.
+- Client-side evaluation menggunakan `useProfile()` dan `useRouter()` / `usePathname()`.
+- Menggunakan `router.replace('/dashboard/onboarding')` agar riwayat navigasi bersih.
+
+### 5. Testing Strategy
+
+- Unit & integration tests dengan Vitest + `@testing-library/react`.
+- Test cases:
+  1. Profile `isLoading: true` → guard tidak memicu redirect dan tetap menampilkan loading state / children.
+  2. Profile `null` (belum ada di DB) & route `/dashboard` → memanggil `router.replace('/dashboard/onboarding')`.
+  3. Profile `null` & route `/dashboard/onboarding` / `/dashboard/profile` / `/dashboard/profile/upload` → TIDAK memicu redirect (mencegah loop).
+  4. Profile `exists` (ada di DB) → merender konten anak normal tanpa redirect.
+
+### 6. Boundaries
+
+- **Always:**
+  - Tunggu `isLoading === false` sebelum mengevaluasi pengalihan.
+  - Kecualikan whitelist rute pembuatan profil (`/dashboard/onboarding`, `/dashboard/profile`, `/dashboard/profile/upload`).
+  - Gunakan `replace` bukan `push` untuk pengalihan guard.
+- **Ask first:**
+  - Menambah rute pengecualian baru di luar flow pembuatan profil.
+  - Mengubah kriteria deteksi profil (misal: beralih dari cek record DB ke cek field spesifik).
+- **Never:**
+  - Melakukan redirect saat state profil masih loading.
+  - Memblokir akses ke rute onboarding / pengisian profil itu sendiri.
+  - Menyimpan flag profil di localStorage yang rentan desinkronisasi dengan DB.
+
 ## Open Questions
 
 - Spesifikasi API sandbox sumopod (create invoice, callback URL, signature verification)?
