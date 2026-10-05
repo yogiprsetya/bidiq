@@ -78,7 +78,7 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
   - Files: `components/guard/profile-guard.tsx`, `components/guard/profile-guard.spec.tsx`
   - Scope: S. Dependencies: none
 
-- [ ] **Task 53: Integrasikan Profile Guard ke Client Area / Dashboard Layout & Test Dashboard Flow**
+- [x] **Task 53: Integrasikan Profile Guard ke Client Area / Dashboard Layout & Test Dashboard Flow**
   - Pasang guard pada layout dashboard (`app/dashboard/layout.tsx`) atau bungkus konten utama dashboard.
   - Pastikan halaman onboarding dan dashboard page berjalan mulus dengan navigasi terintegrasi.
   - Verify: `pnpm test -- app/dashboard/layout.spec.tsx app/dashboard/page.spec.tsx`
