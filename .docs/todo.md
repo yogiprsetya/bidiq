@@ -83,7 +83,7 @@
   - Files: `app/dashboard/layout.tsx`, `app/dashboard/layout.spec.tsx`, `app/dashboard/page.tsx`, `app/dashboard/page.spec.tsx`
   - Scope: S. Dependencies: Task 52
 
-- [ ] **Task 54: Verifikasi Kualitas & Boundary Check Phase 13**
+- [x] **Task 54: Verifikasi Kualitas & Boundary Check Phase 13**
   - Verifikasi: tidak ada redirect loop, tidak ada flash redirect saat loading, rute whitelist tidak terblokir.
   - Jalankan linting, format check, full test suite, dan build.
   - Verify: `pnpm lint && pnpm format:check && pnpm test && pnpm build`
@@ -92,7 +92,7 @@
 
 ### Checkpoint M: Profile Redirect Complete
 
-- [ ] User terautentikasi tanpa profile di DB langsung diarahkan ke `/dashboard/onboarding` saat mengunjungi `/dashboard`
-- [ ] User dengan profile di DB tetap dapat mengakses `/dashboard` tanpa redirect
-- [ ] Rute onboarding (`/dashboard/onboarding`), profile edit (`/dashboard/profile`), dan upload (`/dashboard/profile/upload`) dapat diakses tanpa infinite loop
-- [ ] Full test suite (`pnpm test`), lint (`pnpm lint`), format (`pnpm format:check`), build (`pnpm build`) lulus 100%
+- [x] User terautentikasi tanpa profile di DB langsung diarahkan ke `/dashboard/onboarding` saat mengunjungi `/dashboard`
+- [x] User dengan profile di DB tetap dapat mengakses `/dashboard` tanpa redirect
+- [x] Rute onboarding (`/dashboard/onboarding`), profile edit (`/dashboard/profile`), dan upload (`/dashboard/profile/upload`) dapat diakses tanpa infinite loop
+- [x] Full test suite (`pnpm test`), lint (`pnpm lint`), format (`pnpm format:check`), build (`pnpm build`) lulus 100%
