@@ -47,11 +47,11 @@
 
 ### Checkpoint L: Onboarding Complete
 
-- [ ] User baru tanpa profil disajikan 3 opsi jelas (Unggah CV, Isi Manual, Lewati Dulu) di `/dashboard/onboarding`
-- [ ] Opsi "Lewati Dulu" mengantar ke `/dashboard` tanpa halangan (no hard lock)
-- [ ] Fresh graduate dengan pendidikan/skill diakomodasi tanpa warning palsu
-- [ ] Upload CV → parse LLM → review → simpan profil → dashboard berfungsi mulus
-- [ ] Semua test suite (`pnpm test`), lint (`pnpm lint`), format (`pnpm format:check`), build (`pnpm build`) lulus 100%
+- [x] User baru tanpa profil disajikan 3 opsi jelas (Unggah CV, Isi Manual, Lewati Dulu) di `/dashboard/onboarding`
+- [x] Opsi "Lewati Dulu" mengantar ke `/dashboard` tanpa halangan (no hard lock)
+- [x] Fresh graduate dengan pendidikan/skill diakomodasi tanpa warning palsu
+- [x] Upload CV → parse LLM → review → simpan profil → dashboard berfungsi mulus
+- [x] Semua test suite (`pnpm test`), lint (`pnpm lint`), format (`pnpm format:check`), build (`pnpm build`) lulus 100%
 
 ### Risks and Mitigations (Phase 12)
 
