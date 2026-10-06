@@ -20,6 +20,7 @@ describe('OnboardingPage', () => {
   beforeEach(() => {
     cleanup();
     vi.clearAllMocks();
+    window.sessionStorage.clear();
   });
 
   it('renders loading skeleton when profile is loading', () => {

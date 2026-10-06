@@ -9,9 +9,9 @@ import { buttonVariants } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '~/components/ui/card';
 import { Skeleton } from '~/components/ui/skeleton';
 import { Badge } from '~/components/ui/badge';
-import { cn } from '~/utils/css';
+import { markOnboardingSkipped } from '~/components/guard/profile-guard';
 
-export const OnboardingPage = () => {
+const OnboardingPage = () => {
   const router = useRouter();
   const { profile, isLoading, isProfileComplete } = useProfile();
 
@@ -69,13 +69,13 @@ export const OnboardingPage = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-1">
-            <ul className="text-muted-foreground space-y-2 text-sm">
+            <ul className="text-muted-foreground flex flex-col gap-2 text-sm">
               <li className="flex items-center gap-2">
-                <span className="bg-primary size-1.5 rounded-full" />
+                <span aria-hidden="true" className="bg-primary size-1.5 rounded-full" />
                 Format PDF hingga 5MB
               </li>
               <li className="flex items-center gap-2">
-                <span className="bg-primary size-1.5 rounded-full" />
+                <span aria-hidden="true" className="bg-primary size-1.5 rounded-full" />
                 Bisa ditinjau dan diedit sebelum disimpan
               </li>
             </ul>
@@ -84,7 +84,7 @@ export const OnboardingPage = () => {
             <Link
               href="/dashboard/profile/upload"
               data-testid="onboarding-upload-link"
-              className={cn(buttonVariants({ variant: 'default', size: 'lg' }), 'w-full')}
+              className={buttonVariants({ variant: 'default', size: 'lg', className: 'w-full' })}
             >
               Unggah CV Sekarang
             </Link>
@@ -103,13 +103,13 @@ export const OnboardingPage = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-1">
-            <ul className="text-muted-foreground space-y-2 text-sm">
+            <ul className="text-muted-foreground flex flex-col gap-2 text-sm">
               <li className="flex items-center gap-2">
-                <span className="bg-muted-foreground size-1.5 rounded-full" />
+                <span aria-hidden="true" className="bg-muted-foreground size-1.5 rounded-full" />
                 Cocok untuk fresh graduate / tanpa CV lama
               </li>
               <li className="flex items-center gap-2">
-                <span className="bg-muted-foreground size-1.5 rounded-full" />
+                <span aria-hidden="true" className="bg-muted-foreground size-1.5 rounded-full" />
                 Hanya butuh beberapa menit
               </li>
             </ul>
@@ -118,7 +118,7 @@ export const OnboardingPage = () => {
             <Link
               href="/dashboard/profile"
               data-testid="onboarding-manual-link"
-              className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'w-full')}
+              className={buttonVariants({ variant: 'outline', size: 'lg', className: 'w-full' })}
             >
               Isi Data Sendiri
             </Link>
@@ -131,6 +131,7 @@ export const OnboardingPage = () => {
         <Link
           href="/dashboard"
           data-testid="onboarding-skip-link"
+          onClick={markOnboardingSkipped}
           className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
         >
           <span>Lewati dulu dan jelajahi dashboard</span>

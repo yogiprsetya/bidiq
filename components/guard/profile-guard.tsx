@@ -10,19 +10,40 @@ export const PROFILE_GUARD_WHITELIST = [
   '/dashboard/profile/upload',
 ] as const;
 
+export const ONBOARDING_SKIP_KEY = 'bidiq-onboarding-skipped';
+
+export const hasSkippedOnboarding = () => {
+  try {
+    if (typeof window === 'undefined') return false;
+
+    return window.sessionStorage.getItem(ONBOARDING_SKIP_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const markOnboardingSkipped = () => {
+  try {
+    window.sessionStorage.setItem(ONBOARDING_SKIP_KEY, '1');
+  } catch {
+    // ignore storage errors (private mode, etc.)
+  }
+};
+
 type Props = {
   children: ReactNode;
 };
 
 export const ProfileGuard = ({ children }: Props) => {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '';
   const { profile, isLoading, error } = useProfile();
 
   const isWhitelisted = PROFILE_GUARD_WHITELIST.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
-  const shouldRedirect = !isLoading && !error && profile === null && !isWhitelisted;
+  const hasSkipped = hasSkippedOnboarding();
+  const shouldRedirect = !isLoading && !error && profile === null && !isWhitelisted && !hasSkipped;
 
   useEffect(() => {
     if (shouldRedirect) {

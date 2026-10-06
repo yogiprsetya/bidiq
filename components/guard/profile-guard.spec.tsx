@@ -14,12 +14,14 @@ vi.mock('~/hooks/use-profile', () => ({
   useProfile: (...args: unknown[]) => useProfileMock(...args),
 }));
 
-const { ProfileGuard, PROFILE_GUARD_WHITELIST } = await import('./profile-guard');
+const { ProfileGuard, PROFILE_GUARD_WHITELIST, hasSkippedOnboarding, markOnboardingSkipped } =
+  await import('./profile-guard');
 
 describe('ProfileGuard', () => {
   beforeEach(() => {
     cleanup();
     vi.clearAllMocks();
+    window.sessionStorage.clear();
     usePathnameMock.mockReturnValue('/dashboard');
     useProfileMock.mockReturnValue({ profile: null, isLoading: true, error: undefined });
   });
@@ -104,6 +106,22 @@ describe('ProfileGuard', () => {
       isLoading: false,
       error: new Error('Gagal memuat'),
     });
+    usePathnameMock.mockReturnValue('/dashboard');
+
+    render(
+      <ProfileGuard>
+        <p>dashboard content</p>
+      </ProfileGuard>
+    );
+
+    expect(screen.getByText('dashboard content')).toBeDefined();
+    expect(replaceMock).not.toHaveBeenCalled();
+  });
+
+  it('does not redirect when onboarding was skipped this session', () => {
+    markOnboardingSkipped();
+    expect(hasSkippedOnboarding()).toBe(true);
+    useProfileMock.mockReturnValue({ profile: null, isLoading: false, error: undefined });
     usePathnameMock.mockReturnValue('/dashboard');
 
     render(

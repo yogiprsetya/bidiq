@@ -56,7 +56,7 @@ Validasi MVP langsung di repo ini untuk menaikkan interview rate.
 - Framework: Next.js 16.3.4 (App Router)
 - UI: React 19.2.8, TypeScript 5, Tailwind CSS 4
 - Components: shadcn/ui dengan Base UI primitives (`@base-ui/react`)
-- Icons: Remix Icon (`@remixicon/react`)
+- Icons: Remix Icon (`lucide-react`)
 - Auth: Google OAuth via NextAuth.js v4
 - Database: PostgreSQL + Drizzle ORM
 - Validasi: Zod

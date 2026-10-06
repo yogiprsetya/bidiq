@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { httpClient, getErrorMessage } from '~/config/http-client';
 import { upsertProfile } from '~/hooks/use-profile';
@@ -12,6 +13,7 @@ import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 
 const UploadPage = () => {
+  const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [parsed, setParsed] = useState<ProfileParsed | null>(null);
@@ -64,6 +66,7 @@ const UploadPage = () => {
       }
 
       setSaved(true);
+      router.replace('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan profil');
     } finally {
@@ -149,16 +152,14 @@ const UploadPage = () => {
             ) : null}
             {typeof parsed.summary === 'string' ? <p className="text-sm">{parsed.summary}</p> : null}
 
-            {Array.isArray(parsed.skills) && (parsed.skills as string[]).length > 0 ? (
-              <p className="text-sm">Skills: {(parsed.skills as string[]).join(', ')}</p>
-            ) : null}
+            {parsed.skills.length > 0 ? <p className="text-sm">Skills: {parsed.skills.join(', ')}</p> : null}
 
             {Array.isArray(parsed.experience) && parsed.experience.length > 0 ? (
               <div className="text-sm">
                 <span className="font-medium">Pengalaman ({parsed.experience.length}):</span>
-                <ul className="text-muted-foreground mt-1 list-disc space-y-1 pl-4">
+                <ul className="text-muted-foreground mt-1 flex list-disc flex-col gap-1 pl-4">
                   {parsed.experience.map((exp, idx) => (
-                    <li key={idx}>
+                    <li key={`${exp.company}-${exp.title}-${idx}`}>
                       <span className="text-foreground font-medium">{exp.title}</span> di {exp.company}
                     </li>
                   ))}
@@ -169,9 +170,9 @@ const UploadPage = () => {
             {Array.isArray(parsed.education) && parsed.education.length > 0 ? (
               <div className="text-sm">
                 <span className="font-medium">Pendidikan ({parsed.education.length}):</span>
-                <ul className="text-muted-foreground mt-1 list-disc space-y-1 pl-4">
+                <ul className="text-muted-foreground mt-1 flex list-disc flex-col gap-1 pl-4">
                   {parsed.education.map((edu, idx) => (
-                    <li key={idx}>
+                    <li key={`${edu.school}-${edu.degree}-${idx}`}>
                       <span className="text-foreground font-medium">{edu.degree}</span> di {edu.school}
                     </li>
                   ))}

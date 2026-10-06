@@ -31,7 +31,7 @@ export const useProfile = () => {
 
 - Framework: Next.js 16.3.4 (App Router), TypeScript 5, React 19.2.8
 - UI: Tailwind CSS 4 + `@tailwindcss/postcss`, shadcn/ui, Base UI primitives (`@base-ui/react`)
-- Icons: `@remixicon/react` (existing code may still use `lucide-react`)
+- Icons: `lucide-react` (existing code may still use `lucide-react`)
 - Auth: NextAuth.js v4 (Google OAuth)
 - Database: PostgreSQL + Drizzle ORM (`drizzle-kit` for generate/migrate/studio)
 - Validation: Zod; Forms: react-hook-form + `@hookform/resolvers/zod`
