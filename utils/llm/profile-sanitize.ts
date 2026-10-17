@@ -1,4 +1,5 @@
 import { profileSchema } from '~/schema/profile';
+import { normalizeLinks } from '~/utils/profile-links';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -16,17 +17,6 @@ const cleanStringList = (value: unknown): string[] => {
     .map((v) => (v as string).trim());
 };
 
-const cleanHttpLinks = (value: unknown): string[] =>
-  cleanStringList(value).filter((v) => {
-    try {
-      const url = new URL(v);
-
-      return url.protocol === 'http:' || url.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  });
-
 const cleanContact = (value: unknown): Record<string, unknown> => {
   if (value == null || typeof value !== 'object') return {};
 
@@ -43,7 +33,7 @@ const cleanContact = (value: unknown): Record<string, unknown> => {
 
   if (email && EMAIL_PATTERN.test(email)) out.email = email;
 
-  out.links = cleanHttpLinks(contact.links);
+  out.links = normalizeLinks(contact.links);
 
   return out;
 };

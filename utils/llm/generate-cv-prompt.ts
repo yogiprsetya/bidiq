@@ -1,4 +1,5 @@
 import type { Cv, Profile, ProfileContact, ProfileEducation, ProfileExperience } from '~/db/schema';
+import { normalizeLinks } from '~/utils/profile-links';
 
 export const GENERATE_CV_PROMPT_VERSION = 'v3' as const;
 
@@ -30,7 +31,12 @@ const formatEducation = (education: ProfileEducation[]): string =>
     .join('\n');
 
 const formatContact = (contact: ProfileContact): string =>
-  [contact.email, contact.phone, contact.location, ...(contact.links ?? [])]
+  [
+    contact.email,
+    contact.phone,
+    contact.location,
+    ...normalizeLinks(contact.links).map(({ link, label }) => `${label}: ${link}`),
+  ]
     .filter((part): part is string => Boolean(part))
     .join(' | ');
 

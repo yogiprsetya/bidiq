@@ -2,6 +2,7 @@ import { inflateSync } from 'node:zlib';
 
 import { getErrorMessage, httpClient } from '~/config/http-client';
 import { profileSchema, type ProfileParsed } from '~/schema/profile';
+import { normalizeLinks } from '~/utils/profile-links';
 
 export const MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -667,12 +668,12 @@ const buildPrompt = (cvText: string): string =>
   [
     'Extract the following CV into a structured JSON profile.',
     'Return ONLY valid JSON — no markdown, no explanation.',
-    'Schema: { fullName?, headline?, summary?, experience: [{ company, title, start, end?, location?, bullets: string[] }], education: [{ school, degree, start, end?, location? }], skills: string[], contact: { email?, phone?, location?, links?: string[] } }.',
+    'Schema: { fullName?, headline?, summary?, experience: [{ company, title, start, end?, location?, bullets: string[] }], education: [{ school, degree, start, end?, location? }], skills: string[], contact: { email?, phone?, location?, links?: [{ link, label }] } }.',
     'Rules:',
     '- Never return null. Use empty string "" for missing required fields.',
     '- location in experience and education is optional — include only if present in the CV.',
-    '- For contact.links, extract LinkedIn (linkedin.com) and GitHub (github.com) URLs from the CV header or profile section. Only return valid URLs with https:// protocol; return [] if none found.',
-    '- Maximum 2 URLs in contact.links, prioritise LinkedIn then GitHub.',
+    '- For contact.links, extract { link, label } entries from the CV header or profile section: link is a valid https:// URL, label is a short display name (e.g. "LinkedIn", "GitHub", "Portfolio"). Return [] if none found.',
+    '- Maximum 3 entries in contact.links, prioritise LinkedIn, then GitHub, then other web links.',
     '',
     'CV:',
     cvText,
@@ -741,23 +742,7 @@ const sanitizeProfileJson = (json: unknown): unknown => {
       }
     }
 
-    if (Array.isArray(contact.links)) {
-      contact.links = (contact.links as unknown[])
-        .filter((v) => typeof v === 'string' && v.trim().length > 0)
-        .map((v) => (v as string).trim())
-        .filter((v) => {
-          try {
-            const url = new URL(v);
-
-            return url.protocol === 'http:' || url.protocol === 'https:';
-          } catch {
-            return false;
-          }
-        })
-        .slice(0, 2);
-    } else {
-      contact.links = [];
-    }
+    contact.links = normalizeLinks(contact.links);
   }
 
   if (Array.isArray(obj.experience)) {

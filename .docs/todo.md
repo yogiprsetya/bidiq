@@ -124,7 +124,7 @@ Task 56, 57, 58 independen satu sama lain setelah Task 55.
   - Files: `db/schema.ts`, `schema/profile.ts`, `schema/profile.spec.ts`, `utils/profile-links.ts`, `utils/profile-links.spec.ts`
   - Scope: S. Dependencies: none
 
-- [ ] **Task 56: Konsumen server-side dan hook**
+- [x] **Task 56: Konsumen server-side dan hook**
   - `utils/llm/profile-sanitize.ts`: `cleanHttpLinks` → pakai `normalizeLinks`.
   - `utils/llm/parse-cv.ts`: prompt schema `links?: [{ link, label }]` (max 3, LinkedIn → GitHub → web), normalisasi hasil LLM via `normalizeLinks`.
   - `utils/llm/generate-cv-prompt.ts`: `formatContact` memuat `label: url`.

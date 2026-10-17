@@ -135,6 +135,47 @@ describe('parseCvText', () => {
     expect(profileSchema.safeParse(result).success).toBe(true);
   });
 
+  it('normalizes legacy and object links from LLM output, capped at 3', async () => {
+    vi.stubEnv('LLM_API_KEY', 'test-key');
+    vi.stubEnv('LLM_BASE_URL', 'https://llm.test/v1');
+    vi.stubEnv('LLM_MODEL_PDF_PARSING', 'test-model');
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                fullName: 'Budi Santoso',
+                experience: [],
+                education: [],
+                skills: [],
+                contact: {
+                  links: [
+                    'https://www.linkedin.com/in/budi',
+                    { link: 'https://github.com/budi', label: 'GitHub' },
+                    { link: 'javascript:alert(1)', label: 'Evil' },
+                    { link: 'https://budi.dev', label: 'Portfolio' },
+                    { link: 'https://extra.dev', label: 'Extra' },
+                  ],
+                },
+              }),
+            },
+          },
+        ],
+      }),
+    });
+
+    const result = await parseCvText('Budi Santoso');
+
+    expect(result.contact.links).toEqual([
+      { link: 'https://www.linkedin.com/in/budi', label: 'linkedin.com' },
+      { link: 'https://github.com/budi', label: 'GitHub' },
+      { link: 'https://budi.dev', label: 'Portfolio' },
+    ]);
+  });
+
   it('throws when API key missing', async () => {
     vi.stubEnv('LLM_API_KEY', '');
     vi.stubEnv('LLM_BASE_URL', 'https://llm.test/v1');

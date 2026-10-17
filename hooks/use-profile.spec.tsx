@@ -115,6 +115,12 @@ describe('profile status helpers', () => {
       ).toBe(true);
     });
 
+    it('returns false when profile only has object links', () => {
+      expect(isProfileEmpty({ contact: { links: [{ link: 'https://github.com/budi', label: 'GitHub' }] } })).toBe(
+        false
+      );
+    });
+
     it('returns false when profile has fullName or other fields filled', () => {
       expect(isProfileEmpty({ fullName: 'Budi' })).toBe(false);
       expect(isProfileEmpty({ skills: ['TypeScript'] })).toBe(false);
