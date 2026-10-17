@@ -132,4 +132,70 @@ describe('ProfileForm', () => {
     await waitFor(() => expect(screen.getByText('Invalid profile data')).toBeDefined());
     expect(screen.getByText('Too long')).toBeDefined();
   });
+
+  it('loads legacy string links as { link, label } rows', async () => {
+    mockGet({
+      userId: '11111111-1111-4111-8111-111111111111',
+      fullName: 'Budi',
+      contact: { links: ['https://www.github.com/budi'] },
+    });
+
+    renderForm();
+
+    await waitFor(() => expect(screen.getByDisplayValue('https://www.github.com/budi')).toBeDefined());
+    expect(screen.getByDisplayValue('github.com')).toBeDefined();
+  });
+
+  it('adds and removes links, hiding the add button at 3', async () => {
+    mockGet(null);
+
+    renderForm();
+
+    const addButton = await screen.findByRole('button', { name: /tambah link/i });
+
+    await userEvent.click(addButton);
+    await userEvent.click(screen.getByRole('button', { name: /tambah link/i }));
+    await userEvent.click(screen.getByRole('button', { name: /tambah link/i }));
+
+    expect(screen.getAllByLabelText(/^url link/i)).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /tambah link/i })).toBeNull();
+
+    await userEvent.click(screen.getAllByRole('button', { name: /hapus link/i })[0]);
+
+    expect(screen.getAllByLabelText(/^url link/i)).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /tambah link/i })).toBeDefined();
+  });
+
+  it('submits links as { link, label } and skips empty rows', async () => {
+    mockGet(null);
+    upsertProfileMock.mockResolvedValueOnce({ success: true, profile: {} });
+
+    const { container } = renderForm();
+
+    await userEvent.click(await screen.findByRole('button', { name: /tambah link/i }));
+    await userEvent.type(screen.getByLabelText(/^label link/i), 'GitHub');
+    await userEvent.type(screen.getByLabelText(/^url link/i), 'https://github.com/budi');
+    await userEvent.click(screen.getByRole('button', { name: /tambah link/i }));
+    await userEvent.click(container.querySelector('button[type="submit"]') as Element);
+
+    await waitFor(() => expect(upsertProfileMock).toHaveBeenCalledTimes(1));
+    expect(upsertProfileMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contact: expect.objectContaining({ links: [{ link: 'https://github.com/budi', label: 'GitHub' }] }),
+      })
+    );
+  });
+
+  it('blocks submit when a link row is half filled', async () => {
+    mockGet(null);
+
+    const { container } = renderForm();
+
+    await userEvent.click(await screen.findByRole('button', { name: /tambah link/i }));
+    await userEvent.type(screen.getByLabelText(/^url link/i), 'https://github.com/budi');
+    await userEvent.click(container.querySelector('button[type="submit"]') as Element);
+
+    expect(await screen.findByText(/label wajib diisi/i)).toBeDefined();
+    expect(upsertProfileMock).not.toHaveBeenCalled();
+  });
 });

@@ -135,7 +135,7 @@ Task 56, 57, 58 independen satu sama lain setelah Task 55.
   - Files: `utils/llm/profile-sanitize.ts(+spec)`, `utils/llm/parse-cv.ts(+spec)`, `utils/llm/generate-cv-prompt.ts(+spec)`, `app/api/cv/[id]/pdf/route.ts(+spec)`, `hooks/use-profile.tsx(+spec)`
   - Scope: M (>5 file; pecah jadi 56a sanitize+parse-cv dan 56b prompt+PDF+hook jika perlu). Dependencies: Task 55
 
-- [ ] **Task 57: Input links di profile form**
+- [x] **Task 57: Input links di profile form**
   - Ganti state `links: string` (comma-joined) dengan field array `{ link, label }`; tombol tambah (disembunyikan di 3) dan hapus; legacy `string[]` di-load lewat `normalizeLinks`.
   - Acceptance: user dapat menambah/menghapus link di `/dashboard/profile`; payload `PUT /api/profile` berisi `{ link, label }[]`.
   - Verify: `pnpm vitest run components/common/profile-form.spec.tsx`

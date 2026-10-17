@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Plus, Trash2 } from 'lucide-react';
 import { useProfile, upsertProfile } from '~/hooks/use-profile';
+import { MAX_PROFILE_LINKS, normalizeLinks } from '~/utils/profile-links';
 import { profileSchema, zodFieldErrors, type ProfileInput } from '~/schema';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
@@ -43,7 +44,15 @@ const profileFormSchema = z.object({
     email: z.string(),
     phone: z.string(),
     location: z.string(),
-    links: z.string(),
+    links: z.array(
+      z.object({ link: z.string(), label: z.string() }).superRefine((value, ctx) => {
+        const hasLink = value.link.trim() !== '';
+        const hasLabel = value.label.trim() !== '';
+
+        if (hasLink && !hasLabel) ctx.addIssue({ code: 'custom', path: ['label'], message: 'Label wajib diisi' });
+        if (hasLabel && !hasLink) ctx.addIssue({ code: 'custom', path: ['link'], message: 'URL wajib diisi' });
+      })
+    ),
   }),
 });
 
@@ -56,7 +65,7 @@ const emptyProfile: ProfileFormValues = {
   experience: [],
   education: [],
   skills: '',
-  contact: { email: '', phone: '', location: '', links: '' },
+  contact: { email: '', phone: '', location: '', links: [] },
 };
 
 const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -103,7 +112,7 @@ const toFormValues = (profile: unknown): ProfileFormValues => {
       email: asString((p.contact as Record<string, string>)?.email),
       phone: asString((p.contact as Record<string, string>)?.phone),
       location: asString((p.contact as Record<string, string>)?.location),
-      links: joinList((p.contact as Record<string, unknown>)?.links, ', '),
+      links: normalizeLinks((p.contact as Record<string, unknown>)?.links),
     },
   };
 };
@@ -132,7 +141,9 @@ const toProfileInput = (values: ProfileFormValues): ProfileInput => ({
     email: values.contact.email || undefined,
     phone: values.contact.phone || undefined,
     location: values.contact.location || undefined,
-    links: splitList(values.contact.links, ','),
+    links: values.contact.links
+      .map(({ link, label }) => ({ link: link.trim(), label: label.trim() }))
+      .filter(({ link, label }) => link !== '' || label !== ''),
   },
 });
 
@@ -152,6 +163,7 @@ export const ProfileForm = () => {
 
   const experienceArray = useFieldArray({ control: form.control, name: 'experience' });
   const educationArray = useFieldArray({ control: form.control, name: 'education' });
+  const linksArray = useFieldArray({ control: form.control, name: 'contact.links' });
 
   useEffect(() => {
     if (!isLoading) form.reset(toFormValues(profile));
@@ -266,6 +278,54 @@ export const ProfileForm = () => {
             <Label htmlFor="contact.location">Lokasi</Label>
             <Input id="contact.location" {...form.register('contact.location')} />
             <FieldError message={form.formState.errors.contact?.location?.message} />
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <Label>Link</Label>
+
+            {linksArray.fields.map((field, index) => (
+              <div key={field.id} className="flex items-start gap-2">
+                <div className="flex-1">
+                  <Input
+                    aria-label={`Label link ${index + 1}`}
+                    placeholder="Label (mis. GitHub)"
+                    maxLength={50}
+                    {...form.register(`contact.links.${index}.label`)}
+                  />
+                  <FieldError message={form.formState.errors.contact?.links?.[index]?.label?.message} />
+                </div>
+
+                <div className="flex-[2]">
+                  <Input
+                    aria-label={`URL link ${index + 1}`}
+                    placeholder="https://"
+                    {...form.register(`contact.links.${index}.link`)}
+                  />
+                  <FieldError message={form.formState.errors.contact?.links?.[index]?.link?.message} />
+                </div>
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Hapus link ${index + 1}`}
+                  onClick={() => linksArray.remove(index)}
+                >
+                  <Trash2 />
+                </Button>
+              </div>
+            ))}
+
+            {linksArray.fields.length < MAX_PROFILE_LINKS && (
+              <Button
+                type="button"
+                variant="outline"
+                className="self-start"
+                onClick={() => linksArray.append({ link: '', label: '' })}
+              >
+                <Plus /> Tambah link
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>
