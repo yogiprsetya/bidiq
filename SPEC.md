@@ -246,6 +246,123 @@ hooks/
   - Memblokir akses ke rute onboarding / pengisian profil itu sendiri.
   - Menyimpan flag profil di localStorage yang rentan desinkronisasi dengan DB.
 
+## Module: profile-links — Heading Links di Profil + CV Preview
+
+> Module id: `profile-links` | Depends on: `profile`, `cv` (preview), `llm-prompt` | Build order: setelah `profile-redirect`
+
+### 1. Objective
+
+Memungkinkan user menyimpan hingga **3 heading link** (personal web, LinkedIn, GitHub, dll) di profil, masing-masing berformat `{ link, label }`, dan menampilkannya di heading CV preview/print jika tersedia.
+
+Saat ini `ProfileContact.links?: string[]` (max 2, URL polos) sudah ada di tipe, Zod schema, CV preview, dan prompt LLM, tetapi **form `/dashboard/profile` tidak punya input untuk menambahkannya**, sehingga user tidak bisa mengisi link. Modul ini mengganti `links` menjadi `{ link, label }[]` (max 3) dan menambahkan UI input-nya di profile form.
+
+**User stories:**
+
+- Sebagai user, saya ingin menambah sampai 3 link (mis. label "LinkedIn", url `https://linkedin.com/in/...`) di halaman profil.
+- Sebagai user, saya ingin link tersebut tampil di heading CV preview dan hasil print/PDF jika sudah diisi; jika kosong, tidak ada elemen kosong yang dirender.
+- Sebagai user lama dengan `links` berupa `string[]`, data saya tetap terbaca tanpa kehilangan (dinormalisasi saat dibaca).
+
+**Keputusan (dikonfirmasi):**
+
+- Ganti `contact.links` (bukan field/kolom baru); tidak ada DDL migration karena kolom `profiles.contact` sudah `jsonb`.
+- Data lama dinormalisasi saat baca: string → `{ link: url, label: hostname }`, hanya 3 pertama dipertahankan.
+- `label` wajib, max 50 karakter. `link` wajib, URL `http(s)`.
+
+**Data shape:**
+
+```ts
+export type ProfileLink = { link: string; label: string };
+
+export type ProfileContact = {
+  email?: string;
+  phone?: string;
+  location?: string;
+  links?: ProfileLink[]; // max 3
+};
+```
+
+### 2. Commands
+
+- Dev: `pnpm dev`
+- Test: `pnpm test` (`vitest run`), single: `pnpm vitest run schema/profile.spec.ts`
+- Lint: `pnpm lint` | Format check: `pnpm format:check`
+- Build: `pnpm build`
+
+### 3. Project Structure (file yang disentuh)
+
+```
+db/schema.ts                         # ProfileContact.links -> ProfileLink[] (tipe saja, tanpa migration)
+schema/profile.ts                    # profileLinkSchema, max(3), preprocess legacy string[]
+schema/profile.spec.ts
+components/common/profile-form.tsx   # field array links (link + label, add/remove, max 3)
+components/common/profile-form.spec.tsx
+components/common/cv-preview.tsx     # render heading links (edit + print), hidden bila kosong
+components/common/cv-preview.spec.tsx
+utils/llm/generate-cv-prompt.ts      # formatContact: "label: url"
+utils/llm/generate-cv-prompt.spec.ts
+utils/profile-links.ts               # normalizeLinks (legacy string -> {link,label}, max 3)
+utils/llm/profile-sanitize.ts        # cleanContact memakai normalizeLinks
+utils/llm/parse-cv.ts                # prompt + normalisasi output parser
+app/api/cv/[id]/pdf/route.ts         # render label di contact line PDF
+hooks/use-profile.tsx                # cek kelengkapan kontak
+app/api/profile/route.ts             # (tidak berubah; Zod schema sudah dipakai) - verifikasi saja
+```
+
+### 4. Code Style & Conventions
+
+Ikuti `CLAUDE.md` (named exports, arrow component block body, early return, Zod di route handler, `.spec.*` colocated).
+
+```ts
+export const profileLinkSchema = z.object({
+  label: z.string().trim().min(1, 'Label is required').max(50),
+  link: z
+    .string()
+    .trim()
+    .url()
+    .refine((v) => /^https?:\/\//.test(v), 'Must be http(s)'),
+});
+
+const legacyLinkToObject = (value: unknown) =>
+  typeof value === 'string' ? { link: value, label: new URL(value).hostname } : value;
+```
+
+### 5. Testing Strategy
+
+- Unit (`schema/profile.spec.ts`): >3 link ditolak; label kosong ditolak; non-http(s) ditolak; legacy `string[]` dinormalisasi ke `{link,label}`; legacy >3 dipotong ke 3; legacy URL invalid tidak melempar (dibuang).
+- Component (`profile-form.spec.tsx`): tambah link, hapus link, tombol tambah disembunyikan/disabled pada 3, submit mengirim payload `{link,label}[]`.
+- Component (`cv-preview.spec.tsx`): link tampil di heading & print jika ada; tidak merender container saat kosong/undefined.
+- Unit (`generate-cv-prompt.spec.ts`): kontak memuat `label: url`.
+- DB mocked JSON (tanpa Postgres nyata).
+
+### 6. Boundaries
+
+- **Always:**
+  - Validasi `links` dengan Zod di route handler (`PUT /api/profile`) dan di form.
+  - Render link `<a>` dengan `target="_blank" rel="noopener noreferrer"`; hanya skema `http(s)`.
+  - Jalankan `pnpm lint` dan `pnpm format:check` sebelum commit.
+- **Ask first:**
+  - Kolom/migration baru di `profiles` (tidak diperlukan dalam rencana ini).
+  - Data migration SQL untuk menulis ulang row lama (saat ini: normalisasi saat baca).
+  - Menaikkan batas dari 3 link.
+- **Never:**
+  - Menyimpan link non-http(s) (`javascript:`, `data:`).
+  - Menghapus data link lama tanpa normalisasi.
+  - Auto-commit / auto-push.
+
+### 7. Success Criteria
+
+- [ ] Di `/dashboard/profile` user bisa menambah, mengubah, menghapus link; maksimal 3.
+- [ ] Setiap link tersimpan sebagai `{ link, label }` di `profiles.contact.links`.
+- [ ] CV preview dan print menampilkan link sebagai anchor berlabel bila ada; tidak ada elemen kosong bila tidak ada.
+- [ ] Profil lama dengan `links: string[]` tetap terbaca dan dapat disimpan ulang dalam format baru.
+- [ ] Prompt LLM memuat `label: url`.
+- [ ] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` lolos.
+
+### 8. Open Questions
+
+- ~~Upload-CV parser~~ — terjawab: `parse-cv.ts` sudah mengekstrak `contact.links`, jadi ikut diubah ke `{ link, label }` (Task 56).
+- Tampilan di PDF/print: dipisah `·` seperti sekarang atau satu baris terpisah dari email/phone? (default: tetap satu baris dipisah `·`.)
+
 ## Open Questions
 
 - Spesifikasi API sandbox sumopod (create invoice, callback URL, signature verification)?

@@ -106,3 +106,78 @@ Membangun MVP `bidiq` sesuai SPEC.md. Lima modul: `identity` (sudah ada parsial)
 | Infinite redirect loop pada halaman onboarding / profile | Halaman crash / freeze   | Evaluasi pathname saat ini terhadap whitelist (`/dashboard/onboarding`, `/dashboard/profile`, `/dashboard/profile/upload`) sebelum memicu `router.replace` |
 | Flash redirect / glitch sebelum profile dimuat dari DB   | UX buruk / kedipan layar | Guard hanya mengevaluasi kondisi redirect ketika `isLoading === false`                                                                                     |
 | User yang sudah isi profil ter-redirect ulang            | Navigasi rusak           | Hanya redirect jika `profile === null` (belum ada record DB sama sekali), bukan berbasis form kelengkapan                                                  |
+
+## Phase 14: Profile Links — Heading Links di Profil + CV Preview
+
+> Modul `profile-links` dari SPEC.md. Mengganti `contact.links: string[]` (max 2) dengan `{ link, label }[]` (max 3), menambah input di profile form, dan merender di CV preview/print/PDF. Tanpa DDL migration (kolom `contact` sudah jsonb); data lama dinormalisasi saat baca.
+
+### Dependency Graph
+
+```
+Task 55 (tipe + normalizer + Zod)
+   ├── Task 56 (consumer server: sanitize, parse-cv, prompt, PDF, hook)
+   ├── Task 57 (profile form UI)
+   └── Task 58 (CV preview)
+            └── Task 59 (verifikasi)
+```
+
+Task 56, 57, 58 independen satu sama lain setelah Task 55.
+
+### Task List (Phase 14)
+
+- [x] **Task 55: Tipe `ProfileLink`, normalizer legacy, dan Zod schema**
+  - `ProfileContact.links?: ProfileLink[]` di `db/schema.ts` (tipe saja, tanpa migration).
+  - `utils/profile-links.ts`: `normalizeLinks(value: unknown): ProfileLink[]` — string → `{ link, label: hostname }`, objek valid dipertahankan, entri invalid/non-http(s) dibuang, dipotong ke 3.
+  - `profileLinkSchema` + `links: z.preprocess(normalizeLinks, z.array(profileLinkSchema).max(3))` di `schema/profile.ts`.
+  - Acceptance: >3 ditolak pada input objek (via schema langsung); label kosong ditolak; `javascript:`/`data:` ditolak; legacy `string[]` terbaca sebagai objek.
+  - Verify: `pnpm vitest run schema/profile.spec.ts utils/profile-links.spec.ts`
+  - Files: `db/schema.ts`, `schema/profile.ts`, `schema/profile.spec.ts`, `utils/profile-links.ts`, `utils/profile-links.spec.ts`
+  - Scope: S. Dependencies: none
+
+- [ ] **Task 56: Konsumen server-side dan hook**
+  - `utils/llm/profile-sanitize.ts`: `cleanHttpLinks` → pakai `normalizeLinks`.
+  - `utils/llm/parse-cv.ts`: prompt schema `links?: [{ link, label }]` (max 3, LinkedIn → GitHub → web), normalisasi hasil LLM via `normalizeLinks`.
+  - `utils/llm/generate-cv-prompt.ts`: `formatContact` memuat `label: url`.
+  - `app/api/cv/[id]/pdf/route.ts`: tipe `links` baru; render `label` (fallback `displayLink`) di contact line.
+  - `hooks/use-profile.tsx`: cek kelengkapan kontak tetap benar untuk shape baru.
+  - Acceptance: tidak ada pemakaian `links` sebagai `string[]` tersisa; `pnpm tsc --noEmit` bersih.
+  - Verify: `pnpm vitest run utils/llm hooks/use-profile.spec.tsx "app/api/cv" app/api/profile`
+  - Files: `utils/llm/profile-sanitize.ts(+spec)`, `utils/llm/parse-cv.ts(+spec)`, `utils/llm/generate-cv-prompt.ts(+spec)`, `app/api/cv/[id]/pdf/route.ts(+spec)`, `hooks/use-profile.tsx(+spec)`
+  - Scope: M (>5 file; pecah jadi 56a sanitize+parse-cv dan 56b prompt+PDF+hook jika perlu). Dependencies: Task 55
+
+- [ ] **Task 57: Input links di profile form**
+  - Ganti state `links: string` (comma-joined) dengan field array `{ link, label }`; tombol tambah (disembunyikan di 3) dan hapus; legacy `string[]` di-load lewat `normalizeLinks`.
+  - Acceptance: user dapat menambah/menghapus link di `/dashboard/profile`; payload `PUT /api/profile` berisi `{ link, label }[]`.
+  - Verify: `pnpm vitest run components/common/profile-form.spec.tsx`
+  - Files: `components/common/profile-form.tsx`, `components/common/profile-form.spec.tsx`
+  - Scope: S. Dependencies: Task 55
+
+- [ ] **Task 58: Render heading links di CV preview**
+  - Edit mode: input label+link per entri (max 3) menggantikan input string saat ini; print mode: anchor `<a target="_blank" rel="noopener noreferrer">` berlabel dalam baris `cv-contact-print`.
+  - Tidak merender container jika `links` kosong/undefined.
+  - Verify: `pnpm vitest run components/common/cv-preview.spec.tsx`
+  - Files: `components/common/cv-preview.tsx`, `components/common/cv-preview.spec.tsx`
+  - Scope: S. Dependencies: Task 55
+
+- [ ] **Task 59: Verifikasi kualitas Phase 14**
+  - Cek manual: tambah 3 link di `/dashboard/profile`, buka CV preview + print, unduh PDF; profil legacy tetap terbaca.
+  - Verify: `pnpm lint && pnpm format:check && pnpm test && pnpm build`
+  - Files: `.docs/plan.md`, `.docs/todo.md`
+  - Scope: S. Dependencies: Task 56-58
+
+### Checkpoint N: Profile Links Complete
+
+- [ ] User bisa menambah/mengubah/menghapus hingga 3 link `{ link, label }` di `/dashboard/profile`
+- [ ] Link tampil di CV preview, print, dan PDF jika ada; tidak ada elemen kosong jika tidak ada
+- [ ] Profil lama dengan `links: string[]` tetap terbaca dan tersimpan ulang dalam format baru
+- [ ] Prompt generate CV dan parser upload memakai shape baru
+- [ ] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` lulus
+
+### Risks and Mitigations (Phase 14)
+
+| Risk                                                           | Impact                   | Mitigation                                                                                    |
+| -------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------- |
+| Row lama `links: string[]` rusak saat dibaca konsumen          | Crash / link hilang      | Satu `normalizeLinks` dipakai semua konsumen (schema, sanitize, PDF, form); tanpa cast manual |
+| Konsumen yang terlewat masih menganggap `links` sebagai string | Render `[object Object]` | Perubahan tipe di Task 55 membuat `tsc` gagal di konsumen; Task 56 menutup semuanya           |
+| Output LLM parser berupa string atau >3 entri                  | Validasi `PUT` gagal     | Normalisasi + potong ke 3 di `parse-cv.ts` sebelum sampai ke review form                      |
+| URL berbahaya (`javascript:`)                                  | XSS lewat anchor         | Hanya `http(s)` di normalizer dan Zod; `rel="noopener noreferrer"`                            |

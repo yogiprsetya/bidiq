@@ -92,7 +92,7 @@ describe('profileContactSchema', () => {
       email: 'a@b.com',
       phone: '0812',
       location: 'Jakarta',
-      links: ['https://example.com'],
+      links: [{ link: 'https://example.com', label: 'Web' }],
     });
 
     expect(result.success).toBe(true);
@@ -105,17 +105,42 @@ describe('profileContactSchema', () => {
   });
 
   it('rejects invalid url in links', () => {
-    const result = profileContactSchema.safeParse({ links: ['not-a-url'] });
+    const result = profileContactSchema.safeParse({ links: [{ link: 'not-a-url', label: 'Web' }] });
 
     expect(result.success).toBe(false);
   });
 
-  it('rejects more than 2 links', () => {
-    const result = profileContactSchema.safeParse({
-      links: ['https://a.com', 'https://b.com', 'https://c.com'],
-    });
+  it('rejects non-http(s) links', () => {
+    const result = profileContactSchema.safeParse({ links: [{ link: 'javascript:alert(1)', label: 'X' }] });
 
     expect(result.success).toBe(false);
+  });
+
+  it('rejects empty label', () => {
+    const result = profileContactSchema.safeParse({ links: [{ link: 'https://a.com', label: ' ' }] });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects label longer than 50 chars', () => {
+    const result = profileContactSchema.safeParse({ links: [{ link: 'https://a.com', label: 'x'.repeat(51) }] });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts exactly 3 links and rejects 4', () => {
+    const item = (n: number) => ({ link: `https://a${n}.com`, label: `L${n}` });
+
+    expect(profileContactSchema.safeParse({ links: [item(1), item(2), item(3)] }).success).toBe(true);
+    expect(profileContactSchema.safeParse({ links: [item(1), item(2), item(3), item(4)] }).success).toBe(false);
+  });
+
+  it('upgrades legacy string links to { link, label }', () => {
+    const result = profileContactSchema.safeParse({ links: ['https://github.com/yogi'] });
+
+    expect(result.success).toBe(true);
+    if (result.success)
+      expect(result.data.links).toEqual([{ link: 'https://github.com/yogi', label: 'github.com' }]);
   });
 
   it('defaults to empty object', () => {
