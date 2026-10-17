@@ -139,6 +139,17 @@ describe('CvPreview', () => {
     expect(print).toHaveTextContent('budi@example.com');
   });
 
+  it('omits unsafe-scheme and label-less links from the print line', () => {
+    renderPreview({
+      profile: withLinks([
+        { link: 'javascript:alert(1)', label: 'Evil' },
+        { link: 'https://budi.dev', label: '' },
+      ]),
+    });
+
+    expect(screen.getByTestId('cv-contact-print').querySelectorAll('a')).toHaveLength(0);
+  });
+
   it('renders no anchors and no empty print container when there is no contact', () => {
     renderPreview({ profile: { ...baseProfile, contact: {} } });
 
@@ -179,7 +190,7 @@ describe('CvPreview', () => {
       onProfileChange,
     });
 
-    await user.click(screen.getByRole('button', { name: /link/i }));
+    await user.click(screen.getByRole('button', { name: /^link$/i }));
 
     expect(onProfileChange).toHaveBeenLastCalledWith(
       expect.objectContaining({

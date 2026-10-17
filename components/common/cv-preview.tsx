@@ -5,7 +5,7 @@ import { Plus, X } from 'lucide-react';
 import type { Profile, ProfileLink } from '~/db/schema';
 import type { CvGeneratedContentParsed } from '~/schema';
 import { cn } from '~/utils/css';
-import { MAX_PROFILE_LINKS, upgradeLegacyLinks } from '~/utils/profile-links';
+import { isHttpUrl, MAX_LINK_LABEL_LENGTH, MAX_PROFILE_LINKS, readEditableLinks } from '~/utils/profile-links';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
@@ -55,22 +55,6 @@ const parsePeriod = (raw: string): { start: string; end?: string } => {
 
   return { start, end: end || undefined };
 };
-
-// Keeps blank rows (unlike normalizeLinks) so they stay editable while typing.
-const readLinks = (value: unknown): ProfileLink[] => {
-  const upgraded = upgradeLegacyLinks(value);
-
-  if (!Array.isArray(upgraded)) return [];
-
-  return upgraded
-    .filter((item): item is Record<string, unknown> => item != null && typeof item === 'object')
-    .map((item) => ({
-      link: typeof item.link === 'string' ? item.link : '',
-      label: typeof item.label === 'string' ? item.label : '',
-    }));
-};
-
-const isSafeHttpUrl = (value: string): boolean => /^https?:\/\//i.test(value.trim());
 
 const autoSize = (value: string | null | undefined, min: number): number =>
   Math.max((value?.length ?? 0) + 1, min);
@@ -199,12 +183,12 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
     updateProfile({ education: removeAt(prof.education, index) });
   };
 
-  const links = readLinks(prof.contact.links);
+  const links = readEditableLinks(prof.contact.links);
 
   const printContact: ReactNode[] = [
     ...[prof.contact.email, prof.contact.phone, prof.contact.location].map((part) => part?.trim()).filter(Boolean),
     ...links
-      .filter(({ link, label }) => label.trim() !== '' && isSafeHttpUrl(link))
+      .filter(({ link, label }) => label.trim() !== '' && isHttpUrl(link))
       .map(({ link, label }) => (
         <a key={link} href={link.trim()} target="_blank" rel="noopener noreferrer">
           {label.trim()}
@@ -300,7 +284,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
                   aria-label={`Label tautan ${index + 1}`}
                   data-cv-field={`contact-link-label-${index}`}
                   placeholder="GitHub"
-                  maxLength={50}
+                  maxLength={MAX_LINK_LABEL_LENGTH}
                   value={item.label}
                   size={autoSize(item.label, 8)}
                   onChange={(event) => updateLink(index, { label: event.target.value })}

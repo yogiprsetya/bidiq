@@ -13,6 +13,8 @@ const parseHttpUrl = (value: string): URL | null => {
   }
 };
 
+export const isHttpUrl = (value: string): boolean => parseHttpUrl(value.trim()) !== null;
+
 const hostLabel = (url: URL): string => url.hostname.replace(/^www\./, '');
 
 // Maps legacy `string` entries to `{ link, label }`. Anything else, including
@@ -54,4 +56,19 @@ export const normalizeLinks = (value: unknown): ProfileLink[] => {
   }
 
   return links.slice(0, MAX_PROFILE_LINKS);
+};
+
+// Editor read path: like normalizeLinks but keeps blank or half-filled rows
+// so they stay editable while the user types.
+export const readEditableLinks = (value: unknown): ProfileLink[] => {
+  const upgraded = upgradeLegacyLinks(value);
+
+  if (!Array.isArray(upgraded)) return [];
+
+  return upgraded
+    .filter((item): item is Record<string, unknown> => item != null && typeof item === 'object')
+    .map((item) => ({
+      link: typeof item.link === 'string' ? item.link : '',
+      label: typeof item.label === 'string' ? item.label : '',
+    }));
 };
