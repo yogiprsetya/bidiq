@@ -142,7 +142,7 @@ Task 56, 57, 58 independen satu sama lain setelah Task 55.
   - Files: `components/common/profile-form.tsx`, `components/common/profile-form.spec.tsx`
   - Scope: S. Dependencies: Task 55
 
-- [ ] **Task 58: Render heading links di CV preview**
+- [x] **Task 58: Render heading links di CV preview**
   - Edit mode: input label+link per entri (max 3) menggantikan input string saat ini; print mode: anchor `<a target="_blank" rel="noopener noreferrer">` berlabel dalam baris `cv-contact-print`.
   - Tidak merender container jika `links` kosong/undefined.
   - Verify: `pnpm vitest run components/common/cv-preview.spec.tsx`
@@ -160,8 +160,8 @@ Task 56, 57, 58 independen satu sama lain setelah Task 55.
 - [ ] User bisa menambah/mengubah/menghapus hingga 3 link `{ link, label }` di `/dashboard/profile`
 - [ ] Link tampil di CV preview, print, dan PDF jika ada; tidak ada elemen kosong jika tidak ada
 - [ ] Profil lama dengan `links: string[]` tetap terbaca dan tersimpan ulang dalam format baru
-- [ ] Prompt generate CV dan parser upload memakai shape baru
-- [ ] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` lulus
+- [x] Prompt generate CV dan parser upload memakai shape baru
+- [x] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` lulus
 
 ### Risks and Mitigations (Phase 14)
 

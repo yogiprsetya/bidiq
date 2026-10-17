@@ -117,4 +117,100 @@ describe('CvPreview', () => {
       expect.objectContaining({ contact: expect.objectContaining({ email: 'budi@example.comX' }) })
     );
   });
+
+  const withLinks = (links: unknown) => ({ ...baseProfile, contact: { ...baseProfile.contact, links } });
+
+  it('renders link anchors in the print contact line', () => {
+    renderPreview({
+      profile: withLinks([
+        { link: 'https://github.com/budi', label: 'GitHub' },
+        { link: 'https://budi.dev', label: 'Portfolio' },
+      ]),
+    });
+
+    const print = screen.getByTestId('cv-contact-print');
+    const anchors = print.querySelectorAll('a');
+
+    expect(anchors).toHaveLength(2);
+    expect(anchors[0]).toHaveTextContent('GitHub');
+    expect(anchors[0]).toHaveAttribute('href', 'https://github.com/budi');
+    expect(anchors[0]).toHaveAttribute('target', '_blank');
+    expect(anchors[0]).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(print).toHaveTextContent('budi@example.com');
+  });
+
+  it('renders no anchors and no empty print container when there is no contact', () => {
+    renderPreview({ profile: { ...baseProfile, contact: {} } });
+
+    expect(screen.queryByTestId('cv-contact-print')).toBeNull();
+  });
+
+  it('shows legacy string links as label + url inputs', () => {
+    renderPreview({ profile: withLinks(['https://www.github.com/budi']) });
+
+    expect(screen.getByLabelText(/label tautan 1/i)).toHaveValue('github.com');
+    expect(screen.getByLabelText(/url tautan 1/i)).toHaveValue('https://www.github.com/budi');
+  });
+
+  it('edits link label and url', async () => {
+    const user = userEvent.setup();
+    const onProfileChange = vi.fn();
+
+    renderPreview({ profile: withLinks([{ link: 'https://a.dev', label: 'A' }]), onProfileChange });
+
+    await user.type(screen.getByLabelText(/label tautan 1/i), 'X');
+
+    expect(onProfileChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        contact: expect.objectContaining({ links: [{ link: 'https://a.dev', label: 'AX' }] }),
+      })
+    );
+  });
+
+  it('adds up to 3 links and removes one', async () => {
+    const user = userEvent.setup();
+    const onProfileChange = vi.fn();
+
+    renderPreview({
+      profile: withLinks([
+        { link: 'https://a.dev', label: 'A' },
+        { link: 'https://b.dev', label: 'B' },
+      ]),
+      onProfileChange,
+    });
+
+    await user.click(screen.getByRole('button', { name: /link/i }));
+
+    expect(onProfileChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        contact: expect.objectContaining({
+          links: [
+            { link: 'https://a.dev', label: 'A' },
+            { link: 'https://b.dev', label: 'B' },
+            { link: '', label: '' },
+          ],
+        }),
+      })
+    );
+
+    await user.click(screen.getByRole('button', { name: /hapus tautan 1/i }));
+
+    expect(onProfileChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        contact: expect.objectContaining({ links: [{ link: 'https://b.dev', label: 'B' }] }),
+      })
+    );
+  });
+
+  it('hides the add-link button at 3 links', () => {
+    renderPreview({
+      profile: withLinks([
+        { link: 'https://a.dev', label: 'A' },
+        { link: 'https://b.dev', label: 'B' },
+        { link: 'https://c.dev', label: 'C' },
+      ]),
+    });
+
+    expect(screen.queryByRole('button', { name: /^link$/i })).toBeNull();
+  });
 });

@@ -134,7 +134,7 @@ Task 56, 57, 58 independen satu sama lain setelah Task 55.
   - Files: `db/schema.ts`, `schema/profile.ts`, `schema/profile.spec.ts`, `utils/profile-links.ts`, `utils/profile-links.spec.ts`
   - Scope: S. Dependencies: none
 
-- [ ] **Task 56: Konsumen server-side dan hook**
+- [x] **Task 56: Konsumen server-side dan hook**
   - `utils/llm/profile-sanitize.ts`: `cleanHttpLinks` → pakai `normalizeLinks`.
   - `utils/llm/parse-cv.ts`: prompt schema `links?: [{ link, label }]` (max 3, LinkedIn → GitHub → web), normalisasi hasil LLM via `normalizeLinks`.
   - `utils/llm/generate-cv-prompt.ts`: `formatContact` memuat `label: url`.
@@ -145,14 +145,14 @@ Task 56, 57, 58 independen satu sama lain setelah Task 55.
   - Files: `utils/llm/profile-sanitize.ts(+spec)`, `utils/llm/parse-cv.ts(+spec)`, `utils/llm/generate-cv-prompt.ts(+spec)`, `app/api/cv/[id]/pdf/route.ts(+spec)`, `hooks/use-profile.tsx(+spec)`
   - Scope: M (>5 file; pecah jadi 56a sanitize+parse-cv dan 56b prompt+PDF+hook jika perlu). Dependencies: Task 55
 
-- [ ] **Task 57: Input links di profile form**
+- [x] **Task 57: Input links di profile form**
   - Ganti state `links: string` (comma-joined) dengan field array `{ link, label }`; tombol tambah (disembunyikan di 3) dan hapus; legacy `string[]` di-load lewat `normalizeLinks`.
   - Acceptance: user dapat menambah/menghapus link di `/dashboard/profile`; payload `PUT /api/profile` berisi `{ link, label }[]`.
   - Verify: `pnpm vitest run components/common/profile-form.spec.tsx`
   - Files: `components/common/profile-form.tsx`, `components/common/profile-form.spec.tsx`
   - Scope: S. Dependencies: Task 55
 
-- [ ] **Task 58: Render heading links di CV preview**
+- [x] **Task 58: Render heading links di CV preview**
   - Edit mode: input label+link per entri (max 3) menggantikan input string saat ini; print mode: anchor `<a target="_blank" rel="noopener noreferrer">` berlabel dalam baris `cv-contact-print`.
   - Tidak merender container jika `links` kosong/undefined.
   - Verify: `pnpm vitest run components/common/cv-preview.spec.tsx`
@@ -170,8 +170,8 @@ Task 56, 57, 58 independen satu sama lain setelah Task 55.
 - [ ] User bisa menambah/mengubah/menghapus hingga 3 link `{ link, label }` di `/dashboard/profile`
 - [ ] Link tampil di CV preview, print, dan PDF jika ada; tidak ada elemen kosong jika tidak ada
 - [ ] Profil lama dengan `links: string[]` tetap terbaca dan tersimpan ulang dalam format baru
-- [ ] Prompt generate CV dan parser upload memakai shape baru
-- [ ] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` lulus
+- [x] Prompt generate CV dan parser upload memakai shape baru
+- [x] `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm build` lulus
 
 ### Risks and Mitigations (Phase 14)
 
