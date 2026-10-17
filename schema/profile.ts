@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_LINK_LABEL_LENGTH, MAX_PROFILE_LINKS, upgradeLegacyLinks } from '~/utils/profile-links';
 
 export const profileExperienceSchema = z.object({
   company: z.string().min(1, 'Company is required').max(255),
@@ -17,12 +18,21 @@ export const profileEducationSchema = z.object({
   end: z.string().max(32).optional(),
 });
 
+export const profileLinkSchema = z.object({
+  link: z
+    .string()
+    .trim()
+    .url()
+    .refine((value) => /^https?:\/\//i.test(value), 'Link must start with http(s)://'),
+  label: z.string().trim().min(1, 'Label is required').max(MAX_LINK_LABEL_LENGTH),
+});
+
 export const profileContactSchema = z
   .object({
     email: z.string().email().optional(),
     phone: z.string().max(32).optional(),
     location: z.string().max(255).optional(),
-    links: z.array(z.string().url()).max(2).optional(),
+    links: z.preprocess(upgradeLegacyLinks, z.array(profileLinkSchema).max(MAX_PROFILE_LINKS)).optional(),
   })
   .default({});
 

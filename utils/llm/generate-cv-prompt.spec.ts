@@ -76,6 +76,17 @@ describe('buildGenerateCvPrompt', () => {
     expect(prompt).not.toContain('"company"');
   });
 
+  it('includes link labels with urls in the contact line', () => {
+    const withLinks = {
+      ...PROFILE,
+      contact: { email: 'yogi@test.com', links: [{ link: 'https://github.com/yogi', label: 'GitHub' }] },
+    } as unknown as Profile;
+
+    const prompt = buildGenerateCvPrompt({ profile: withLinks, cv: CV, schemaHint: '{}' });
+
+    expect(prompt).toContain('yogi@test.com | GitHub: https://github.com/yogi');
+  });
+
   it('omits empty profile fields', () => {
     const sparse = { ...PROFILE, education: [], contact: {} } as unknown as Profile;
 

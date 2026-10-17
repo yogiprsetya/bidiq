@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { httpClient, getErrorMessage } from '~/config/http-client';
 import { upsertProfile } from '~/hooks/use-profile';
@@ -12,6 +13,7 @@ import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 
 const UploadPage = () => {
+  const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [parsed, setParsed] = useState<ProfileParsed | null>(null);
@@ -64,6 +66,7 @@ const UploadPage = () => {
       }
 
       setSaved(true);
+      router.replace('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan profil');
     } finally {
@@ -81,9 +84,14 @@ const UploadPage = () => {
           </p>
         </div>
 
-        <Link href="/dashboard/profile" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-          Lihat Profil
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard/onboarding" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+            Pilihan Onboarding
+          </Link>
+          <Link href="/dashboard/profile" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            Lihat Profil
+          </Link>
+        </div>
       </div>
 
       <Card>
@@ -144,13 +152,51 @@ const UploadPage = () => {
             ) : null}
             {typeof parsed.summary === 'string' ? <p className="text-sm">{parsed.summary}</p> : null}
 
-            {Array.isArray(parsed.skills) && (parsed.skills as string[]).length > 0 ? (
-              <p className="text-sm">Skills: {(parsed.skills as string[]).join(', ')}</p>
+            {parsed.skills.length > 0 ? <p className="text-sm">Skills: {parsed.skills.join(', ')}</p> : null}
+
+            {Array.isArray(parsed.experience) && parsed.experience.length > 0 ? (
+              <div className="text-sm">
+                <span className="font-medium">Pengalaman ({parsed.experience.length}):</span>
+                <ul className="text-muted-foreground mt-1 flex list-disc flex-col gap-1 pl-4">
+                  {parsed.experience.map((exp, idx) => (
+                    <li key={`${exp.company}-${exp.title}-${idx}`}>
+                      <span className="text-foreground font-medium">{exp.title}</span> di {exp.company}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
 
-            <Button onClick={handleSave} disabled={saving} type="button">
-              {saving ? 'Menyimpan...' : 'Simpan ke Profil'}
-            </Button>
+            {Array.isArray(parsed.education) && parsed.education.length > 0 ? (
+              <div className="text-sm">
+                <span className="font-medium">Pendidikan ({parsed.education.length}):</span>
+                <ul className="text-muted-foreground mt-1 flex list-disc flex-col gap-1 pl-4">
+                  {parsed.education.map((edu, idx) => (
+                    <li key={`${edu.school}-${edu.degree}-${idx}`}>
+                      <span className="text-foreground font-medium">{edu.degree}</span> di {edu.school}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <Button onClick={handleSave} disabled={saving} type="button" className="flex-1">
+                {saving ? 'Menyimpan...' : 'Simpan ke Profil'}
+              </Button>
+              <Button
+                variant="outline"
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  setParsed(null);
+                  setFile(null);
+                  setError(null);
+                }}
+              >
+                Batal
+              </Button>
+            </div>
           </CardContent>
         </Card>
       ) : null}

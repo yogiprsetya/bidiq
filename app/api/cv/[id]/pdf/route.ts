@@ -3,6 +3,7 @@ import { db } from '~/config/db';
 import { cvsTable, profilesTable } from '~/db/schema';
 import type { CvGeneratedContent } from '~/db/schema';
 import { badRequestResponse, notFoundResponse, unauthorizedResponse } from '~/utils/api-response';
+import { normalizeLinks } from '~/utils/profile-links';
 import { getSessionUserId } from '~/utils/server-auth';
 
 type RouteContext = {
@@ -16,7 +17,7 @@ type CvPdfProfile = {
     email?: string | null;
     phone?: string | null;
     location?: string | null;
-    links?: string[] | null;
+    links?: unknown;
   } | null;
   education?:
     | {
@@ -253,9 +254,9 @@ const buildPdfLines = (opts: CvPdfOptions): PdfLine[] => {
     .map((part) => sanitizePdfText(String(part ?? '')).slice(0, 60))
     .filter(Boolean);
 
-  const links = Array.isArray(profile?.contact?.links)
-    ? profile.contact.links.map((link) => displayLink(String(link ?? ''))).filter(Boolean)
-    : [];
+  const links = normalizeLinks(profile?.contact?.links)
+    .map(({ link, label }) => sanitizePdfText(label).slice(0, 60) || displayLink(link))
+    .filter(Boolean);
 
   const contactLine = [...contactParts, ...links].join(SEPARATOR).slice(0, 220);
 

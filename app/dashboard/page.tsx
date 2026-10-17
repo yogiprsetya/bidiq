@@ -13,13 +13,10 @@ import { CvCard } from '~/components/common/cv-card';
 
 const DashboardPage = () => {
   const { balance, error: creditError, isLoading: creditLoading } = useCredit();
-  const { profile, error: profileError, isLoading: profileLoading } = useProfile();
+  const { profile, error: profileError, isLoading: profileLoading, isProfileComplete } = useProfile();
   const { cvs, error: cvError, isLoading: cvLoading } = useCvList({ limit: 3 });
 
-  const isProfileIncomplete =
-    !profileLoading && !profileError && (!profile?.fullName || (profile?.experience ?? []).length === 0);
-  const isProfileComplete =
-    !profileLoading && !profileError && !!profile?.fullName && (profile?.experience ?? []).length > 0;
+  const isProfileIncomplete = !profileLoading && !profileError && !isProfileComplete;
 
   return (
     <>
@@ -91,16 +88,34 @@ const DashboardPage = () => {
       ) : null}
 
       {!profileLoading && !profileError && isProfileIncomplete ? (
-        // Leads to upload rather than the form: parsing an existing CV fills the
-        // profile in one step, and the upload page links on to the form for
-        // anyone without a file handy.
-        <Link
-          href="/dashboard/profile/upload"
-          data-testid="profile-warning"
-          className="text-destructive-ink mb-6 block text-sm underline-offset-4 hover:underline"
+        <div
+          data-testid="profile-warning-card"
+          className="border-highlight bg-secondary/30 rounded-panel mb-6 flex flex-col gap-3 border p-4 sm:flex-row sm:items-center sm:justify-between"
         >
-          Lengkapi profil dulu biar hasil generate maksimal.
-        </Link>
+          <div>
+            <p className="text-foreground text-sm font-medium">Profilmu belum lengkap</p>
+            <p className="text-muted-foreground text-xs sm:text-sm">
+              Lengkapi profil (atau cukup pengalaman / pendidikan / skill) agar CV yang dibuat lebih presisi dan
+              maksimal.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/dashboard/onboarding"
+              data-testid="profile-warning-onboarding-link"
+              className={buttonVariants({ variant: 'default', size: 'sm' })}
+            >
+              Mulai Onboarding
+            </Link>
+            <Link
+              href="/dashboard/profile/upload"
+              data-testid="profile-warning"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              Upload CV
+            </Link>
+          </div>
+        </div>
       ) : null}
 
       {isProfileComplete ? (

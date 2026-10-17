@@ -173,11 +173,16 @@ export type ProfileEducation = {
   end?: string;
 };
 
+export type ProfileLink = {
+  link: string;
+  label: string;
+};
+
 export type ProfileContact = {
   email?: string;
   phone?: string;
   location?: string;
-  links?: string[];
+  links?: ProfileLink[];
 };
 
 export type CvGeneratedContent = {

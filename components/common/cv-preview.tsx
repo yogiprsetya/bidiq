@@ -2,9 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { Plus, X } from 'lucide-react';
-import type { Profile } from '~/db/schema';
+import type { Profile, ProfileLink } from '~/db/schema';
 import type { CvGeneratedContentParsed } from '~/schema';
 import { cn } from '~/utils/css';
+import { isHttpUrl, MAX_LINK_LABEL_LENGTH, MAX_PROFILE_LINKS, readEditableLinks } from '~/utils/profile-links';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
@@ -182,16 +183,29 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
     updateProfile({ education: removeAt(prof.education, index) });
   };
 
-  const updateLink = (index: number, link: string) => {
-    updateContact({ links: replaceAt(prof.contact.links ?? [], index, link) });
+  const links = readEditableLinks(prof.contact.links);
+
+  const printContact: ReactNode[] = [
+    ...[prof.contact.email, prof.contact.phone, prof.contact.location].map((part) => part?.trim()).filter(Boolean),
+    ...links
+      .filter(({ link, label }) => label.trim() !== '' && isHttpUrl(link))
+      .map(({ link, label }) => (
+        <a key={link} href={link.trim()} target="_blank" rel="noopener noreferrer">
+          {label.trim()}
+        </a>
+      )),
+  ];
+
+  const updateLink = (index: number, patch: Partial<ProfileLink>) => {
+    updateContact({ links: replaceAt(links, index, { ...links[index], ...patch }) });
   };
 
   const addLink = () => {
-    updateContact({ links: [...(prof.contact.links ?? []), ''] });
+    updateContact({ links: [...links, { link: '', label: '' }] });
   };
 
   const removeLink = (index: number) => {
-    updateContact({ links: removeAt(prof.contact.links ?? [], index) });
+    updateContact({ links: removeAt(links, index) });
   };
 
   return (
@@ -216,12 +230,16 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
             className={cn(fieldClass, 'text-muted-foreground text-sm')}
           />
 
-          <p data-testid="cv-contact-print" className="hidden text-xs print:block">
-            {[prof.contact.email, prof.contact.phone, prof.contact.location, ...(prof.contact.links ?? [])]
-              .map((part) => part?.trim())
-              .filter(Boolean)
-              .join('   ·   ')}
-          </p>
+          {printContact.length > 0 && (
+            <p data-testid="cv-contact-print" className="hidden text-xs print:block">
+              {printContact.map((part, index) => (
+                <span key={index}>
+                  {index > 0 && '   ·   '}
+                  {part}
+                </span>
+              ))}
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs print:hidden">
             <input
@@ -258,17 +276,28 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
               className={contactFieldClass}
             />
 
-            {(prof.contact.links ?? []).map((link, index) => (
+            {links.map((item, index) => (
               <span key={index} className="inline-flex max-w-full items-center gap-1">
                 <ContactSeparator />
 
                 <input
-                  aria-label={`Tautan ${index + 1}`}
+                  aria-label={`Label tautan ${index + 1}`}
+                  data-cv-field={`contact-link-label-${index}`}
+                  placeholder="GitHub"
+                  maxLength={MAX_LINK_LABEL_LENGTH}
+                  value={item.label}
+                  size={autoSize(item.label, 8)}
+                  onChange={(event) => updateLink(index, { label: event.target.value })}
+                  className={contactFieldClass}
+                />
+
+                <input
+                  aria-label={`URL tautan ${index + 1}`}
                   data-cv-field={`contact-link-${index}`}
-                  placeholder={index === 0 ? 'yoursite.com' : 'linkedin.com/in/you'}
-                  value={link}
-                  size={autoSize(link, index === 0 ? 12 : 19)}
-                  onChange={(event) => updateLink(index, event.target.value)}
+                  placeholder="https://github.com/you"
+                  value={item.link}
+                  size={autoSize(item.link, 19)}
+                  onChange={(event) => updateLink(index, { link: event.target.value })}
                   className={contactFieldClass}
                 />
 
@@ -276,7 +305,7 @@ export const CvPreview = ({ profile, value, onChange, onProfileChange }: CvPrevi
               </span>
             ))}
 
-            {(prof.contact.links ?? []).length < 2 && (
+            {links.length < MAX_PROFILE_LINKS && (
               <AddButton onClick={addLink} className="min-h-6 px-2 py-0.5">
                 <Plus className="size-3" aria-hidden="true" />
                 Link

@@ -6,6 +6,12 @@ const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
 
 const upsertProfileMock = vi.fn();
+const replaceMock = vi.fn();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: replaceMock, push: vi.fn() }),
+  usePathname: () => '/dashboard/profile/upload',
+}));
 
 vi.mock('~/hooks/use-profile', async () => {
   const actual = await vi.importActual<typeof import('~/hooks/use-profile')>('~/hooks/use-profile');
@@ -136,5 +142,24 @@ describe('UploadPage', () => {
     await waitFor(() => expect(upsertProfileMock).toHaveBeenCalledTimes(1));
     expect(upsertProfileMock).toHaveBeenCalledWith(expect.objectContaining({ fullName: 'Budi Santoso' }));
     expect(await screen.findByText(/tersimpan/i)).toBeDefined();
+    expect(replaceMock).toHaveBeenCalledWith('/dashboard');
+  });
+
+  it('allows canceling parsed preview to reset state', async () => {
+    const user = userEvent.setup();
+    mockParseSuccess();
+
+    render(<UploadPage />);
+
+    const pdfFile = new File([new TextEncoder().encode('%PDF-1.4')], 'cv.pdf', { type: 'application/pdf' });
+
+    await user.upload(screen.getByLabelText(/file cv/i), pdfFile);
+    await user.click(screen.getByRole('button', { name: /parse/i }));
+
+    expect(await screen.findByTestId('parse-preview')).toBeDefined();
+    const cancelButton = screen.getByRole('button', { name: /batal/i });
+    await user.click(cancelButton);
+
+    expect(screen.queryByTestId('parse-preview')).toBeNull();
   });
 });

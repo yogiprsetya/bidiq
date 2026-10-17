@@ -199,7 +199,7 @@ describe('buildCvPdf', () => {
           email: 'budi@example.com',
           phone: '+62 812-3456-7890',
           location: 'Jakarta',
-          links: ['https://github.com/budi'],
+          links: [{ link: 'https://github.com/budi', label: 'GitHub' }],
         },
         education: [{ school: 'Universitas Indonesia', degree: 'BSc Computer Science', start: '2015' }],
       },
@@ -208,7 +208,7 @@ describe('buildCvPdf', () => {
     const stream = decodeStream(pdf);
 
     expect(stream).toContain('Budi Santoso');
-    expect(stream).toContain('budi@example.com \\267 +62 812-3456-7890 \\267 Jakarta \\267 github.com/budi');
+    expect(stream).toContain('budi@example.com \\267 +62 812-3456-7890 \\267 Jakarta \\267 GitHub');
     expect(stream).toContain('EDUCATION');
     expect(stream).toContain('BSc Computer Science');
     expect(stream).toContain('Universitas Indonesia');
